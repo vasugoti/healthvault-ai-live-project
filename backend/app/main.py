@@ -34,6 +34,20 @@ async def lifespan(app: FastAPI):
         logger.info("MinIO bucket ready.")
     except Exception as e:
         logger.warning(f"MinIO initialization warning: {e}")
+
+    # Ensure demo account is seeded if missing
+    try:
+        import sys
+        from pathlib import Path
+        backend_dir = str(Path(__file__).resolve().parent.parent)
+        if backend_dir not in sys.path:
+            sys.path.insert(0, backend_dir)
+        from seed_demo_account import seed_data
+        await seed_data(only_if_missing=True)
+        logger.info("Demo account check completed.")
+    except Exception as e:
+        logger.warning(f"Auto-seed check notice: {e}")
+
     logger.info("HealthVault AI backend ready.")
     yield
     logger.info("Shutting down HealthVault AI backend...")

@@ -23,7 +23,7 @@ DEMO_PASSWORD = "Password123!"
 DEMO_NAME = "Alex Mercer"
 
 
-async def seed_data():
+async def seed_data(only_if_missing: bool = False):
     async with AsyncSessionLocal() as session:
         # Check if user exists
         stmt = select(User).where(User.email == DEMO_EMAIL)
@@ -31,6 +31,9 @@ async def seed_data():
         user = res.scalar_one_or_none()
 
         if user:
+            if only_if_missing:
+                print(f"[Seed] Demo user {DEMO_EMAIL} already exists. Skipping auto-seed.")
+                return
             print(f"User {DEMO_EMAIL} already exists (ID: {user.id}). Re-seeding data...")
             # Clean up existing data for this user
             await session.execute(delete(Metric).where(Metric.user_id == user.id))

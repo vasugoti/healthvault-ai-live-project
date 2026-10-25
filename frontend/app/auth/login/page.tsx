@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { ShieldCheck, Eye, EyeOff, AlertCircle, ArrowRight } from "lucide-react";
+import { ShieldCheck, Eye, EyeOff, AlertCircle, ArrowRight, Sparkles } from "lucide-react";
 
 export default function LoginPage() {
   const { login, user } = useAuth();
@@ -27,6 +27,21 @@ export default function LoginPage() {
       router.replace("/dashboard");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setError("");
+    setLoading(true);
+    setEmail("demo@healthvault.ai");
+    setPassword("Password123!");
+    try {
+      await login("demo@healthvault.ai", "Password123!");
+      router.replace("/dashboard");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Demo login failed");
     } finally {
       setLoading(false);
     }
@@ -209,6 +224,46 @@ export default function LoginPage() {
               {loading ? "Signing in..." : (
                 <>Sign in <ArrowRight size={16} /></>
               )}
+            </button>
+
+            <div style={{
+              display: "flex", alignItems: "center", margin: "1.25rem 0",
+              color: "#94a3b8", fontSize: "0.8rem", textTransform: "uppercase", letterSpacing: "0.05em"
+            }}>
+              <div style={{ flex: 1, height: "1px", background: "#e2e8f0" }} />
+              <span style={{ padding: "0 0.75rem" }}>or</span>
+              <div style={{ flex: 1, height: "1px", background: "#e2e8f0" }} />
+            </div>
+
+            <button
+              type="button"
+              id="demo-login-btn"
+              disabled={loading}
+              onClick={handleDemoLogin}
+              style={{
+                width: "100%",
+                minHeight: "44px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "0.5rem",
+                borderRadius: "10px",
+                border: "1.5px solid #2563eb",
+                background: "rgba(37, 99, 235, 0.05)",
+                color: "#1d4ed8",
+                fontWeight: 600,
+                fontSize: "0.9rem",
+                cursor: "pointer",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "rgba(37, 99, 235, 0.12)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "rgba(37, 99, 235, 0.05)";
+              }}
+            >
+              <Sparkles size={16} color="#2563eb" /> Quick Demo Login (1-Click)
             </button>
           </form>
         </div>
