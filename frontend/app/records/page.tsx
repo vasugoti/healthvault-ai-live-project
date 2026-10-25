@@ -36,6 +36,7 @@ interface Document {
   processing_status: string; report_date: string | null;
   extracted_values_count: number; verified_values_count: number;
   created_at: string; file_size_bytes: number | null;
+  processing_error?: string | null;
 }
 
 export default function RecordsPage() {
@@ -104,7 +105,7 @@ export default function RecordsPage() {
       // Open SSE stream for real-time pipeline progress
       const token = localStorage.getItem("hv_access_token");
       const eventSource = new EventSource(
-        `${API_BASE}/api/v1/processing/${docId}/stream`
+        `${API_BASE}/api/v1/processing/${docId}/stream?token=${encodeURIComponent(token || "")}`
       );
 
       eventSource.onmessage = (event) => {
@@ -346,7 +347,26 @@ export default function RecordsPage() {
                     <td style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
                       {doc.report_date ? format(new Date(doc.report_date), "MMM d, yyyy") : "—"}
                     </td>
-                    <td><DocStatusBadge status={doc.processing_status} /></td>
+                    <td>
+                      <DocStatusBadge status={doc.processing_status} error={doc.processing_error} />
+                      {doc.processing_status === "failed" && doc.processing_error && (
+                        <div
+                          style={{
+                            fontSize: "0.72rem",
+                            color: "#dc2626",
+                            marginTop: "0.25rem",
+                            maxWidth: "180px",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                            cursor: "help",
+                          }}
+                          title={doc.processing_error}
+                        >
+                          {doc.processing_error}
+                        </div>
+                      )}
+                    </td>
                     <td>
                       {doc.processing_status === "ready" ? (
                         <div style={{ fontSize: "0.8rem" }}>
@@ -409,12 +429,20 @@ export default function RecordsPage() {
   );
 }
 
-function DocStatusBadge({ status }: { status: string }) {
+function DocStatusBadge({ status, error }: { status: string; error?: string | null }) {
   const configs: Record<string, { className: string; icon: React.ReactNode; label: string }> = {
     ready:   { className: "badge-verified",   icon: <CheckCircle size={10} />,   label: "Ready" },
     failed:  { className: "badge-error",      icon: <AlertTriangle size={10} />, label: "Failed" },
     pending: { className: "badge-neutral",    icon: <Clock size={10} />,         label: "Pending" },
   };
   const config = configs[status] || { className: "badge-neutral", icon: <Clock size={10} />, label: status };
-  return <span className={`badge ${config.className}`}>{config.icon}{config.label}</span>;
+  return (
+    <span
+      className={`badge ${config.className}`}
+      title={error || undefined}
+      style={{ cursor: error ? "help" : "default" }}
+    >
+      {config.icon}{config.label}
+    </span>
+  );
 }

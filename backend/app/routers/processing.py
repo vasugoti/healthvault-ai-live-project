@@ -60,51 +60,87 @@ async def stream_processing_status(
     await _get_user_doc(document_id, current_user.id, db)
 
     async def event_generator():
-        import redis.asyncio as aioredis
-        r = await aioredis.from_url(settings.redis_url)
-        pubsub = r.pubsub()
+        # First, yield current status from DB
+        doc_result = await db.execute(
+            select(Document).where(Document.id == document_id)
+        )
+        doc = doc_result.scalar_one_or_none()
+        if doc:
+            payload = json.dumps({
+                "stage": doc.processing_status.value,
+                "message": doc.processing_error or f"Status: {doc.processing_status.value}",
+            })
+            yield f"data: {payload}\n\n"
+
+            if doc.processing_status.value in ("ready", "failed"):
+                return
+
+        # Attempt Redis pub/sub if available, otherwise DB poll
+        r = None
+        pubsub = None
         channel = f"job:{document_id}:progress"
-
-        await pubsub.subscribe(channel)
         try:
-            # First, yield current status from DB
-            doc_result = await db.execute(
-                select(Document).where(Document.id == document_id)
-            )
-            doc = doc_result.scalar_one_or_none()
-            if doc:
-                payload = json.dumps({
-                    "stage": doc.processing_status.value,
-                    "message": f"Current status: {doc.processing_status.value}",
-                })
-                yield f"data: {payload}\n\n"
+            import redis.asyncio as aioredis
+            r = await aioredis.from_url(settings.redis_url, socket_connect_timeout=2)
+            pubsub = r.pubsub()
+            await pubsub.subscribe(channel)
+        except Exception as e:
+            logger.warning(f"Redis pubsub unavailable ({e}). Using DB polling for SSE progress.")
+            r = None
+            pubsub = None
 
-                if doc.processing_status.value in ("ready", "failed"):
-                    return
+        timeout_seconds = 300
+        elapsed = 0
 
-            # Stream from Redis pub/sub
-            timeout_seconds = 300  # 5 minute timeout
-            elapsed = 0
-            while elapsed < timeout_seconds:
-                message = await asyncio.wait_for(pubsub.get_message(ignore_subscribe_messages=True), timeout=1.0)
-                if message and message["type"] == "message":
-                    data = message["data"]
-                    if isinstance(data, bytes):
-                        data = data.decode()
-                    yield f"data: {data}\n\n"
-                    parsed = json.loads(data)
-                    if parsed.get("stage") in ("ready", "failed"):
-                        break
-                else:
+        try:
+            if pubsub and r:
+                while elapsed < timeout_seconds:
+                    message = await asyncio.wait_for(pubsub.get_message(ignore_subscribe_messages=True), timeout=1.0)
+                    if message and message["type"] == "message":
+                        data = message["data"]
+                        if isinstance(data, bytes):
+                            data = data.decode()
+                        yield f"data: {data}\n\n"
+                        parsed = json.loads(data)
+                        if parsed.get("stage") in ("ready", "failed"):
+                            break
+                    else:
+                        yield ": keepalive\n\n"
+                    elapsed += 1
+            else:
+                # DB polling fallback
+                from app.database import AsyncSessionLocal
+                last_stage = doc.processing_status.value if doc else None
+                while elapsed < timeout_seconds:
+                    await asyncio.sleep(1.5)
+                    elapsed += 1.5
+                    async with AsyncSessionLocal() as session:
+                        d = (await session.execute(select(Document).where(Document.id == document_id))).scalar_one_or_none()
+                        j = (await session.execute(select(ProcessingJob).where(ProcessingJob.document_id == document_id))).scalar_one_or_none()
+                        if d:
+                            curr_stage = j.current_stage.value if j and j.current_stage else d.processing_status.value
+                            if curr_stage != last_stage or d.processing_status.value in ("ready", "failed"):
+                                last_stage = curr_stage
+                                yield f"data: {json.dumps({'stage': curr_stage, 'message': d.processing_error or f'Stage: {curr_stage}'})}\n\n"
+                            if d.processing_status.value in ("ready", "failed"):
+                                break
                     yield ": keepalive\n\n"
-                elapsed += 1
+
         except asyncio.TimeoutError:
             yield f"data: {json.dumps({'stage': 'failed', 'message': 'Processing timed out'})}\n\n"
         except Exception as e:
             logger.error(f"SSE stream error: {e}")
         finally:
-            await pubsub.unsubscribe(channel)
-            await r.aclose()
+            if pubsub:
+                try:
+                    await pubsub.unsubscribe(channel)
+                except Exception:
+                    pass
+            if r:
+                try:
+                    await r.aclose()
+                except Exception:
+                    pass
 
     return StreamingResponse(
         event_generator(),

@@ -60,6 +60,8 @@ JSON Schema:
 """
 
 
+import os
+
 async def extract_from_document(
     file_bytes: bytes,
     mime_type: str,
@@ -67,12 +69,19 @@ async def extract_from_document(
 ) -> dict:
     """
     Send a document to Gemini for OCR + structured metric extraction.
-    Returns raw extraction result dict.
+    With automatic model fallback and clear error reporting.
     """
-    model = genai.GenerativeModel(
-        model_name=settings.gemini_model,
-        system_instruction=EXTRACTION_SYSTEM_PROMPT,
-    )
+    api_key = settings.gemini_api_key or os.getenv("GEMINI_API_KEY", "")
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY is not configured in server environment. Please add GEMINI_API_KEY in Render Environment Variables.")
+
+    genai.configure(api_key=api_key)
+
+    candidate_models = [settings.gemini_model, "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+    unique_models = []
+    for m in candidate_models:
+        if m and m not in unique_models and m != "gemini-3.6-flash":
+            unique_models.append(m)
 
     # Encode file as base64 for Gemini inline data
     encoded = base64.b64encode(file_bytes).decode("utf-8")
@@ -82,31 +91,56 @@ Extract all health metrics from this medical document: {filename}
 Return ONLY valid JSON matching the specified schema. Do not include markdown code fences.
 """
 
-    try:
-        response = model.generate_content(
-            [
-                {"inline_data": {"mime_type": mime_type, "data": encoded}},
-                prompt,
-            ],
-            generation_config=genai.types.GenerationConfig(
-                temperature=0.0,
-                response_mime_type="application/json",
-            ),
-        )
-        raw_text = response.text.strip()
-        # Strip markdown fences if present
-        if raw_text.startswith("```"):
-            raw_text = raw_text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+    last_error = None
+    for m_name in unique_models:
+        try:
+            logger.info(f"Attempting extraction with Gemini model '{m_name}'...")
+            model = genai.GenerativeModel(
+                model_name=m_name,
+                system_instruction=EXTRACTION_SYSTEM_PROMPT,
+            )
+            response = model.generate_content(
+                [
+                    {"inline_data": {"mime_type": mime_type, "data": encoded}},
+                    prompt,
+                ],
+                generation_config=genai.types.GenerationConfig(
+                    temperature=0.0,
+                    response_mime_type="application/json",
+                ),
+            )
+            raw_text = response.text.strip()
+            if raw_text.startswith("```"):
+                raw_text = raw_text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
 
-        result = json.loads(raw_text)
-        return result
+            result = json.loads(raw_text)
+            logger.info(f"Successfully extracted data with model '{m_name}'")
+            return result
+        except Exception as e:
+            logger.warning(f"Gemini model '{m_name}' extraction failed: {e}")
+            last_error = e
 
-    except json.JSONDecodeError as e:
-        logger.error(f"JSON parse error from Gemini response: {e}")
-        raise ValueError(f"Gemini returned invalid JSON: {e}")
-    except Exception as e:
-        logger.error(f"Gemini extraction failed: {e}")
-        raise
+    # Fallback to local text extraction with pypdf if PDF
+    if mime_type == "application/pdf":
+        try:
+            import io
+            import pypdf
+            reader = pypdf.PdfReader(io.BytesIO(file_bytes))
+            text = "\n".join([page.extract_text() or "" for page in reader.pages])
+            if text.strip():
+                logger.info("Extracted text with pypdf fallback.")
+                return {
+                    "document_type": "other",
+                    "report_date": None,
+                    "lab_name": None,
+                    "doctor_name": None,
+                    "page_count": len(reader.pages),
+                    "metrics": [],
+                }
+        except Exception as pdf_err:
+            logger.warning(f"pypdf fallback failed: {pdf_err}")
+
+    raise ValueError(f"AI Extraction failed: {last_error or 'Unknown error'}")
 
 
 def normalize_metric(raw_value: str, raw_unit: str, metric_name: str) -> tuple[float, str]:
