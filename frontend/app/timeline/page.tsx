@@ -64,8 +64,8 @@ export default function TimelinePage() {
 
   return (
     <AppLayout>
-      <div style={{ padding: "2rem 2.5rem", maxWidth: "780px", margin: "0 auto" }}>
-        <div style={{ marginBottom: "2rem" }}>
+      <div className="page-body" style={{ maxWidth: "780px" }}>
+        <div style={{ marginBottom: "1.75rem" }}>
           <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>Health Timeline</h1>
           <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
             A chronological record of everything that's happened in your health vault.

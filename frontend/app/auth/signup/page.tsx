@@ -66,12 +66,14 @@ export default function SignupPage() {
     <div style={{
       minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
       background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
-      padding: "2rem",
+      padding: "1.25rem 0.875rem",
+      boxSizing: "border-box",
     }}>
       <div style={{
         width: "100%", maxWidth: "480px",
-        background: "white", borderRadius: "20px", padding: "2.5rem",
+        background: "white", borderRadius: "20px", padding: "1.75rem 1.25rem",
         boxShadow: "0 25px 50px rgba(0,0,0,0.3)",
+        boxSizing: "border-box",
       }}>
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", marginBottom: "2rem" }}>

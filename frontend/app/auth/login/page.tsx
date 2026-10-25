@@ -33,15 +33,27 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{
-      minHeight: "100vh", display: "flex",
-      background: "linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)",
-    }}>
-      {/* Left panel */}
-      <div style={{
-        flex: 1, display: "flex", flexDirection: "column", justifyContent: "center",
-        padding: "4rem", color: "white", maxWidth: "560px",
-      }}>
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "row",
+        background: "linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)",
+      }}
+      className="flex-col lg:flex-row"
+    >
+      {/* Left panel (Desktop & Tablet) */}
+      <div
+        className="hidden lg:flex"
+        style={{
+          flex: 1,
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: "3rem 4rem",
+          color: "white",
+          maxWidth: "560px",
+        }}
+      >
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "3rem" }}>
           <div style={{
             width: "44px", height: "44px", borderRadius: "12px",
@@ -58,10 +70,10 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <h1 style={{ fontSize: "2.5rem", fontWeight: 700, lineHeight: 1.15, marginBottom: "1rem", letterSpacing: "-0.025em" }}>
+        <h1 style={{ fontSize: "2.25rem", fontWeight: 700, lineHeight: 1.2, marginBottom: "1rem", letterSpacing: "-0.025em" }}>
           Your health data,<br />finally organized.
         </h1>
-        <p style={{ fontSize: "1rem", color: "#94a3b8", lineHeight: 1.7, maxWidth: "440px" }}>
+        <p style={{ fontSize: "0.95rem", color: "#94a3b8", lineHeight: 1.7, maxWidth: "440px" }}>
           Upload your lab reports and medical documents. HealthVault AI extracts, tracks, and explains your health data — grounded in your own records, never guesswork.
         </p>
 
@@ -88,21 +100,47 @@ export default function LoginPage() {
       </div>
 
       {/* Right panel — login form */}
-      <div style={{
-        flex: 1, display: "flex", alignItems: "center", justifyContent: "center",
-        padding: "2rem",
-      }}>
-        <div style={{
-          width: "100%", maxWidth: "420px",
-          background: "white", borderRadius: "20px", padding: "2.5rem",
-          boxShadow: "0 25px 50px rgba(0,0,0,0.3)",
-        }}>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: "0.375rem", color: "var(--text-primary)" }}>
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "1.5rem 1rem",
+        }}
+      >
+        {/* Mobile Header Branding (< 1024px) */}
+        <div className="flex lg:hidden flex-col items-center mb-6 text-center">
+          <div style={{
+            width: "42px", height: "42px", borderRadius: "12px",
+            background: "linear-gradient(135deg, #1d74e8, #5aaeff)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            marginBottom: "0.5rem",
+          }}>
+            <ShieldCheck size={22} color="white" strokeWidth={2.5} />
+          </div>
+          <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "white" }}>HealthVault AI</div>
+          <div style={{ fontSize: "0.7rem", color: "#94a3b8" }}>Personal Health Intelligence Platform</div>
+        </div>
+
+        <div
+          style={{
+            width: "100%",
+            maxWidth: "420px",
+            background: "white",
+            borderRadius: "20px",
+            padding: "2rem 1.5rem",
+            boxShadow: "0 25px 50px rgba(0,0,0,0.3)",
+            boxSizing: "border-box",
+          }}
+        >
+          <h2 style={{ fontSize: "1.35rem", fontWeight: 700, marginBottom: "0.25rem", color: "var(--text-primary)" }}>
             Sign in
           </h2>
-          <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "2rem" }}>
+          <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "1.75rem" }}>
             Don&apos;t have an account?{" "}
-            <Link href="/auth/signup" style={{ color: "var(--color-brand-600)", fontWeight: 500 }}>
+            <Link href="/auth/signup" style={{ color: "var(--color-brand-600)", fontWeight: 600 }}>
               Create one
             </Link>
           </p>
@@ -112,10 +150,10 @@ export default function LoginPage() {
               display: "flex", alignItems: "center", gap: "0.5rem",
               padding: "0.75rem 1rem", background: "var(--color-error-bg)",
               border: "1px solid var(--color-error-border)", borderRadius: "8px",
-              marginBottom: "1.25rem", fontSize: "0.875rem", color: "var(--color-error-text)",
+              marginBottom: "1.25rem", fontSize: "0.85rem", color: "var(--color-error-text)",
             }}>
-              <AlertCircle size={15} />
-              {error}
+              <AlertCircle size={15} style={{ flexShrink: 0 }} />
+              <span>{error}</span>
             </div>
           )}
 
@@ -150,9 +188,10 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPass(!showPass)}
+                  aria-label={showPass ? "Hide password" : "Show password"}
                   style={{
                     position: "absolute", right: "0.75rem", top: "50%", transform: "translateY(-50%)",
-                    background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)", padding: 0,
+                    background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)", padding: "0.25rem",
                   }}
                 >
                   {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -163,9 +202,9 @@ export default function LoginPage() {
             <button
               id="login-submit"
               type="submit"
-              className="btn btn-primary btn-lg"
+              className="btn btn-primary"
               disabled={loading}
-              style={{ width: "100%", marginTop: "0.5rem" }}
+              style={{ width: "100%", marginTop: "0.5rem", minHeight: "44px", fontSize: "0.95rem" }}
             >
               {loading ? "Signing in..." : (
                 <>Sign in <ArrowRight size={16} /></>

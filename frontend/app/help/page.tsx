@@ -128,59 +128,60 @@ export default function HelpPage() {
 
   return (
     <AppLayout>
-      <div style={{ padding: "2rem 2.5rem", maxWidth: "900px", margin: "0 auto" }}>
+      <div className="page-body" style={{ maxWidth: "900px" }}>
         
         {/* Header Banner */}
         <div style={{
-          padding: "2rem",
+          padding: "1.25rem 1.5rem",
           borderRadius: "16px",
           background: "linear-gradient(135deg, rgba(29, 116, 232, 0.08), rgba(90, 174, 255, 0.12))",
           border: "1px solid rgba(29, 116, 232, 0.2)",
-          marginBottom: "2rem",
+          marginBottom: "1.75rem",
           display: "flex",
           alignItems: "center",
-          gap: "1.5rem",
+          gap: "1.25rem",
+          flexWrap: "wrap",
         }}>
           <div style={{
-            width: "56px", height: "56px", borderRadius: "14px",
+            width: "48px", height: "48px", borderRadius: "12px",
             background: "linear-gradient(135deg, #1d74e8, #5aaeff)",
             display: "flex", alignItems: "center", justifyContent: "center",
             color: "white", flexShrink: 0,
             boxShadow: "0 8px 16px rgba(29, 116, 232, 0.25)",
           }}>
-            <LifeBuoy size={28} />
+            <LifeBuoy size={24} />
           </div>
           <div>
             <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>Help & Support Center</h1>
-            <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", margin: 0 }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", margin: 0 }}>
               Find guides, contact support, or send us your feedback to improve HealthVault AI.
             </p>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div style={{
-          display: "flex", gap: "0.5rem", marginBottom: "2rem",
+        <div className="tabs-scrollable" style={{
+          marginBottom: "1.75rem",
           borderBottom: "1px solid var(--border-color)", paddingBottom: "0.5rem"
         }}>
           <button
             onClick={() => setActiveTab("faqs")}
             className={`btn ${activeTab === "faqs" ? "btn-primary" : "btn-secondary"}`}
-            style={{ borderRadius: "10px", padding: "0.5rem 1.25rem" }}
+            style={{ borderRadius: "10px", padding: "0.5rem 1rem", whiteSpace: "nowrap" }}
           >
             <HelpCircle size={16} /> Help & FAQs
           </button>
           <button
             onClick={() => setActiveTab("contact")}
             className={`btn ${activeTab === "contact" ? "btn-primary" : "btn-secondary"}`}
-            style={{ borderRadius: "10px", padding: "0.5rem 1.25rem" }}
+            style={{ borderRadius: "10px", padding: "0.5rem 1rem", whiteSpace: "nowrap" }}
           >
             <Mail size={16} /> Contact Us
           </button>
           <button
             onClick={() => setActiveTab("feedback")}
             className={`btn ${activeTab === "feedback" ? "btn-primary" : "btn-secondary"}`}
-            style={{ borderRadius: "10px", padding: "0.5rem 1.25rem" }}
+            style={{ borderRadius: "10px", padding: "0.5rem 1rem", whiteSpace: "nowrap" }}
           >
             <MessageSquare size={16} /> Send Feedback
           </button>
@@ -191,7 +192,7 @@ export default function HelpPage() {
           <div>
             {/* Search & Category Filter */}
             <div style={{ display: "flex", gap: "1rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
-              <div style={{ flex: 1, minWidth: "260px", position: "relative" }}>
+              <div style={{ flex: 1, minWidth: "min(100%, 260px)", position: "relative" }}>
                 <Search size={18} style={{ position: "absolute", left: "1rem", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
                 <input
                   type="text"
@@ -203,7 +204,7 @@ export default function HelpPage() {
                 />
               </div>
 
-              <div style={{ display: "flex", gap: "0.375rem" }}>
+              <div className="tabs-scrollable" style={{ paddingBottom: 0, marginBottom: 0 }}>
                 {[
                   { id: "all", label: "All Topics" },
                   { id: "reports", label: "Reports" },

@@ -174,8 +174,8 @@ export default function RecordsPage() {
 
   return (
     <AppLayout>
-      <div style={{ padding: "2rem 2.5rem", maxWidth: "1100px", margin: "0 auto" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "2rem" }}>
+      <div className="page-body">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.75rem", flexWrap: "wrap", gap: "1rem" }}>
           <div>
             <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>Health Records</h1>
             <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}>

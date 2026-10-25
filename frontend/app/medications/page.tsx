@@ -129,7 +129,7 @@ export default function MedicationsPage() {
 
   return (
     <AppLayout>
-      <div style={{ padding: "2rem 2.5rem", maxWidth: "1100px", margin: "0 auto" }}>
+      <div className="page-body">
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.75rem", flexWrap: "wrap", gap: "1rem" }}>
           <div>
@@ -163,7 +163,7 @@ export default function MedicationsPage() {
         </div>
 
         {/* Condition Filter Tabs */}
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1.75rem" }}>
+        <div className="tabs-scrollable">
           {Object.entries(CATEGORY_LABELS).map(([catKey, label]) => {
             const isActive = activeCategory === catKey;
             return (
@@ -176,6 +176,7 @@ export default function MedicationsPage() {
                   backgroundColor: isActive ? "var(--color-brand-50)" : "#ffffff",
                   color: isActive ? "var(--color-brand-700)" : "var(--text-secondary)",
                   cursor: "pointer", transition: "all 0.15s ease",
+                  whiteSpace: "nowrap",
                 }}
               >
                 {label}
@@ -185,7 +186,7 @@ export default function MedicationsPage() {
         </div>
 
         {loading ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "1rem" }}>
+          <div className="grid-responsive-meds">
             {[1, 2, 3].map((i) => (
               <div key={i} className="skeleton" style={{ height: "160px", borderRadius: "16px" }} />
             ))}
@@ -231,7 +232,7 @@ export default function MedicationsPage() {
                     Active Medications ({activeMeds.length})
                   </h2>
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(330px, 1fr))", gap: "1.25rem" }}>
+                <div className="grid-responsive-meds" style={{ gap: "1.25rem" }}>
                   {activeMeds.map((med) => (
                     <MedicationCard
                       key={med.id}
@@ -256,7 +257,7 @@ export default function MedicationsPage() {
                     Discontinued / Past Medications ({discontinuedMeds.length})
                   </h2>
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(330px, 1fr))", gap: "1.25rem" }}>
+                <div className="grid-responsive-meds" style={{ gap: "1.25rem" }}>
                   {discontinuedMeds.map((med) => (
                     <MedicationCard
                       key={med.id}

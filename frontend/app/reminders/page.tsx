@@ -244,7 +244,7 @@ export default function RemindersPage() {
 
   return (
     <AppLayout>
-      <div style={{ padding: "2rem 2.5rem", maxWidth: "1100px", margin: "0 auto" }}>
+      <div className="page-body">
         {/* Page Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
           <div>
@@ -303,8 +303,8 @@ export default function RemindersPage() {
             </div>
 
             {/* Email form & Action buttons */}
-            <form onSubmit={handleSaveNotificationEmail} style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", flex: 1, justifyContent: "flex-end" }}>
-              <div style={{ position: "relative", minWidth: "240px" }}>
+            <form onSubmit={handleSaveNotificationEmail} style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", flex: 1, minWidth: "min(100%, 280px)" }}>
+              <div style={{ position: "relative", flex: 1, minWidth: "min(100%, 200px)" }}>
                 <input
                   type="email"
                   placeholder={user?.email || "Enter notification email"}
@@ -312,10 +312,10 @@ export default function RemindersPage() {
                   onChange={(e) => setNotificationEmailInput(e.target.value)}
                   style={{
                     width: "100%",
-                    padding: "0.45rem 0.75rem",
+                    padding: "0.5rem 0.75rem",
                     borderRadius: "8px",
                     border: "1px solid #cbd5e1",
-                    fontSize: "0.825rem",
+                    fontSize: "0.85rem",
                     color: "#0f172a",
                     background: "#ffffff",
                     outline: "none",
@@ -396,7 +396,7 @@ export default function RemindersPage() {
         </div>
 
         {/* Metric Summary Cards */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1rem", marginBottom: "2rem" }}>
+        <div className="grid-responsive-cards" style={{ marginBottom: "2rem" }}>
           <div style={{ padding: "1.25rem", borderRadius: "14px", background: "var(--surface-card, #ffffff)", border: "1px solid var(--border-color, #e2e8f0)", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.5rem" }}>
               <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Overdue Tests</span>
@@ -440,7 +440,7 @@ export default function RemindersPage() {
         {/* Filter Bar & Tabs */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>
           {/* Main Filter Tabs */}
-          <div style={{ display: "flex", gap: "0.35rem", background: "var(--color-neutral-100, #f1f5f9)", padding: "0.25rem", borderRadius: "10px" }}>
+          <div className="tabs-scrollable" style={{ background: "var(--color-neutral-100, #f1f5f9)", padding: "0.25rem", borderRadius: "10px", width: "100%" }}>
             {[
               { id: "all", label: "All Reminders" },
               { id: "due_soon", label: `Due / Overdue (${overdueCount + dueSoonCount})` },
@@ -462,6 +462,7 @@ export default function RemindersPage() {
                   color: activeTab === tab.id ? "var(--color-brand-600, #2563eb)" : "var(--text-secondary)",
                   cursor: "pointer",
                   transition: "all 0.15s ease",
+                  whiteSpace: "nowrap",
                 }}
               >
                 {tab.label}

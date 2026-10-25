@@ -90,25 +90,25 @@ export default function SettingsPage() {
 
   return (
     <AppLayout>
-      <div style={{ padding: "2rem 2.5rem", maxWidth: "760px", margin: "0 auto" }}>
+      <div className="page-body" style={{ maxWidth: "760px" }}>
         <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>Settings</h1>
-        <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "2rem" }}>
+        <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "1.5rem" }}>
           Manage your profile and account preferences.
         </p>
 
         {/* Tabs */}
-        <div style={{ display: "flex", gap: "0.25rem", marginBottom: "2rem", borderBottom: "1px solid var(--border-color)" }}>
+        <div className="tabs-scrollable" style={{ marginBottom: "1.5rem", borderBottom: "1px solid var(--border-color)", paddingBottom: 0 }}>
           {TABS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
               onClick={() => setActiveTab(key)}
               style={{
                 display: "flex", alignItems: "center", gap: "0.5rem",
-                padding: "0.625rem 1rem", background: "none", border: "none", cursor: "pointer",
-                fontSize: "0.875rem", fontWeight: activeTab === key ? 600 : 400,
+                padding: "0.625rem 0.85rem", background: "none", border: "none", cursor: "pointer",
+                fontSize: "0.85rem", fontWeight: activeTab === key ? 600 : 400,
                 color: activeTab === key ? "var(--color-brand-600)" : "var(--text-secondary)",
                 borderBottom: `2px solid ${activeTab === key ? "var(--color-brand-500)" : "transparent"}`,
-                marginBottom: "-1px", transition: "all 0.15s",
+                marginBottom: "-1px", transition: "all 0.15s", whiteSpace: "nowrap",
               }}
             >
               <Icon size={15} />

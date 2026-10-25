@@ -93,9 +93,9 @@ export default function DashboardPage() {
 
   return (
     <AppLayout>
-      <div style={{ padding: "2rem 2.5rem", maxWidth: "1100px", margin: "0 auto" }}>
+      <div className="page-body">
         {/* Header */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "2rem", flexWrap: "wrap", gap: "1rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.75rem", flexWrap: "wrap", gap: "1rem" }}>
           <div>
             <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>
               Good {getGreeting()}, {user.full_name.split(" ")[0]}
@@ -104,7 +104,7 @@ export default function DashboardPage() {
               {format(new Date(), "EEEE, MMMM d, yyyy")}
             </p>
           </div>
-          <div style={{ display: "flex", gap: "0.75rem" }}>
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
             <button className="btn btn-secondary" onClick={() => setIsModalOpen(true)}>
               <Plus size={15} /> Add Record
             </button>
@@ -169,7 +169,7 @@ export default function DashboardPage() {
                 Manage Reminders →
               </Link>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: "1rem" }}>
               {reminders.slice(0, 3).map((r) => {
                 const due = parseISO(r.next_due_date);
                 const isOverdue = isBefore(due, new Date());
@@ -245,7 +245,7 @@ export default function DashboardPage() {
                 View all →
               </Link>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "1rem", marginBottom: "2.5rem" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 240px), 1fr))", gap: "1rem", marginBottom: "2.5rem" }}>
               {metrics.map((m) => (
                 <MetricCard key={m.id} metric={m} />
               ))}

@@ -56,7 +56,7 @@ export default function MetricsPage() {
 
   return (
     <AppLayout>
-      <div style={{ padding: "2rem 2.5rem", maxWidth: "1100px", margin: "0 auto" }}>
+      <div className="page-body">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.75rem", flexWrap: "wrap", gap: "1rem" }}>
           <div>
             <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>Health Metrics</h1>
@@ -76,7 +76,7 @@ export default function MetricsPage() {
 
         {/* Category filter tabs */}
         {categories.length > 1 && (
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1.5rem" }}>
+          <div className="tabs-scrollable">
             <button
               className={`btn btn-sm ${activeCategory === null ? "btn-primary" : "btn-secondary"}`}
               onClick={() => setActiveCategory(null)}
@@ -86,7 +86,7 @@ export default function MetricsPage() {
                 key={cat}
                 className={`btn btn-sm ${activeCategory === cat ? "btn-primary" : "btn-secondary"}`}
                 onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
-                style={{ textTransform: "capitalize" }}
+                style={{ textTransform: "capitalize", whiteSpace: "nowrap" }}
               >
                 <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: CATEGORY_COLORS[cat] || "#94a3b8" }} />
                 {cat}
@@ -96,7 +96,7 @@ export default function MetricsPage() {
         )}
 
         {loading ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
+          <div className="grid-responsive-cards">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="skeleton" style={{ height: "140px", borderRadius: "16px" }} />
             ))}
@@ -108,7 +108,7 @@ export default function MetricsPage() {
             <p className="empty-state-desc">
               Upload a lab report or manually log past/live health entries to start tracking your health over time.
             </p>
-            <div style={{ display: "flex", gap: "0.75rem" }}>
+            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
               <button className="btn btn-primary" onClick={() => setIsModalOpen(true)}>
                 + Add Manual Record
               </button>
@@ -118,7 +118,7 @@ export default function MetricsPage() {
             </div>
           </div>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
+          <div className="grid-responsive-cards">
             {metrics.map((metric) => (
               <MetricSummaryCard key={metric.id} metric={metric} />
             ))}

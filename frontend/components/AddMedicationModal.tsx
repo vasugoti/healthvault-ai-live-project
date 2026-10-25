@@ -174,15 +174,16 @@ export default function AddMedicationModal({
       padding: "1rem",
     }}>
       <div className="card" style={{
-        width: "100%", maxWidth: "540px", backgroundColor: "#ffffff",
+        width: "100%", maxWidth: "540px", maxHeight: "90vh", display: "flex", flexDirection: "column",
+        backgroundColor: "#ffffff",
         borderRadius: "16px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)",
         overflow: "hidden", border: "1px solid var(--border-color)",
       }}>
         {/* Header */}
         <div style={{
-          padding: "1.25rem 1.5rem", borderBottom: "1px solid var(--border-color)",
+          padding: "1rem 1.25rem", borderBottom: "1px solid var(--border-color)",
           display: "flex", alignItems: "center", justifyContent: "space-between",
-          background: "var(--color-neutral-50)",
+          background: "var(--color-neutral-50)", flexShrink: 0,
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <div style={{
@@ -206,7 +207,7 @@ export default function AddMedicationModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ padding: "1.5rem" }}>
+        <form onSubmit={handleSubmit} style={{ padding: "1.25rem", overflowY: "auto", flex: 1, WebkitOverflowScrolling: "touch" }}>
           {error && (
             <div style={{
               padding: "0.75rem", borderRadius: "8px", backgroundColor: "#fef2f2",

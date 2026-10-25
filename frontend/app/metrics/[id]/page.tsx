@@ -144,7 +144,7 @@ export default function MetricDetailPage() {
 
   return (
     <AppLayout>
-      <div style={{ padding: "2rem 2.5rem", maxWidth: "1050px", margin: "0 auto" }}>
+      <div className="page-body">
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
@@ -194,13 +194,13 @@ export default function MetricDetailPage() {
         )}
 
         {/* Clinical Zone & Standard Guidance Box */}
-        <div style={{
+        <div className="grid-responsive-zone" style={{
           padding: "1.25rem 1.5rem", borderRadius: "14px", marginBottom: "1.75rem",
           backgroundColor: zoneInfo.bgColor, border: `1px solid ${zoneInfo.borderColor}`,
-          display: "grid", gridTemplateColumns: "1fr 2fr", gap: "1.5rem", alignItems: "center",
+          alignItems: "center",
         }}>
           {/* Zone Badge */}
-          <div style={{ borderRight: "1px solid rgba(0,0,0,0.08)", paddingRight: "1.25rem" }}>
+          <div style={{ paddingRight: "0.5rem" }}>
             <div style={{ fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700, letterSpacing: "0.05em", color: zoneInfo.textColor, marginBottom: "0.35rem" }}>
               Current Status Zone
             </div>
@@ -229,7 +229,7 @@ export default function MetricDetailPage() {
         </div>
 
         {/* Summary stats */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem", marginBottom: "1.75rem" }}>
+        <div className="grid-responsive-stats" style={{ marginBottom: "1.75rem" }}>
           {[
             { label: "Latest Reading", value: summary.latest_value, unit: data.unit, zone: zoneInfo },
             { label: "First Reading", value: summary.first_value, unit: data.unit },
@@ -334,7 +334,8 @@ export default function MetricDetailPage() {
             </span>
           </div>
 
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
+          <div className="table-container" style={{ border: "none", borderRadius: 0 }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem", minWidth: "620px" }}>
             <thead>
               <tr style={{ background: "var(--color-neutral-50)", borderBottom: "1px solid var(--border-color)", textAlign: "left" }}>
                 <th style={{ padding: "0.75rem 1.25rem", fontWeight: 600, color: "var(--text-secondary)" }}>Date</th>
@@ -404,6 +405,7 @@ export default function MetricDetailPage() {
               })}
             </tbody>
           </table>
+          </div>
         </div>
 
         {/* Modal for adding/editing metric */}
