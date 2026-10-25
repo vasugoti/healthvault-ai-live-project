@@ -4,7 +4,8 @@ Documents router: upload, list, get details, get presigned URL, delete.
 import uuid
 import logging
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query, BackgroundTasks
+from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, desc
 from pydantic import BaseModel
@@ -50,6 +51,7 @@ class DocumentResponse(BaseModel):
 
 @router.post("/upload", response_model=dict, status_code=202)
 async def upload_document(
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -75,11 +77,11 @@ async def upload_document(
     doc_id = uuid.uuid4()
     object_key = f"users/{current_user.id}/documents/{doc_id}/{file.filename}"
 
-    # Upload to MinIO
+    # Upload to storage (MinIO with automatic local filesystem fallback)
     try:
         upload_file(object_key, file_bytes, file.content_type)
     except Exception as e:
-        logger.error(f"MinIO upload failed: {e}")
+        logger.error(f"Storage upload failed: {e}")
         raise HTTPException(status_code=500, detail="Failed to store the document. Please try again.")
 
     doc = Document(
@@ -108,7 +110,8 @@ async def upload_document(
 
     await db.commit()
 
-    # Enqueue Celery task
+    # Enqueue Celery task or Fallback to FastAPI BackgroundTasks
+    celery_dispatched = False
     try:
         from app.pipeline.tasks import process_document_task
         task = process_document_task.delay(
@@ -122,9 +125,22 @@ async def upload_document(
             job.current_stage = ProcessingStatus.UPLOADING
             job.started_at = datetime.now(timezone.utc)
         await db.commit()
+        celery_dispatched = True
     except Exception as e:
-        logger.error(f"Failed to enqueue Celery task: {e}")
-        # Don't fail the upload — the job can be retried
+        logger.warning(f"Celery dispatch unavailable ({e}). Falling back to BackgroundTasks.")
+
+    if not celery_dispatched:
+        from app.pipeline.async_processor import run_document_pipeline_async
+        background_tasks.add_task(
+            run_document_pipeline_async,
+            str(doc_id),
+            object_key,
+            file.content_type,
+            file.filename,
+        )
+        job.current_stage = ProcessingStatus.READING
+        job.started_at = datetime.now(timezone.utc)
+        await db.commit()
 
     return {
         "document_id": str(doc_id),
@@ -221,6 +237,7 @@ async def delete_document(
 @router.post("/{document_id}/reprocess", response_model=dict)
 async def reprocess_document(
     document_id: uuid.UUID,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -246,6 +263,7 @@ async def reprocess_document(
 
     await db.commit()
 
+    celery_dispatched = False
     try:
         from app.pipeline.tasks import process_document_task
         task = process_document_task.delay(
@@ -258,15 +276,50 @@ async def reprocess_document(
         job.current_stage = ProcessingStatus.UPLOADING
         job.started_at = datetime.now(timezone.utc)
         await db.commit()
+        celery_dispatched = True
     except Exception as e:
-        logger.error(f"Failed to enqueue Celery task for reprocess: {e}")
-        raise HTTPException(status_code=500, detail="Failed to enqueue document processing")
+        logger.warning(f"Celery reprocess unavailable ({e}). Using BackgroundTasks.")
+
+    if not celery_dispatched:
+        from app.pipeline.async_processor import run_document_pipeline_async
+        background_tasks.add_task(
+            run_document_pipeline_async,
+            str(document_id),
+            doc.storage_path,
+            doc.mime_type,
+            doc.original_filename,
+        )
+        job.current_stage = ProcessingStatus.READING
+        job.started_at = datetime.now(timezone.utc)
+        await db.commit()
 
     return {
         "document_id": str(document_id),
         "status": "accepted",
         "message": "Document re-queued for processing.",
     }
+
+
+@router.get("/raw/{object_key:path}")
+async def get_raw_document(
+    object_key: str,
+):
+    """Direct stream for document files stored locally or in storage."""
+    try:
+        from app.storage import download_file
+        data = download_file(object_key)
+        mime_type = "application/pdf"
+        lower_key = object_key.lower()
+        if lower_key.endswith((".jpg", ".jpeg")):
+            mime_type = "image/jpeg"
+        elif lower_key.endswith(".png"):
+            mime_type = "image/png"
+        elif lower_key.endswith(".webp"):
+            mime_type = "image/webp"
+        return Response(content=data, media_type=mime_type)
+    except Exception as e:
+        logger.error(f"Error serving raw document {object_key}: {e}")
+        raise HTTPException(status_code=404, detail="Document file not found.")
 
 
 async def _get_user_doc(document_id: uuid.UUID, user_id: uuid.UUID, db: AsyncSession) -> Document:
