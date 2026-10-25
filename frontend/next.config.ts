@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async rewrites() {
-    const apiHost = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000')
+    const apiHost = (process.env.NEXT_PUBLIC_API_URL || 'https://healthvault-ai-live-project.onrender.com')
       .replace(/\/+$/, '')
       .replace(/\/api\/v1$/, '');
     return [
