@@ -1,5 +1,6 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       allowedOrigins: ['localhost:3000'],
@@ -15,13 +16,16 @@ const nextConfig = {
     ],
   },
   async rewrites() {
+    const apiHost = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000')
+      .replace(/\/+$/, '')
+      .replace(/\/api\/v1$/, '');
     return [
       {
         source: '/api/v1/:path*',
-        destination: `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/v1/:path*`,
+        destination: `${apiHost}/api/v1/:path*`,
       },
     ];
   },
 };
 
-module.exports = nextConfig;
+export default nextConfig;
