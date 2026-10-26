@@ -15,6 +15,7 @@ from app.database import get_db
 from app.models import Metric, Document, TimelineEvent, TimelineEventType, VerificationStatus, ProcessingStatus, User
 from app.dependencies import get_current_user
 from app.utils import parse_iso_datetime_ist, is_future_date_ist
+from app.demo_guard import is_demo_user, demo_forbidden
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/metrics", tags=["metrics"])
@@ -177,6 +178,9 @@ async def create_manual_metric(
     db: AsyncSession = Depends(get_db),
 ):
     """Add a manual health record with past date or live date."""
+    if is_demo_user(current_user):
+        demo_forbidden("Adding health records is not allowed in demo mode.")
+
     doc_result = await db.execute(
         select(Document).where(
             Document.user_id == current_user.id,
@@ -298,6 +302,9 @@ async def verify_metric(
     db: AsyncSession = Depends(get_db),
 ):
     """Confirm or edit an extracted metric value."""
+    if is_demo_user(current_user):
+        demo_forbidden("Verifying metrics is not allowed in demo mode.")
+
     metric = await _get_user_metric(metric_id, current_user.id, db)
 
     if data.action == "confirm":
@@ -344,6 +351,9 @@ async def update_metric(
     db: AsyncSession = Depends(get_db),
 ):
     """Update an existing health record, including changing the measurement date."""
+    if is_demo_user(current_user):
+        demo_forbidden("Editing health records is not allowed in demo mode.")
+
     metric = await _get_user_metric(metric_id, current_user.id, db)
 
     if data.metric_name is not None:
@@ -388,6 +398,9 @@ async def delete_metric(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a metric entry."""
+    if is_demo_user(current_user):
+        demo_forbidden("Deleting health records is not allowed in demo mode.")
+
     metric = await _get_user_metric(metric_id, current_user.id, db)
     await db.delete(metric)
     await db.commit()

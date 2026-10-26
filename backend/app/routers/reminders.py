@@ -15,6 +15,7 @@ from app.database import get_db
 from app.models import Reminder, User
 from app.dependencies import get_current_user
 from app.utils import parse_iso_datetime_ist, is_future_date_ist, IST_TZ
+from app.demo_guard import is_demo_user, demo_forbidden
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/reminders", tags=["reminders"])
@@ -147,6 +148,9 @@ async def create_reminder(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if is_demo_user(current_user):
+        demo_forbidden("Adding reminders is not allowed in demo mode.")
+
     due_dt = parse_iso_datetime(req.next_due_date) or datetime.now(timezone.utc)
     reminder = Reminder(
         id=uuid.uuid4(),
@@ -200,6 +204,9 @@ async def update_reminder(
     if not reminder:
         raise HTTPException(status_code=404, detail="Reminder not found")
 
+    if is_demo_user(current_user):
+        demo_forbidden("Editing reminders is not allowed in demo mode.")
+
     if req.title is not None:
         reminder.title = req.title.strip()
     if req.category is not None:
@@ -239,6 +246,9 @@ async def complete_reminder(
     if not reminder:
         raise HTTPException(status_code=404, detail="Reminder not found")
 
+    if is_demo_user(current_user):
+        demo_forbidden("Completing reminders is not allowed in demo mode.")
+
     if is_future_date_ist(reminder.next_due_date):
         due_str = reminder.next_due_date.astimezone(IST_TZ).strftime("%b %d, %Y")
         raise HTTPException(
@@ -276,6 +286,9 @@ async def delete_reminder(
     reminder = result.scalar_one_or_none()
     if not reminder:
         raise HTTPException(status_code=404, detail="Reminder not found")
+
+    if is_demo_user(current_user):
+        demo_forbidden("Deleting reminders is not allowed in demo mode.")
 
     await db.delete(reminder)
     await db.commit()

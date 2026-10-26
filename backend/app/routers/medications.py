@@ -19,6 +19,7 @@ from app.database import get_db
 from app.models import Medication, TimelineEvent, TimelineEventType, User
 from app.dependencies import get_current_user
 from app.utils import parse_iso_datetime_ist, is_future_date_ist
+from app.demo_guard import is_demo_user, demo_forbidden
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/medications", tags=["medications"])
@@ -147,6 +148,8 @@ async def create_medication(
         raise HTTPException(status_code=400, detail="Medication name is required.")
     if not req.dosage.strip():
         raise HTTPException(status_code=400, detail="Dosage is required.")
+    if is_demo_user(current_user):
+        demo_forbidden("Adding medications is not allowed in demo mode.")
 
     started_at_dt = parse_iso_datetime(req.started_at) if req.started_at else datetime.now(timezone.utc)
     ended_at_dt = parse_iso_datetime(req.ended_at) if req.ended_at else None
@@ -332,6 +335,9 @@ async def update_medication(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    if is_demo_user(current_user):
+        demo_forbidden("Editing medications is not allowed in demo mode.")
+
     try:
         med_uuid = uuid.UUID(medication_id)
     except ValueError:
@@ -395,6 +401,9 @@ async def delete_medication(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    if is_demo_user(current_user):
+        demo_forbidden("Deleting medications is not allowed in demo mode.")
+
     try:
         med_uuid = uuid.UUID(medication_id)
     except ValueError:

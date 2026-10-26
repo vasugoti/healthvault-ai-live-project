@@ -11,6 +11,7 @@ from app.config import get_settings
 from app.database import engine, Base
 from app.storage import ensure_bucket_exists
 from app.routers import auth, documents, processing, metrics, assistant, timeline, search, medications, reminders, feedback, settings as settings_router
+import app.demo_models  # noqa: F401 — register DemoOverride table for create_all
 
 logging.basicConfig(
     level=logging.INFO,

@@ -13,6 +13,7 @@ from app.database import get_db
 from app.models import User, TimelineEvent, TimelineEventType
 from app.auth import hash_password, verify_password, create_access_token, create_refresh_token, decode_token
 from app.dependencies import get_current_user
+from app.demo_guard import is_demo_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -155,4 +156,21 @@ def _user_dict(user: User) -> dict:
         "sex": user.sex,
         "user_entered_conditions": user.user_entered_conditions or [],
         "created_at": user.created_at.isoformat(),
+        "is_demo": is_demo_user(user),
     }
+
+
+@router.post("/demo-workspace")
+async def create_demo_workspace(
+    current_user: User = Depends(get_current_user),
+):
+    """Issue a new demo workspace UUID for demo session isolation.
+
+    Regular users receive a deterministic workspace_id based on their user_id
+    (they don't actually use the overlay system, but the frontend stores it
+    for consistency).  Demo users get a fresh UUID each time they call this
+    so every session starts with a clean canonical view.
+    """
+    if is_demo_user(current_user):
+        return {"workspace_id": str(uuid.uuid4()), "is_demo": True}
+    return {"workspace_id": str(current_user.id), "is_demo": False}

@@ -13,6 +13,7 @@ from app.database import get_db
 from app.models import User, Document, Metric, TimelineEvent, AIConversation, ProcessingStatus, VerificationStatus
 from app.dependencies import get_current_user
 from app.auth import hash_password, verify_password
+from app.demo_guard import is_demo_user, demo_forbidden
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/settings", tags=["settings"])
@@ -55,6 +56,9 @@ async def update_profile(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    if is_demo_user(current_user):
+        demo_forbidden("Profile changes are not allowed in demo mode.")
+
     if data.full_name is not None:
         current_user.full_name = data.full_name
     if data.date_of_birth is not None:
@@ -79,6 +83,9 @@ async def update_notification_email(
     db: AsyncSession = Depends(get_db),
 ):
     """Set or update custom email address for receiving health reminder notifications."""
+    if is_demo_user(current_user):
+        demo_forbidden("Notification email changes are not allowed in demo mode.")
+
     email_val = data.notification_email.strip() if data.notification_email else None
     if email_val and "@" not in email_val:
         raise HTTPException(status_code=400, detail="Invalid email address format")
@@ -98,6 +105,9 @@ async def trigger_test_email(
     current_user: User = Depends(get_current_user),
 ):
     """Send an immediate test email to verify SMTP configuration."""
+    if is_demo_user(current_user):
+        demo_forbidden("Sending test emails is not allowed in demo mode.")
+
     from app.email_service import send_test_email
     target_email = current_user.notification_email or current_user.email
     try:
@@ -119,6 +129,9 @@ async def change_password(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    if is_demo_user(current_user):
+        demo_forbidden("Password changes are not allowed in demo mode.")
+
     if not verify_password(data.current_password, current_user.password_hash):
         raise HTTPException(status_code=400, detail="Current password is incorrect")
     if len(data.new_password) < 8:
@@ -177,6 +190,9 @@ async def delete_account(
     Documents in MinIO are NOT automatically deleted by this route —
     the cascade will remove DB records, but storage cleanup is handled separately.
     """
+    if is_demo_user(current_user):
+        demo_forbidden("The demo account cannot be deleted.")
+
     # Get all document storage paths before deletion
     docs_result = await db.execute(
         select(Document.storage_path).where(Document.user_id == current_user.id)
