@@ -52,13 +52,13 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 const CATEGORY_COLORS: Record<string, { bg: string; border: string; text: string }> = {
-  diabetes: { bg: "#fef3c7", border: "#fde68a", text: "#92400e" },
-  lipid: { bg: "#f3e8ff", border: "#e9d5ff", text: "#6b21a8" },
-  vital: { bg: "#ecfdf5", border: "#a7f3d0", text: "#065f46" },
-  thyroid: { bg: "#e0f2fe", border: "#bae6fd", text: "#075985" },
-  vitamin: { bg: "#f7fee7", border: "#d9f99d", text: "#365314" },
-  kidney: { bg: "#ffe4e6", border: "#fecdd3", text: "#9f1239" },
-  other: { bg: "#f1f5f9", border: "#e2e8f0", text: "#475569" },
+  diabetes: { bg: "#FDF5E8", border: "#F5D9A8", text: "#8A5A12" },
+  lipid: { bg: "#EDF2F8", border: "#D3DEEA", text: "#2C4466" },
+  vital: { bg: "#E8F6F1", border: "#B5E3D4", text: "#0E6B50" },
+  thyroid: { bg: "#EAF4FC", border: "#B3D5F0", text: "#135A93" },
+  vitamin: { bg: "#F0F7EA", border: "#D4E8C4", text: "#3F6127" },
+  kidney: { bg: "#FCEEEE", border: "#F3C7C7", text: "#A33A3A" },
+  other: { bg: "#EEF3F8", border: "#E3EAF1", text: "#556477" },
 };
 
 export default function MedicationsPage() {
@@ -129,7 +129,7 @@ export default function MedicationsPage() {
 
   return (
     <AppLayout>
-      <div className="page-body">
+      <div className="page" style={{ maxWidth: "1100px" }}>
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.75rem", flexWrap: "wrap", gap: "1rem" }}>
           <div>
@@ -148,13 +148,13 @@ export default function MedicationsPage() {
                 display: "flex",
                 alignItems: "center",
                 gap: "0.5rem",
-                backgroundColor: "#ecfdf5",
-                color: "#047857",
-                border: "1px solid #a7f3d0",
+                backgroundColor: "#E8F6F1",
+                color: "#0E6B50",
+                border: "1px solid #B5E3D4",
                 fontWeight: 600,
               }}
             >
-              <Camera size={16} color="#059669" /> Scan Medicine Packet <Sparkles size={14} color="#10b981" />
+              <Camera size={16} color="#128A67" /> Scan Medicine Packet <Sparkles size={14} color="#16A37A" />
             </button>
             <button className="btn btn-primary" onClick={handleOpenNew} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               <Plus size={16} /> Add Medication
@@ -163,7 +163,7 @@ export default function MedicationsPage() {
         </div>
 
         {/* Condition Filter Tabs */}
-        <div className="tabs-scrollable">
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1.75rem" }}>
           {Object.entries(CATEGORY_LABELS).map(([catKey, label]) => {
             const isActive = activeCategory === catKey;
             return (
@@ -176,7 +176,6 @@ export default function MedicationsPage() {
                   backgroundColor: isActive ? "var(--color-brand-50)" : "#ffffff",
                   color: isActive ? "var(--color-brand-700)" : "var(--text-secondary)",
                   cursor: "pointer", transition: "all 0.15s ease",
-                  whiteSpace: "nowrap",
                 }}
               >
                 {label}
@@ -186,7 +185,7 @@ export default function MedicationsPage() {
         </div>
 
         {loading ? (
-          <div className="grid-responsive-meds">
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "1rem" }}>
             {[1, 2, 3].map((i) => (
               <div key={i} className="skeleton" style={{ height: "160px", borderRadius: "16px" }} />
             ))}
@@ -203,9 +202,9 @@ export default function MedicationsPage() {
                 className="btn"
                 onClick={() => setIsScanModalOpen(true)}
                 style={{
-                  backgroundColor: "#ecfdf5",
-                  color: "#047857",
-                  border: "1px solid #a7f3d0",
+                  backgroundColor: "#E8F6F1",
+                  color: "#0E6B50",
+                  border: "1px solid #B5E3D4",
                   fontWeight: 600,
                   display: "flex",
                   alignItems: "center",
@@ -226,13 +225,13 @@ export default function MedicationsPage() {
               <div style={{ marginBottom: "2.5rem" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
                   <span style={{
-                    width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#10b981"
+                    width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#16A37A"
                   }} />
                   <h2 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>
                     Active Medications ({activeMeds.length})
                   </h2>
                 </div>
-                <div className="grid-responsive-meds" style={{ gap: "1.25rem" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(330px, 1fr))", gap: "1.25rem" }}>
                   {activeMeds.map((med) => (
                     <MedicationCard
                       key={med.id}
@@ -251,13 +250,13 @@ export default function MedicationsPage() {
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
                   <span style={{
-                    width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#94a3b8"
+                    width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#8492A6"
                   }} />
                   <h2 style={{ fontSize: "1rem", fontWeight: 700, margin: 0, color: "var(--text-secondary)" }}>
                     Discontinued / Past Medications ({discontinuedMeds.length})
                   </h2>
                 </div>
-                <div className="grid-responsive-meds" style={{ gap: "1.25rem" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(330px, 1fr))", gap: "1.25rem" }}>
                   {discontinuedMeds.map((med) => (
                     <MedicationCard
                       key={med.id}
@@ -310,7 +309,7 @@ function MedicationCard({
   return (
     <div className="card" style={{
       padding: "1.25rem", borderRadius: "14px",
-      borderLeft: `4px solid ${isDiscontinued ? "#94a3b8" : catStyle.text}`,
+      borderLeft: `4px solid ${isDiscontinued ? "#8492A6" : catStyle.text}`,
       opacity: isDiscontinued ? 0.75 : 1, transition: "all 0.2s ease"
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.6rem" }}>
@@ -337,9 +336,9 @@ function MedicationCard({
           title={isDiscontinued ? "Reactivate medication" : "Mark as discontinued"}
           style={{
             fontSize: "0.7rem", fontWeight: 700, padding: "0.2rem 0.55rem", borderRadius: "12px",
-            backgroundColor: isDiscontinued ? "#f1f5f9" : "#ecfdf5",
-            color: isDiscontinued ? "#64748b" : "#065f46",
-            border: `1px solid ${isDiscontinued ? "#cbd5e1" : "#a7f3d0"}`,
+            backgroundColor: isDiscontinued ? "#EEF3F8" : "#E8F6F1",
+            color: isDiscontinued ? "#718096" : "#0E6B50",
+            border: `1px solid ${isDiscontinued ? "#CBD6E2" : "#B5E3D4"}`,
             cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "0.3rem"
           }}
         >
@@ -350,11 +349,11 @@ function MedicationCard({
       {/* Generic Active Composition */}
       {med.generic_name && (
         <div style={{
-          fontSize: "0.76rem", color: "#0369a1", backgroundColor: "#e0f2fe",
+          fontSize: "0.76rem", color: "#135A93", backgroundColor: "#EAF4FC",
           padding: "0.3rem 0.55rem", borderRadius: "6px", marginBottom: "0.6rem",
           display: "flex", alignItems: "center", gap: "0.35rem"
         }}>
-          <FlaskConical size={12} color="#0284c7" />
+          <FlaskConical size={12} color="#1769AA" />
           <span>Composition: <strong>{med.generic_name}</strong></span>
         </div>
       )}
@@ -372,12 +371,12 @@ function MedicationCard({
         }}>
           {med.manufacturer && (
             <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-              <Building2 size={12} color="#64748b" /> Mfr: <strong>{med.manufacturer}</strong>
+              <Building2 size={12} color="#718096" /> Mfr: <strong>{med.manufacturer}</strong>
             </span>
           )}
           {med.packaging_info && (
             <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-              <PackageCheck size={12} color="#64748b" /> Pack: <strong>{med.packaging_info}</strong>
+              <PackageCheck size={12} color="#718096" /> Pack: <strong>{med.packaging_info}</strong>
             </span>
           )}
         </div>
@@ -422,7 +421,7 @@ function MedicationCard({
             style={{ padding: "0.25rem 0.4rem" }}
             onClick={onDelete}
           >
-            <Trash2 size={13} color="#e11d48" />
+            <Trash2 size={13} color="#DC5555" />
           </button>
         </div>
       </div>

@@ -18,13 +18,13 @@ interface TimelineEvent {
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Upload; color: string; bgColor: string }> = {
-  document_uploaded:  { icon: Upload,        color: "#3390f5", bgColor: "#eff6ff" },
-  document_processed: { icon: FileText,      color: "#10b981", bgColor: "#ecfdf5" },
-  document_failed:    { icon: AlertTriangle, color: "#e11d48", bgColor: "#fff1f2" },
-  metric_extracted:   { icon: Activity,      color: "#8b5cf6", bgColor: "#f5f3ff" },
-  metric_verified:    { icon: CheckCircle,   color: "#10b981", bgColor: "#ecfdf5" },
-  metric_edited:      { icon: Activity,      color: "#f59e0b", bgColor: "#fffbeb" },
-  account_created:    { icon: User,          color: "#3390f5", bgColor: "#eff6ff" },
+  document_uploaded:  { icon: Upload,        color: "#2A7FC0", bgColor: "#EAF4FC" },
+  document_processed: { icon: FileText,      color: "#16A37A", bgColor: "#E8F6F1" },
+  document_failed:    { icon: AlertTriangle, color: "#DC5555", bgColor: "#FCEEEE" },
+  metric_extracted:   { icon: Activity,      color: "#3D6A99", bgColor: "#EDF2F8" },
+  metric_verified:    { icon: CheckCircle,   color: "#16A37A", bgColor: "#E8F6F1" },
+  metric_edited:      { icon: Activity,      color: "#E9A23B", bgColor: "#FDF5E8" },
+  account_created:    { icon: User,          color: "#2A7FC0", bgColor: "#EAF4FC" },
 };
 
 export default function TimelinePage() {
@@ -64,8 +64,8 @@ export default function TimelinePage() {
 
   return (
     <AppLayout>
-      <div className="page-body" style={{ maxWidth: "780px" }}>
-        <div style={{ marginBottom: "1.75rem" }}>
+      <div className="page" style={{ maxWidth: "780px" }}>
+        <div style={{ marginBottom: "2rem" }}>
           <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>Health Timeline</h1>
           <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
             A chronological record of everything that's happened in your health vault.
@@ -106,7 +106,7 @@ export default function TimelinePage() {
             <div style={{ display: "flex", flexDirection: "column", gap: "0" }}>
               {events.map((event, i) => {
                 const config = EVENT_CONFIG[event.event_type] || {
-                  icon: Clock, color: "#94a3b8", bgColor: "#f8fafc",
+                  icon: Clock, color: "#8492A6", bgColor: "#F5F8FC",
                 };
                 const Icon = config.icon;
 

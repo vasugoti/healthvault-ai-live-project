@@ -7,8 +7,9 @@ import { assistantApi } from "@/lib/api";
 import Link from "next/link";
 import {
   MessageSquare, Send, Plus, Trash2, Sparkles, FileText,
-  Activity, Clock, X
+  Activity, AlertCircle, ShieldCheck
 } from "lucide-react";
+import { format } from "date-fns";
 
 interface Message {
   id: string; role: "user" | "assistant"; content: string;
@@ -27,7 +28,6 @@ export default function AssistantPage() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(false);
-  const [showHistoryMobile, setShowHistoryMobile] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -46,7 +46,6 @@ export default function AssistantPage() {
 
   const selectConversation = async (convId: string) => {
     setActiveConvId(convId);
-    setShowHistoryMobile(false);
     setLoadingMessages(true);
     try {
       const res = await assistantApi.getMessages(convId);
@@ -58,7 +57,6 @@ export default function AssistantPage() {
   const newConversation = () => {
     setActiveConvId(null);
     setMessages([]);
-    setShowHistoryMobile(false);
   };
 
   const sendMessage = async () => {
@@ -129,222 +127,149 @@ export default function AssistantPage() {
 
   if (isLoading || !user) return null;
 
-  const conversationListContent = (
-    <>
-      <div style={{ padding: "1.25rem 1rem", borderBottom: "1px solid var(--border-color)", display: "flex", gap: "0.5rem", alignItems: "center" }}>
-        <button className="btn btn-primary" onClick={newConversation} style={{ flex: 1, justifyContent: "center" }}>
-          <Plus size={15} /> New chat
-        </button>
-        {showHistoryMobile && (
-          <button
-            onClick={() => setShowHistoryMobile(false)}
-            aria-label="Close chat history"
-            className="btn btn-ghost btn-sm mobile-only"
-            style={{ padding: "0.4rem" }}
-          >
-            <X size={18} />
-          </button>
-        )}
-      </div>
-
-      <div style={{ flex: 1, overflow: "auto", padding: "0.5rem" }}>
-        {conversations.length === 0 ? (
-          <div style={{ padding: "1.5rem 1rem", textAlign: "center", color: "var(--text-muted)", fontSize: "0.8rem" }}>
-            No conversations yet
-          </div>
-        ) : (
-          conversations.map((conv) => (
-            <div
-              key={conv.id}
-              style={{
-                padding: "0.625rem 0.75rem", borderRadius: "8px", cursor: "pointer",
-                background: activeConvId === conv.id ? "var(--color-brand-50)" : "transparent",
-                border: `1px solid ${activeConvId === conv.id ? "var(--color-brand-200)" : "transparent"}`,
-                display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem",
-                transition: "all 0.1s",
-              }}
-              onClick={() => selectConversation(conv.id)}
-            >
-              <MessageSquare size={13} color={activeConvId === conv.id ? "var(--color-brand-600)" : "var(--text-muted)"} />
-              <span style={{
-                flex: 1, fontSize: "0.8rem", color: activeConvId === conv.id ? "var(--color-brand-700)" : "var(--text-primary)",
-                fontWeight: activeConvId === conv.id ? 600 : 400,
-                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-              }}>
-                {conv.title}
-              </span>
-              <button
-                onClick={(e) => { e.stopPropagation(); deleteConversation(conv.id); }}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)", padding: 0 }}
-                title="Delete chat"
-              >
-                <Trash2 size={12} />
-              </button>
-            </div>
-          ))
-        )}
-      </div>
-    </>
-  );
-
   return (
     <AppLayout>
-      <div style={{ display: "flex", height: "calc(100vh - 56px)", overflow: "hidden", position: "relative" }}>
-        {/* Desktop Conversation sidebar (>= 769px) */}
-        <div
-          className="desktop-only"
-          style={{
-            width: "280px", flexShrink: 0, borderRight: "1px solid var(--border-color)",
-            display: "flex", flexDirection: "column", background: "var(--color-neutral-50)",
-          }}
-        >
-          {conversationListContent}
+      <div className="assistant-shell" style={{ display: "flex", height: "calc(100vh - var(--topbar-h))", overflow: "hidden" }}>
+        {/* Conversation sidebar */}
+        <div className="assistant-convs" style={{
+          width: "280px", flexShrink: 0, borderRight: "1px solid var(--border-color)",
+          display: "flex", flexDirection: "column", background: "var(--color-neutral-50)",
+        }}>
+          <div style={{ padding: "1.25rem 1rem", borderBottom: "1px solid var(--border-color)" }}>
+            <button className="btn btn-primary" onClick={newConversation} style={{ width: "100%" }}>
+              <Plus size={15} /> New conversation
+            </button>
+          </div>
+
+          <div style={{ flex: 1, overflow: "auto", padding: "0.5rem" }}>
+            {conversations.length === 0 ? (
+              <div style={{ padding: "1.5rem 1rem", textAlign: "center", color: "var(--text-muted)", fontSize: "0.8rem" }}>
+                No conversations yet
+              </div>
+            ) : (
+              conversations.map((conv) => (
+                <div
+                  key={conv.id}
+                  style={{
+                    padding: "0.625rem 0.75rem", borderRadius: "8px", cursor: "pointer",
+                    background: activeConvId === conv.id ? "var(--color-brand-50)" : "transparent",
+                    border: `1px solid ${activeConvId === conv.id ? "var(--color-brand-200)" : "transparent"}`,
+                    display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem",
+                    transition: "background 0.15s, border-color 0.15s",
+                  }}
+                  className="conv-item"
+                  onClick={() => selectConversation(conv.id)}
+                >
+                  <MessageSquare size={13} color={activeConvId === conv.id ? "var(--color-brand-600)" : "var(--text-muted)"} />
+                  <span style={{
+                    flex: 1, fontSize: "0.8rem", color: activeConvId === conv.id ? "var(--color-brand-700)" : "var(--text-primary)",
+                    fontWeight: activeConvId === conv.id ? 600 : 400,
+                    overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                  }}>
+                    {conv.title}
+                  </span>
+                  <button
+                    aria-label="Delete conversation"
+                    className="conv-delete"
+                    onClick={(e) => { e.stopPropagation(); deleteConversation(conv.id); }}
+                    style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)", padding: 0 }}
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
         </div>
 
-        {/* Mobile History Drawer (Slide-over on < 769px) */}
-        {showHistoryMobile && (
-          <div
-            className="mobile-only"
-            style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 1050,
-              display: "flex",
-            }}
-          >
-            <div
-              onClick={() => setShowHistoryMobile(false)}
-              style={{
-                position: "fixed",
-                inset: 0,
-                backgroundColor: "rgba(15, 23, 42, 0.6)",
-                backdropFilter: "blur(3px)",
-              }}
-            />
-            <div
-              style={{
-                position: "relative",
-                width: "80%",
-                maxWidth: "300px",
-                height: "100%",
-                backgroundColor: "#ffffff",
-                display: "flex",
-                flexDirection: "column",
-                zIndex: 1051,
-                boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.2)",
-              }}
-            >
-              {conversationListContent}
-            </div>
-          </div>
-        )}
-
         {/* Chat area */}
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0 }}>
           {/* Header */}
           <div style={{
-            padding: "0.85rem 1rem", borderBottom: "1px solid var(--border-color)",
-            display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.625rem",
+            padding: "1rem 1.5rem", borderBottom: "1px solid var(--border-color)",
+            display: "flex", alignItems: "center", gap: "0.625rem",
             background: "var(--surface-card)",
           }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", minWidth: 0 }}>
-              <div style={{
-                width: "32px", height: "32px", borderRadius: "8px",
-                background: "linear-gradient(135deg, #1d74e8, #5aaeff)",
-                display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-              }}>
-                <Sparkles size={15} color="white" />
-              </div>
-              <div style={{ overflow: "hidden" }}>
-                <div style={{ fontSize: "0.9rem", fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  HealthVault AI Assistant
-                </div>
-                <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  Grounded in your own health records · No diagnoses
-                </div>
-              </div>
+            <div style={{
+              width: "32px", height: "32px", borderRadius: "8px",
+              background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+              <Sparkles size={15} color="white" />
             </div>
-
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexShrink: 0 }}>
-              {/* Mobile History Toggle */}
-              <button
-                className="btn btn-secondary btn-sm mobile-only"
-                onClick={() => setShowHistoryMobile(true)}
-                style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
-              >
-                <Clock size={13} /> History
-              </button>
-              <button
-                className="btn btn-primary btn-sm"
-                onClick={newConversation}
-                style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
-              >
-                <Plus size={13} /> New
-              </button>
+            <div>
+              <div style={{ fontSize: "0.9rem", fontWeight: 700 }}>HealthVault AI Assistant</div>
+              <div style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>
+                Answers grounded in your own health records · No diagnoses
+              </div>
             </div>
           </div>
 
           {/* Messages */}
-          <div style={{ flex: 1, overflowY: "auto", padding: "1rem" }}>
+          <div style={{ flex: 1, overflow: "auto", padding: "1.5rem" }}>
             {!activeConvId && messages.length === 0 && (
-              <div style={{ maxWidth: "560px", margin: "1.5rem auto", padding: "0 0.5rem" }}>
-                <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
+              <div style={{ maxWidth: "560px", margin: "2rem auto" }}>
+                <div style={{ textAlign: "center", marginBottom: "2rem" }}>
                   <div style={{
-                    width: "52px", height: "52px", borderRadius: "14px",
-                    background: "linear-gradient(135deg, #1d74e8, #5aaeff)",
+                    width: "56px", height: "56px", borderRadius: "16px",
+                    background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
                     display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1rem",
                   }}>
                     <Sparkles size={24} color="white" />
                   </div>
-                  <h2 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.35rem" }}>Ask about your health data</h2>
-                  <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                  <h2 style={{ fontSize: "1.25rem", fontWeight: 700, marginBottom: "0.5rem" }}>Ask about your health data</h2>
+                  <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
                     I can only answer based on your uploaded reports and confirmed metrics. I&apos;ll cite every claim I make.
                   </p>
                 </div>
 
-                {suggestedQuestions.length > 0 && (
-                  <div>
-                    <div className="text-label" style={{ marginBottom: "0.75rem", textAlign: "center" }}>Suggested questions</div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                      {suggestedQuestions.map((q, i) => (
-                        <button
-                          key={i}
-                          onClick={() => { setInput(q); }}
-                          style={{
-                            padding: "0.65rem 1rem", borderRadius: "10px",
-                            border: "1px solid var(--border-color)", background: "var(--surface-card)",
-                            textAlign: "left", fontSize: "0.825rem", color: "var(--text-primary)",
-                            cursor: "pointer", transition: "all 0.1s", lineHeight: 1.4,
-                          }}
-                        >
-                          {q}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                  <div className="text-label" style={{ marginBottom: "0.25rem" }}>Suggested questions</div>
+                  {suggestedQuestions.map((q) => (
+                    <button
+                      key={q} className="btn btn-secondary"
+                      onClick={() => { setInput(q); }}
+                      style={{ textAlign: "left", justifyContent: "flex-start", fontWeight: 400 }}
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+
+                <div style={{
+                  marginTop: "1.5rem", padding: "0.875rem 1rem",
+                  background: "var(--color-unverified-bg)", border: "1px solid var(--color-unverified-border)",
+                  borderRadius: "10px", fontSize: "0.8rem", color: "var(--color-unverified-text)",
+                  display: "flex", gap: "0.5rem", alignItems: "flex-start",
+                }}>
+                  <ShieldCheck size={14} style={{ flexShrink: 0, marginTop: "1px" }} />
+                  <span>
+                    This assistant describes what your data shows — it never diagnoses, recommends medications, or speculates beyond your records.
+                  </span>
+                </div>
               </div>
             )}
 
             {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`chat-message ${msg.role}`}
-                style={{ padding: "0.75rem 0" }}
-              >
-                <div
-                  className={`chat-bubble ${msg.role}`}
-                  style={{
-                    maxWidth: "88%",
-                    wordBreak: "break-word",
-                  }}
-                >
-                  <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.55 }}>
-                    {msg.role === "assistant" && msg.content === "..." ? (
-                      <div style={{ display: "flex", gap: "4px", padding: "4px 0" }}>
+              <div key={msg.id} className={`chat-message ${msg.role}`} style={{ marginBottom: "0.25rem" }}>
+                {msg.role === "assistant" && (
+                  <div style={{
+                    width: "30px", height: "30px", borderRadius: "8px",
+                    background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
+                    display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+                  }}>
+                    <Sparkles size={13} color="white" />
+                  </div>
+                )}
+                <div>
+                  <div className={`chat-bubble ${msg.role}`}>
+                    {msg.content === "..." ? (
+                      <div style={{ display: "flex", gap: "4px", padding: "2px 0" }}>
                         {[0, 1, 2].map((i) => (
-                          <div key={i} className="loading-dot" style={{
-                            animationDelay: `${i * 0.2}s`, width: "6px", height: "6px",
+                          <div key={i} style={{
+                            width: "6px", height: "6px", borderRadius: "50%",
+                            background: "#8492A6", animation: `pulse-ring 1.2s ease-in-out infinite`,
+                            animationDelay: `${i * 0.2}s`,
                           }} />
                         ))}
                       </div>
@@ -375,10 +300,10 @@ export default function AssistantPage() {
 
           {/* Input */}
           <div style={{
-            padding: "0.75rem 1rem", borderTop: "1px solid var(--border-color)",
+            padding: "1rem 1.5rem", borderTop: "1px solid var(--border-color)",
             background: "var(--surface-card)",
           }}>
-            <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-end" }}>
+            <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-end" }}>
               <textarea
                 className="input"
                 placeholder="Ask about your health data..."
@@ -388,19 +313,19 @@ export default function AssistantPage() {
                   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
                 }}
                 rows={1}
-                style={{ flex: 1, resize: "none", minHeight: "44px", maxHeight: "120px", fontSize: "16px" }}
+                style={{ flex: 1, resize: "none", minHeight: "44px", maxHeight: "120px" }}
               />
               <button
                 id="assistant-send"
                 className="btn btn-primary"
                 onClick={sendMessage}
                 disabled={sending || !input.trim()}
-                style={{ flexShrink: 0, minHeight: "44px", padding: "0 1rem" }}
+                style={{ flexShrink: 0 }}
               >
                 <Send size={15} />
               </button>
             </div>
-            <div style={{ fontSize: "0.65rem", color: "var(--text-muted)", marginTop: "0.35rem" }}>
+            <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: "0.5rem" }}>
               Press Enter to send · Shift+Enter for new line
             </div>
           </div>

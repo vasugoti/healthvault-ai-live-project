@@ -178,13 +178,13 @@ export default function AddMetricModal({ isOpen, onClose, onSuccess, editMetric,
   const isPreset = Boolean(presetMetric) && !editMetric;
 
   return (
-    <div style={{
+    <div className="modal-overlay" role="dialog" aria-modal="true" style={{
       position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: "rgba(15, 23, 42, 0.6)", backdropFilter: "blur(4px)",
+      backgroundColor: "rgba(18, 48, 74, 0.6)", backdropFilter: "blur(4px)",
       zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center",
       padding: "1rem",
     }}>
-      <div className="card" style={{
+      <div className="card modal-panel" style={{
         width: "100%", maxWidth: "540px", backgroundColor: "#ffffff",
         borderRadius: "16px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)",
         overflow: "hidden", border: "1px solid var(--border-color)",
@@ -228,8 +228,8 @@ export default function AddMetricModal({ isOpen, onClose, onSuccess, editMetric,
         <form onSubmit={handleSubmit} style={{ padding: "1.5rem" }}>
           {error && (
             <div style={{
-              padding: "0.75rem", borderRadius: "8px", backgroundColor: "#fef2f2",
-              border: "1px solid #fecaca", color: "#991b1b", fontSize: "0.85rem",
+              padding: "0.75rem", borderRadius: "8px", backgroundColor: "#FCEEEE",
+              border: "1px solid #F3C7C7", color: "#A33A3A", fontSize: "0.85rem",
               marginBottom: "1rem",
             }}>
               {error}
@@ -251,7 +251,7 @@ export default function AddMetricModal({ isOpen, onClose, onSuccess, editMetric,
                     style={{
                       fontSize: "0.75rem", padding: "0.25rem 0.6rem", borderRadius: "20px",
                       border: metricName === item.name ? "1px solid var(--color-brand-500)" : "1px solid var(--border-color)",
-                      background: metricName === item.name ? "var(--color-brand-50)" : "#fff",
+                      background: metricName === item.name ? "var(--color-brand-50)" : "#FFFFFF",
                       color: metricName === item.name ? "var(--color-brand-700)" : "var(--text-secondary)",
                       cursor: "pointer", transition: "all 0.15s ease",
                     }}
@@ -372,7 +372,7 @@ export default function AddMetricModal({ isOpen, onClose, onSuccess, editMetric,
                 </div>
                 <span style={{
                   fontSize: "0.65rem", fontWeight: 700, padding: "0.15rem 0.5rem", borderRadius: "10px",
-                  backgroundColor: liveZone.badgeColor, color: "#fff"
+                  backgroundColor: liveZone.badgeColor, color: "#FFFFFF"
                 }}>
                   {liveZone.zone.toUpperCase()}
                 </span>

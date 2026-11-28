@@ -90,25 +90,25 @@ export default function SettingsPage() {
 
   return (
     <AppLayout>
-      <div className="page-body" style={{ maxWidth: "760px" }}>
+      <div className="page" style={{ maxWidth: "760px" }}>
         <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>Settings</h1>
-        <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "1.5rem" }}>
+        <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "2rem" }}>
           Manage your profile and account preferences.
         </p>
 
         {/* Tabs */}
-        <div className="tabs-scrollable" style={{ marginBottom: "1.5rem", borderBottom: "1px solid var(--border-color)", paddingBottom: 0 }}>
+        <div style={{ display: "flex", gap: "0.25rem", marginBottom: "2rem", borderBottom: "1px solid var(--border-color)" }}>
           {TABS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
               onClick={() => setActiveTab(key)}
               style={{
                 display: "flex", alignItems: "center", gap: "0.5rem",
-                padding: "0.625rem 0.85rem", background: "none", border: "none", cursor: "pointer",
-                fontSize: "0.85rem", fontWeight: activeTab === key ? 600 : 400,
+                padding: "0.625rem 1rem", background: "none", border: "none", cursor: "pointer",
+                fontSize: "0.875rem", fontWeight: activeTab === key ? 600 : 400,
                 color: activeTab === key ? "var(--color-brand-600)" : "var(--text-secondary)",
                 borderBottom: `2px solid ${activeTab === key ? "var(--color-brand-500)" : "transparent"}`,
-                marginBottom: "-1px", transition: "all 0.15s", whiteSpace: "nowrap",
+                marginBottom: "-1px", transition: "all 0.15s",
               }}
             >
               <Icon size={15} />
@@ -273,7 +273,7 @@ export default function SettingsPage() {
               <div style={{ display: "flex", alignItems: "center", gap: "1.25rem", marginBottom: "1.5rem" }}>
                 <div style={{
                   width: "48px", height: "48px", borderRadius: "12px",
-                  background: "linear-gradient(135deg, #1d74e8, #5aaeff)",
+                  background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
                   display: "flex", alignItems: "center", justifyContent: "center", color: "white"
                 }}>
                   <LifeBuoy size={24} />
@@ -306,7 +306,7 @@ export default function SettingsPage() {
                     background: "var(--color-neutral-50)", textAlign: "left", cursor: "pointer"
                   }}
                 >
-                  <Mail size={22} color="#10b981" style={{ marginBottom: "0.5rem" }} />
+                  <Mail size={22} color="#16A37A" style={{ marginBottom: "0.5rem" }} />
                   <div style={{ fontWeight: 600, fontSize: "0.9rem", color: "var(--text-primary)" }}>Contact Support</div>
                   <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>24/7 email support</div>
                 </button>
@@ -318,7 +318,7 @@ export default function SettingsPage() {
                     background: "var(--color-neutral-50)", textAlign: "left", cursor: "pointer"
                   }}
                 >
-                  <MessageSquare size={22} color="#f59e0b" style={{ marginBottom: "0.5rem" }} />
+                  <MessageSquare size={22} color="#E9A23B" style={{ marginBottom: "0.5rem" }} />
                   <div style={{ fontWeight: 600, fontSize: "0.9rem", color: "var(--text-primary)" }}>Send Feedback</div>
                   <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>Feature requests & bug reports</div>
                 </button>

@@ -86,7 +86,7 @@ export default function MetricDetailPage() {
   if (isLoading || !user || loading) {
     return (
       <AppLayout>
-        <div style={{ padding: "2rem 2.5rem" }}>
+        <div className="page">
           <div className="skeleton" style={{ height: "400px", borderRadius: "16px" }} />
         </div>
       </AppLayout>
@@ -144,7 +144,7 @@ export default function MetricDetailPage() {
 
   return (
     <AppLayout>
-      <div className="page-body">
+      <div className="page" style={{ maxWidth: "1050px" }}>
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
@@ -176,12 +176,12 @@ export default function MetricDetailPage() {
         {suddenAlert.isSuddenChange && (
           <div style={{
             padding: "1rem 1.25rem", borderRadius: "12px", marginBottom: "1.5rem",
-            backgroundColor: suddenAlert.urgency === "critical" ? "#fef2f2" : "#fffbeb",
-            border: `1px solid ${suddenAlert.urgency === "critical" ? "#fecaca" : "#fde68a"}`,
-            color: suddenAlert.urgency === "critical" ? "#991b1b" : "#92400e",
+            backgroundColor: suddenAlert.urgency === "critical" ? "#FCEEEE" : "#FDF5E8",
+            border: `1px solid ${suddenAlert.urgency === "critical" ? "#F3C7C7" : "#F5D9A8"}`,
+            color: suddenAlert.urgency === "critical" ? "#A33A3A" : "#8A5A12",
             display: "flex", alignItems: "flex-start", gap: "0.75rem", boxShadow: "0 2px 8px rgba(0,0,0,0.04)"
           }}>
-            <ShieldAlert size={22} style={{ marginTop: "2px", flexShrink: 0, color: suddenAlert.urgency === "critical" ? "#dc2626" : "#d97706" }} />
+            <ShieldAlert size={22} style={{ marginTop: "2px", flexShrink: 0, color: suddenAlert.urgency === "critical" ? "#DC5555" : "#C7811E" }} />
             <div>
               <div style={{ fontWeight: 700, fontSize: "0.95rem", marginBottom: "0.25rem" }}>
                 {suddenAlert.urgency === "critical" ? "🚨 Critical Alert: Sudden Limit Shift Detected" : "⚠️ Warning: Significant Change Detected"}
@@ -194,13 +194,13 @@ export default function MetricDetailPage() {
         )}
 
         {/* Clinical Zone & Standard Guidance Box */}
-        <div className="grid-responsive-zone" style={{
+        <div className="stack-mobile" style={{
           padding: "1.25rem 1.5rem", borderRadius: "14px", marginBottom: "1.75rem",
           backgroundColor: zoneInfo.bgColor, border: `1px solid ${zoneInfo.borderColor}`,
-          alignItems: "center",
+          display: "grid", gridTemplateColumns: "1fr 2fr", gap: "1.5rem", alignItems: "center",
         }}>
           {/* Zone Badge */}
-          <div style={{ paddingRight: "0.5rem" }}>
+          <div style={{ borderRight: "1px solid rgba(0,0,0,0.08)", paddingRight: "1.25rem" }}>
             <div style={{ fontSize: "0.75rem", textTransform: "uppercase", fontWeight: 700, letterSpacing: "0.05em", color: zoneInfo.textColor, marginBottom: "0.35rem" }}>
               Current Status Zone
             </div>
@@ -229,7 +229,7 @@ export default function MetricDetailPage() {
         </div>
 
         {/* Summary stats */}
-        <div className="grid-responsive-stats" style={{ marginBottom: "1.75rem" }}>
+        <div className="stack-mobile" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem", marginBottom: "1.75rem" }}>
           {[
             { label: "Latest Reading", value: summary.latest_value, unit: data.unit, zone: zoneInfo },
             { label: "First Reading", value: summary.first_value, unit: data.unit },
@@ -256,7 +256,7 @@ export default function MetricDetailPage() {
             background: "var(--color-neutral-50)", border: "1px solid var(--border-color)",
             fontSize: "0.875rem",
           }}>
-            {change > 0 ? <TrendingUp size={16} color="#10b981" /> : <TrendingDown size={16} color="#e11d48" />}
+            {change > 0 ? <TrendingUp size={16} color="#16A37A" /> : <TrendingDown size={16} color="#DC5555" />}
             <span>
               Your recorded <strong>{data.metric_name}</strong> has{" "}
               {change > 0 ? "increased" : "decreased"} by{" "}
@@ -295,7 +295,7 @@ export default function MetricDetailPage() {
                     const d = payload[0].payload;
                     return (
                       <div style={{
-                        background: "#fff", border: "1px solid var(--border-color)",
+                        background: "#FFFFFF", border: "1px solid var(--border-color)",
                         borderRadius: "8px", padding: "0.5rem 0.75rem",
                         boxShadow: "var(--shadow-md)", fontSize: "0.8rem",
                       }}>
@@ -314,7 +314,7 @@ export default function MetricDetailPage() {
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#metricGrad)"
-                  dot={{ r: 4, fill: zoneInfo.badgeColor, strokeWidth: 2, stroke: "#fff" }}
+                  dot={{ r: 4, fill: zoneInfo.badgeColor, strokeWidth: 2, stroke: "#FFFFFF" }}
                   activeDot={{ r: 6 }}
                 />
               </AreaChart>
@@ -334,8 +334,7 @@ export default function MetricDetailPage() {
             </span>
           </div>
 
-          <div className="table-container" style={{ border: "none", borderRadius: 0 }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem", minWidth: "620px" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
             <thead>
               <tr style={{ background: "var(--color-neutral-50)", borderBottom: "1px solid var(--border-color)", textAlign: "left" }}>
                 <th style={{ padding: "0.75rem 1.25rem", fontWeight: 600, color: "var(--text-secondary)" }}>Date</th>
@@ -396,7 +395,7 @@ export default function MetricDetailPage() {
                           style={{ padding: "0.25rem 0.4rem" }}
                           onClick={() => handleDeleteMeasurement(m.id)}
                         >
-                          <Trash2 size={13} color="#e11d48" />
+                          <Trash2 size={13} color="#DC5555" />
                         </button>
                       </div>
                     </td>
@@ -405,7 +404,6 @@ export default function MetricDetailPage() {
               })}
             </tbody>
           </table>
-          </div>
         </div>
 
         {/* Modal for adding/editing metric */}

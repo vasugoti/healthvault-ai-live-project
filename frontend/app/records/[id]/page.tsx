@@ -59,9 +59,9 @@ export default function RecordDetailPage() {
   if (isLoading || !user || loading) {
     return (
       <AppLayout>
-        <div style={{ padding: "2rem 2.5rem" }}>
+        <div className="page">
           <div className="skeleton" style={{ height: "32px", width: "200px", marginBottom: "2rem" }} />
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 400px", gap: "1.5rem" }}>
+          <div className="stack-mobile" style={{ display: "grid", gridTemplateColumns: "1fr 400px", gap: "1.5rem" }}>
             <div className="skeleton" style={{ height: "600px" }} />
             <div className="skeleton" style={{ height: "600px" }} />
           </div>
@@ -74,24 +74,22 @@ export default function RecordDetailPage() {
 
   return (
     <AppLayout>
-      <div className="page-body">
+      <div className="page" style={{ maxWidth: "1200px" }}>
         {/* Header */}
-        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "1rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", flex: 1, minWidth: "260px" }}>
-            <Link href="/records">
-              <button className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> Records</button>
-            </Link>
-            <div>
-              <h1 className="text-h2" style={{ marginBottom: "0.2rem", wordBreak: "break-word" }}>{doc.original_filename}</h1>
-              <div style={{ display: "flex", gap: "0.75rem", fontSize: "0.8rem", color: "var(--text-muted)", flexWrap: "wrap" }}>
-                {doc.document_type && <span style={{ textTransform: "capitalize" }}>{doc.document_type}</span>}
-                {doc.lab_name && <span>Lab: {doc.lab_name}</span>}
-                {doc.doctor_name && <span>Dr. {doc.doctor_name}</span>}
-                {doc.report_date && <span>{format(new Date(doc.report_date), "MMMM d, yyyy")}</span>}
-              </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1.5rem" }}>
+          <Link href="/records">
+            <button className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> Records</button>
+          </Link>
+          <div style={{ flex: 1 }}>
+            <h1 className="text-h2" style={{ marginBottom: "0.2rem" }}>{doc.original_filename}</h1>
+            <div style={{ display: "flex", gap: "1rem", fontSize: "0.8rem", color: "var(--text-muted)" }}>
+              {doc.document_type && <span style={{ textTransform: "capitalize" }}>{doc.document_type}</span>}
+              {doc.lab_name && <span>Lab: {doc.lab_name}</span>}
+              {doc.doctor_name && <span>Dr. {doc.doctor_name}</span>}
+              {doc.report_date && <span>{format(new Date(doc.report_date), "MMMM d, yyyy")}</span>}
             </div>
           </div>
-          <Link href={`/records/${docId}/verify`} style={{ textDecoration: "none" }}>
+          <Link href={`/records/${docId}/verify`}>
             <button className="btn btn-primary btn-sm">
               Verify Values ({doc.extracted_values_count - doc.verified_values_count} pending)
             </button>
@@ -99,9 +97,9 @@ export default function RecordDetailPage() {
         </div>
 
         {/* Split view */}
-        <div className="grid-responsive-2col">
+        <div className="stack-mobile" style={{ display: "grid", gridTemplateColumns: "1fr 420px", gap: "1.5rem" }}>
           {/* Document preview */}
-          <div className="card" style={{ overflow: "hidden", minHeight: "420px", display: "flex", flexDirection: "column" }}>
+          <div className="card" style={{ overflow: "hidden", minHeight: "600px", display: "flex", flexDirection: "column" }}>
             <div style={{
               padding: "0.875rem 1.25rem", borderBottom: "1px solid var(--border-color)",
               display: "flex", alignItems: "center", gap: "0.5rem",

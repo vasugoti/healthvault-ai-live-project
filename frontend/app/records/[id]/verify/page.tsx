@@ -83,8 +83,8 @@ export default function VerificationCenterPage() {
 
   return (
     <AppLayout>
-      <div className="page-body">
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
+      <div className="page" style={{ maxWidth: "900px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1.75rem" }}>
           <Link href={`/records/${docId}`}>
             <button className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> Back to report</button>
           </Link>
@@ -129,9 +129,9 @@ export default function VerificationCenterPage() {
             </div>
 
             {metrics.map((metric) => (
-              <div key={metric.id} className="card" style={{ padding: "1rem 1.25rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem", flexWrap: "wrap" }}>
-                  <div style={{ flex: 1, minWidth: "200px" }}>
+              <div key={metric.id} className="card" style={{ padding: "1.25rem 1.5rem" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
+                  <div style={{ flex: 1 }}>
                     <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 500, marginBottom: "0.25rem", textTransform: "capitalize" }}>
                       {metric.metric_name}
                     </div>

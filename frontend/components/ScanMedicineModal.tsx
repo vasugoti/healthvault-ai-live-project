@@ -170,14 +170,14 @@ export default function ScanMedicineModal({
   };
 
   return (
-    <div
+    <div className="modal-overlay" role="dialog" aria-modal="true"
       style={{
         position: "fixed",
         top: 0,
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: "rgba(15, 23, 42, 0.65)",
+        backgroundColor: "rgba(18, 48, 74, 0.65)",
         backdropFilter: "blur(5px)",
         zIndex: 1100,
         display: "flex",
@@ -187,14 +187,14 @@ export default function ScanMedicineModal({
       }}
     >
       <div
-        className="card"
+        className="card modal-panel"
         style={{
           width: "100%",
           maxWidth: step === "review" ? "880px" : "560px",
           backgroundColor: "#ffffff",
           borderRadius: "20px",
           boxShadow:
-            "0 25px 50px -12px rgba(0,0,0,0.25), 0 0 15px rgba(16, 185, 129, 0.1)",
+            "0 25px 50px -12px rgba(0,0,0,0.25), 0 0 15px rgba(22, 163, 122, 0.1)",
           overflow: "hidden",
           border: "1px solid var(--border-color)",
           transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
@@ -212,7 +212,7 @@ export default function ScanMedicineModal({
             alignItems: "center",
             justifyContent: "space-between",
             background:
-              "linear-gradient(135deg, var(--color-brand-50), #f8fafc)",
+              "linear-gradient(135deg, var(--color-brand-50), #F5F8FC)",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
@@ -221,12 +221,12 @@ export default function ScanMedicineModal({
                 width: "40px",
                 height: "40px",
                 borderRadius: "12px",
-                background: "linear-gradient(135deg, #10b981, #059669)",
+                background: "linear-gradient(135deg, #16A37A, #128A67)",
                 color: "#ffffff",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                boxShadow: "0 4px 10px rgba(16, 185, 129, 0.25)",
+                boxShadow: "0 4px 10px rgba(22, 163, 122, 0.25)",
               }}
             >
               <Camera size={22} />
@@ -243,7 +243,7 @@ export default function ScanMedicineModal({
                   gap: "0.4rem",
                 }}
               >
-                Scan Medicine Packet <Sparkles size={16} color="#10b981" />
+                Scan Medicine Packet <Sparkles size={16} color="#16A37A" />
               </h3>
               <p
                 style={{
@@ -274,9 +274,9 @@ export default function ScanMedicineModal({
               style={{
                 padding: "0.85rem",
                 borderRadius: "10px",
-                backgroundColor: "#fef2f2",
-                border: "1px solid #fecaca",
-                color: "#991b1b",
+                backgroundColor: "#FCEEEE",
+                border: "1px solid #F3C7C7",
+                color: "#A33A3A",
                 fontSize: "0.85rem",
                 marginBottom: "1.25rem",
                 display: "flex",
@@ -425,7 +425,7 @@ export default function ScanMedicineModal({
                       marginTop: "1.25rem",
                       padding: "1rem 1.25rem",
                       borderRadius: "12px",
-                      backgroundColor: "#f8fafc",
+                      backgroundColor: "#F5F8FC",
                       border: "1px solid var(--border-color)",
                       fontSize: "0.8rem",
                       color: "var(--text-secondary)",
@@ -458,9 +458,9 @@ export default function ScanMedicineModal({
                 style={{
                   padding: "0.75rem 1rem",
                   borderRadius: "12px",
-                  backgroundColor: "#ecfdf5",
-                  border: "1px solid #a7f3d0",
-                  color: "#065f46",
+                  backgroundColor: "#E8F6F1",
+                  border: "1px solid #B5E3D4",
+                  color: "#0E6B50",
                   fontSize: "0.82rem",
                   marginBottom: "1.25rem",
                   display: "flex",
@@ -469,7 +469,7 @@ export default function ScanMedicineModal({
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                  <ShieldCheck size={18} color="#10b981" />
+                  <ShieldCheck size={18} color="#16A37A" />
                   <span>
                     <strong>AI Classification Complete</strong> — Please review and confirm the details below.
                   </span>
@@ -478,7 +478,7 @@ export default function ScanMedicineModal({
                   style={{
                     fontSize: "0.72rem",
                     fontWeight: 700,
-                    backgroundColor: "#d1fae5",
+                    backgroundColor: "#D3EFE6",
                     padding: "0.2rem 0.5rem",
                     borderRadius: "10px",
                   }}
@@ -488,7 +488,7 @@ export default function ScanMedicineModal({
               </div>
 
               {/* Two Column Layout */}
-              <div
+              <div className="stack-mobile"
                 style={{
                   display: "grid",
                   gridTemplateColumns: "1fr 1.5fr",
@@ -805,8 +805,8 @@ export default function ScanMedicineModal({
                     display: "flex",
                     alignItems: "center",
                     gap: "0.5rem",
-                    backgroundColor: "#10b981",
-                    borderColor: "#059669",
+                    backgroundColor: "#16A37A",
+                    borderColor: "#128A67",
                   }}
                 >
                   <CheckCircle2 size={18} />

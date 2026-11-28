@@ -128,60 +128,59 @@ export default function HelpPage() {
 
   return (
     <AppLayout>
-      <div className="page-body" style={{ maxWidth: "900px" }}>
+      <div className="page" style={{ maxWidth: "900px" }}>
         
         {/* Header Banner */}
         <div style={{
-          padding: "1.25rem 1.5rem",
+          padding: "2rem",
           borderRadius: "16px",
-          background: "linear-gradient(135deg, rgba(29, 116, 232, 0.08), rgba(90, 174, 255, 0.12))",
-          border: "1px solid rgba(29, 116, 232, 0.2)",
-          marginBottom: "1.75rem",
+          background: "linear-gradient(135deg, rgba(23, 105, 170, 0.08), rgba(90, 174, 255, 0.12))",
+          border: "1px solid rgba(23, 105, 170, 0.2)",
+          marginBottom: "2rem",
           display: "flex",
           alignItems: "center",
-          gap: "1.25rem",
-          flexWrap: "wrap",
+          gap: "1.5rem",
         }}>
           <div style={{
-            width: "48px", height: "48px", borderRadius: "12px",
-            background: "linear-gradient(135deg, #1d74e8, #5aaeff)",
+            width: "56px", height: "56px", borderRadius: "14px",
+            background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
             display: "flex", alignItems: "center", justifyContent: "center",
             color: "white", flexShrink: 0,
-            boxShadow: "0 8px 16px rgba(29, 116, 232, 0.25)",
+            boxShadow: "0 8px 16px rgba(23, 105, 170, 0.25)",
           }}>
-            <LifeBuoy size={24} />
+            <LifeBuoy size={28} />
           </div>
           <div>
             <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>Help & Support Center</h1>
-            <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", margin: 0 }}>
+            <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", margin: 0 }}>
               Find guides, contact support, or send us your feedback to improve HealthVault AI.
             </p>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="tabs-scrollable" style={{
-          marginBottom: "1.75rem",
+        <div style={{
+          display: "flex", gap: "0.5rem", marginBottom: "2rem",
           borderBottom: "1px solid var(--border-color)", paddingBottom: "0.5rem"
         }}>
           <button
             onClick={() => setActiveTab("faqs")}
             className={`btn ${activeTab === "faqs" ? "btn-primary" : "btn-secondary"}`}
-            style={{ borderRadius: "10px", padding: "0.5rem 1rem", whiteSpace: "nowrap" }}
+            style={{ borderRadius: "10px", padding: "0.5rem 1.25rem" }}
           >
             <HelpCircle size={16} /> Help & FAQs
           </button>
           <button
             onClick={() => setActiveTab("contact")}
             className={`btn ${activeTab === "contact" ? "btn-primary" : "btn-secondary"}`}
-            style={{ borderRadius: "10px", padding: "0.5rem 1rem", whiteSpace: "nowrap" }}
+            style={{ borderRadius: "10px", padding: "0.5rem 1.25rem" }}
           >
             <Mail size={16} /> Contact Us
           </button>
           <button
             onClick={() => setActiveTab("feedback")}
             className={`btn ${activeTab === "feedback" ? "btn-primary" : "btn-secondary"}`}
-            style={{ borderRadius: "10px", padding: "0.5rem 1rem", whiteSpace: "nowrap" }}
+            style={{ borderRadius: "10px", padding: "0.5rem 1.25rem" }}
           >
             <MessageSquare size={16} /> Send Feedback
           </button>
@@ -192,7 +191,7 @@ export default function HelpPage() {
           <div>
             {/* Search & Category Filter */}
             <div style={{ display: "flex", gap: "1rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
-              <div style={{ flex: 1, minWidth: "min(100%, 260px)", position: "relative" }}>
+              <div style={{ flex: 1, minWidth: "260px", position: "relative" }}>
                 <Search size={18} style={{ position: "absolute", left: "1rem", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
                 <input
                   type="text"
@@ -204,7 +203,7 @@ export default function HelpPage() {
                 />
               </div>
 
-              <div className="tabs-scrollable" style={{ paddingBottom: 0, marginBottom: 0 }}>
+              <div style={{ display: "flex", gap: "0.375rem" }}>
                 {[
                   { id: "all", label: "All Topics" },
                   { id: "reports", label: "Reports" },
@@ -224,7 +223,7 @@ export default function HelpPage() {
                       border: "1px solid",
                       cursor: "pointer",
                       borderColor: faqCategory === cat.id ? "var(--color-brand-500)" : "var(--border-color)",
-                      background: faqCategory === cat.id ? "rgba(29, 116, 232, 0.1)" : "var(--surface-card)",
+                      background: faqCategory === cat.id ? "rgba(23, 105, 170, 0.1)" : "var(--surface-card)",
                       color: faqCategory === cat.id ? "var(--color-brand-600)" : "var(--text-secondary)",
                     }}
                   >
@@ -308,7 +307,7 @@ export default function HelpPage() {
               <div className="card" style={{ padding: "1.5rem", borderRadius: "14px" }}>
                 <div style={{
                   width: "42px", height: "42px", borderRadius: "10px",
-                  background: "rgba(29, 116, 232, 0.1)", color: "var(--color-brand-600)",
+                  background: "rgba(23, 105, 170, 0.1)", color: "var(--color-brand-600)",
                   display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1rem"
                 }}>
                   <Mail size={22} />
@@ -325,7 +324,7 @@ export default function HelpPage() {
               <div className="card" style={{ padding: "1.5rem", borderRadius: "14px" }}>
                 <div style={{
                   width: "42px", height: "42px", borderRadius: "10px",
-                  background: "rgba(16, 185, 129, 0.1)", color: "#10b981",
+                  background: "rgba(22, 163, 122, 0.1)", color: "#16A37A",
                   display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1rem"
                 }}>
                   <ShieldCheck size={22} />
@@ -334,7 +333,7 @@ export default function HelpPage() {
                 <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginBottom: "0.875rem" }}>
                   Guaranteed response time from our clinical support team.
                 </p>
-                <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "#10b981" }}>
+                <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "#16A37A" }}>
                   Within 24 Hours
                 </span>
               </div>
@@ -344,15 +343,15 @@ export default function HelpPage() {
             <div style={{
               padding: "1.25rem 1.5rem",
               borderRadius: "12px",
-              background: "rgba(245, 158, 11, 0.08)",
-              border: "1px solid rgba(245, 158, 11, 0.25)",
+              background: "rgba(233, 162, 59, 0.08)",
+              border: "1px solid rgba(233, 162, 59, 0.25)",
               display: "flex",
               alignItems: "flex-start",
               gap: "1rem"
             }}>
-              <AlertTriangle size={22} color="#d97706" style={{ flexShrink: 0, marginTop: "0.1rem" }} />
+              <AlertTriangle size={22} color="#C7811E" style={{ flexShrink: 0, marginTop: "0.1rem" }} />
               <div>
-                <h4 style={{ fontSize: "0.875rem", fontWeight: 700, color: "#b45309", marginBottom: "0.25rem" }}>
+                <h4 style={{ fontSize: "0.875rem", fontWeight: 700, color: "#9A6212", marginBottom: "0.25rem" }}>
                   Important Medical Privacy & Emergency Disclaimer
                 </h4>
                 <p style={{ fontSize: "0.825rem", color: "var(--text-secondary)", lineHeight: 1.55, margin: 0 }}>
@@ -378,9 +377,9 @@ export default function HelpPage() {
                 <div style={{
                   padding: "1rem 1.25rem",
                   borderRadius: "10px",
-                  background: "rgba(16, 185, 129, 0.1)",
-                  border: "1px solid rgba(16, 185, 129, 0.3)",
-                  color: "#065f46",
+                  background: "rgba(22, 163, 122, 0.1)",
+                  border: "1px solid rgba(22, 163, 122, 0.3)",
+                  color: "#0E6B50",
                   fontSize: "0.875rem",
                   fontWeight: 600,
                   marginBottom: "1.5rem",
@@ -431,8 +430,8 @@ export default function HelpPage() {
                       >
                         <Star
                           size={28}
-                          fill={star <= rating ? "#f59e0b" : "none"}
-                          color={star <= rating ? "#f59e0b" : "var(--text-muted)"}
+                          fill={star <= rating ? "#E9A23B" : "none"}
+                          color={star <= rating ? "#E9A23B" : "var(--text-muted)"}
                         />
                       </button>
                     ))}
@@ -462,7 +461,7 @@ export default function HelpPage() {
                           border: "1px solid",
                           cursor: "pointer",
                           borderColor: feedbackType === type.id ? "var(--color-brand-500)" : "var(--border-color)",
-                          background: feedbackType === type.id ? "rgba(29, 116, 232, 0.1)" : "var(--surface-card)",
+                          background: feedbackType === type.id ? "rgba(23, 105, 170, 0.1)" : "var(--surface-card)",
                           color: feedbackType === type.id ? "var(--color-brand-600)" : "var(--text-secondary)",
                         }}
                       >
@@ -535,7 +534,7 @@ export default function HelpPage() {
                       {item.rating && (
                         <div style={{ display: "flex", gap: "0.15rem" }}>
                           {[1, 2, 3, 4, 5].map(s => (
-                            <Star key={s} size={14} fill={s <= item.rating! ? "#f59e0b" : "none"} color={s <= item.rating! ? "#f59e0b" : "#cbd5e1"} />
+                            <Star key={s} size={14} fill={s <= item.rating! ? "#E9A23B" : "none"} color={s <= item.rating! ? "#E9A23B" : "#CBD6E2"} />
                           ))}
                         </div>
                       )}

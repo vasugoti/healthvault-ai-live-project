@@ -36,7 +36,7 @@ export default function PageEntranceAnimation() {
         right: 0,
         bottom: 0,
         zIndex: 999999,
-        background: "radial-gradient(circle at center, #0f172a 0%, #020617 100%)",
+        background: "radial-gradient(circle at center, #172B3A 0%, #0C1D2B 100%)",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -55,7 +55,7 @@ export default function PageEntranceAnimation() {
           position: "absolute",
           inset: 0,
           backgroundImage:
-            "radial-gradient(rgba(16, 185, 129, 0.15) 1px, transparent 1px), radial-gradient(rgba(29, 116, 232, 0.15) 1px, transparent 1px)",
+            "radial-gradient(rgba(22, 163, 122, 0.15) 1px, transparent 1px), radial-gradient(rgba(23, 105, 170, 0.15) 1px, transparent 1px)",
           backgroundSize: "40px 40px",
           backgroundPosition: "0 0, 20px 20px",
           opacity: 0.6,
@@ -70,7 +70,7 @@ export default function PageEntranceAnimation() {
           width: "300px",
           height: "300px",
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, rgba(0,0,0,0) 70%)",
+          background: "radial-gradient(circle, rgba(22, 163, 122, 0.25) 0%, rgba(0,0,0,0) 70%)",
           top: "20%",
           left: "25%",
           filter: "blur(40px)",
@@ -83,7 +83,7 @@ export default function PageEntranceAnimation() {
           width: "350px",
           height: "350px",
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(29, 116, 232, 0.3) 0%, rgba(0,0,0,0) 70%)",
+          background: "radial-gradient(circle, rgba(23, 105, 170, 0.3) 0%, rgba(0,0,0,0) 70%)",
           bottom: "15%",
           right: "20%",
           filter: "blur(50px)",
@@ -109,9 +109,9 @@ export default function PageEntranceAnimation() {
             position: "absolute",
             inset: "-12px",
             borderRadius: "50%",
-            border: "2px dashed rgba(16, 185, 129, 0.6)",
+            border: "2px dashed rgba(22, 163, 122, 0.6)",
             animation: "spin 8s linear infinite",
-            boxShadow: "0 0 20px rgba(16, 185, 129, 0.2)",
+            boxShadow: "0 0 20px rgba(22, 163, 122, 0.2)",
           }}
         />
 
@@ -122,8 +122,8 @@ export default function PageEntranceAnimation() {
             inset: "-4px",
             borderRadius: "50%",
             border: "2px solid transparent",
-            borderTopColor: "#3b82f6",
-            borderBottomColor: "#10b981",
+            borderTopColor: "#2A7FC0",
+            borderBottomColor: "#16A37A",
             animation: "spinReverse 4s linear infinite",
           }}
         />
@@ -134,11 +134,11 @@ export default function PageEntranceAnimation() {
             width: "84px",
             height: "84px",
             borderRadius: "24px",
-            background: "linear-gradient(135deg, #10b981 0%, #1d74e8 100%)",
+            background: "linear-gradient(135deg, #16A37A 0%, #1769AA 100%)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow: "0 10px 35px rgba(16, 185, 129, 0.45), 0 0 20px rgba(29, 116, 232, 0.4)",
+            boxShadow: "0 10px 35px rgba(22, 163, 122, 0.45), 0 0 20px rgba(23, 105, 170, 0.4)",
             transform: "perspective(500px) rotateY(0deg)",
             animation: "pulseIcon 2s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate",
           }}
@@ -162,13 +162,13 @@ export default function PageEntranceAnimation() {
             textShadow: "0 2px 10px rgba(255,255,255,0.2)",
           }}
         >
-          HealthVault <span style={{ color: "#10b981" }}>AI</span>
-          <Sparkles size={20} color="#38bdf8" />
+          HealthVault <span style={{ color: "#16A37A" }}>AI</span>
+          <Sparkles size={20} color="#4E97D0" />
         </h1>
         <p
           style={{
             fontSize: "0.8rem",
-            color: "#94a3b8",
+            color: "#8492A6",
             letterSpacing: "0.15em",
             textTransform: "uppercase",
             fontWeight: 600,
@@ -191,13 +191,13 @@ export default function PageEntranceAnimation() {
             overflow: "hidden",
           }}
         >
-          <Activity size={24} color="#10b981" style={{ animation: "heartbeat 1.2s infinite" }} />
+          <Activity size={24} color="#16A37A" style={{ animation: "heartbeat 1.2s infinite" }} />
           <svg
             width="180"
             height="24"
             viewBox="0 0 180 24"
             fill="none"
-            stroke="#10b981"
+            stroke="#16A37A"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -228,9 +228,9 @@ export default function PageEntranceAnimation() {
             style={{
               height: "100%",
               width: `${progress}%`,
-              background: "linear-gradient(90deg, #10b981, #3b82f6, #6366f1)",
+              background: "linear-gradient(90deg, #16A37A, #2A7FC0, #1769AA)",
               borderRadius: "10px",
-              boxShadow: "0 0 12px rgba(16, 185, 129, 0.8)",
+              boxShadow: "0 0 12px rgba(22, 163, 122, 0.8)",
               transition: "width 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
             }}
           />
@@ -240,7 +240,7 @@ export default function PageEntranceAnimation() {
           style={{
             fontSize: "0.72rem",
             fontWeight: 700,
-            color: "#64748b",
+            color: "#718096",
             letterSpacing: "0.1em",
           }}
         >
@@ -262,8 +262,8 @@ export default function PageEntranceAnimation() {
           100% { transform: translateY(-30px) scale(1.1); }
         }
         @keyframes pulseIcon {
-          0% { transform: scale(0.96); boxShadow: 0 0 20px rgba(16, 185, 129, 0.3); }
-          100% { transform: scale(1.04); boxShadow: 0 0 45px rgba(16, 185, 129, 0.7); }
+          0% { transform: scale(0.96); boxShadow: 0 0 20px rgba(22, 163, 122, 0.3); }
+          100% { transform: scale(1.04); boxShadow: 0 0 45px rgba(22, 163, 122, 0.7); }
         }
         @keyframes heartbeat {
           0%, 100% { transform: scale(1); }

@@ -150,14 +150,14 @@ export default function AddReminderModal({
   };
 
   return (
-    <div
+    <div className="modal-overlay" role="dialog" aria-modal="true"
       style={{
         position: "fixed",
         top: 0,
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: "rgba(15, 23, 42, 0.6)",
+        backgroundColor: "rgba(18, 48, 74, 0.6)",
         backdropFilter: "blur(4px)",
         zIndex: 9999,
         display: "flex",
@@ -167,10 +167,10 @@ export default function AddReminderModal({
       }}
       onClick={onClose}
     >
-      <div
+      <div className="modal-panel"
         style={{
           background: "var(--surface-card, #ffffff)",
-          border: "1px solid var(--border-color, #e2e8f0)",
+          border: "1px solid var(--border-color, #E3EAF1)",
           borderRadius: "16px",
           width: "100%",
           maxWidth: "580px",
@@ -186,7 +186,7 @@ export default function AddReminderModal({
         <div
           style={{
             padding: "1.25rem 1.5rem",
-            borderBottom: "1px solid var(--border-color, #e2e8f0)",
+            borderBottom: "1px solid var(--border-color, #E3EAF1)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -198,7 +198,7 @@ export default function AddReminderModal({
                 width: "36px",
                 height: "36px",
                 borderRadius: "10px",
-                background: "linear-gradient(135deg, #1d74e8, #5aaeff)",
+                background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -238,9 +238,9 @@ export default function AddReminderModal({
               style={{
                 padding: "0.75rem 1rem",
                 borderRadius: "8px",
-                background: "#fef2f2",
-                border: "1px solid #fecaca",
-                color: "#dc2626",
+                background: "#FCEEEE",
+                border: "1px solid #F3C7C7",
+                color: "#DC5555",
                 fontSize: "0.85rem",
                 marginBottom: "1rem",
                 display: "flex",
@@ -269,10 +269,10 @@ export default function AddReminderModal({
                       fontSize: "0.75rem",
                       padding: "0.35rem 0.65rem",
                       borderRadius: "20px",
-                      border: "1px solid var(--border-color, #cbd5e1)",
-                      background: title === p.title ? "var(--color-brand-50, #eff6ff)" : "var(--color-neutral-50, #f8fafc)",
-                      borderColor: title === p.title ? "var(--color-brand-500, #3b82f6)" : "var(--border-color, #cbd5e1)",
-                      color: title === p.title ? "var(--color-brand-700, #1d4ed8)" : "var(--text-primary)",
+                      border: "1px solid var(--border-color, #CBD6E2)",
+                      background: title === p.title ? "var(--color-brand-50, #EAF4FC)" : "var(--color-neutral-50, #F5F8FC)",
+                      borderColor: title === p.title ? "var(--color-brand-500, #2A7FC0)" : "var(--border-color, #CBD6E2)",
+                      color: title === p.title ? "var(--color-brand-700, #135A93)" : "var(--text-primary)",
                       cursor: "pointer",
                       fontWeight: 500,
                       transition: "all 0.15s ease",
@@ -296,7 +296,7 @@ export default function AddReminderModal({
               placeholder="e.g., Diabetes HbA1c Test, Lipid Panel Report"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #cbd5e1)" }}
+              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #CBD6E2)" }}
               required
             />
           </div>
@@ -307,7 +307,7 @@ export default function AddReminderModal({
               <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
                 Reminder Schedule
               </label>
-              <div style={{ display: "flex", gap: "0.35rem", background: "var(--color-neutral-100, #f1f5f9)", padding: "0.25rem", borderRadius: "8px" }}>
+              <div style={{ display: "flex", gap: "0.35rem", background: "var(--color-neutral-100, #EEF3F8)", padding: "0.25rem", borderRadius: "8px" }}>
                 <button
                   type="button"
                   onClick={() => setReminderType("recurring")}
@@ -320,7 +320,7 @@ export default function AddReminderModal({
                     boxShadow: reminderType === "recurring" ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
                     fontWeight: reminderType === "recurring" ? 600 : 500,
                     fontSize: "0.8rem",
-                    color: reminderType === "recurring" ? "var(--color-brand-600, #2563eb)" : "var(--text-secondary)",
+                    color: reminderType === "recurring" ? "var(--color-brand-600, #1769AA)" : "var(--text-secondary)",
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
@@ -343,7 +343,7 @@ export default function AddReminderModal({
                     boxShadow: reminderType === "one_time" ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
                     fontWeight: reminderType === "one_time" ? 600 : 500,
                     fontSize: "0.8rem",
-                    color: reminderType === "one_time" ? "var(--color-brand-600, #2563eb)" : "var(--text-secondary)",
+                    color: reminderType === "one_time" ? "var(--color-brand-600, #1769AA)" : "var(--text-secondary)",
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
@@ -365,7 +365,7 @@ export default function AddReminderModal({
                 className="input"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #cbd5e1)" }}
+                style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #CBD6E2)" }}
               >
                 <option value="diabetes">Diabetes & Glucose</option>
                 <option value="blood_test">Blood & CBC</option>
@@ -379,8 +379,8 @@ export default function AddReminderModal({
 
           {/* Frequency (for Recurring) */}
           {reminderType === "recurring" && (
-            <div style={{ marginBottom: "1.25rem", padding: "0.85rem 1rem", background: "var(--color-brand-50, #f0f9ff)", borderRadius: "10px", border: "1px solid var(--color-brand-100, #e0f2fe)" }}>
-              <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--color-brand-800, #075985)", display: "block", marginBottom: "0.5rem" }}>
+            <div style={{ marginBottom: "1.25rem", padding: "0.85rem 1rem", background: "var(--color-brand-50, #EAF4FC)", borderRadius: "10px", border: "1px solid var(--color-brand-100, #EAF4FC)" }}>
+              <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--color-brand-800, #135A93)", display: "block", marginBottom: "0.5rem" }}>
                 Repeat Frequency
               </label>
               <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
@@ -391,12 +391,12 @@ export default function AddReminderModal({
                   max={99}
                   value={frequencyVal}
                   onChange={(e) => setFrequencyVal(parseInt(e.target.value) || 1)}
-                  style={{ width: "70px", padding: "0.45rem 0.6rem", borderRadius: "6px", border: "1px solid var(--border-color, #cbd5e1)", textAlign: "center", fontWeight: 600 }}
+                  style={{ width: "70px", padding: "0.45rem 0.6rem", borderRadius: "6px", border: "1px solid var(--border-color, #CBD6E2)", textAlign: "center", fontWeight: 600 }}
                 />
                 <select
                   value={frequencyUnit}
                   onChange={(e) => setFrequencyUnit(e.target.value)}
-                  style={{ flex: 1, padding: "0.45rem 0.6rem", borderRadius: "6px", border: "1px solid var(--border-color, #cbd5e1)" }}
+                  style={{ flex: 1, padding: "0.45rem 0.6rem", borderRadius: "6px", border: "1px solid var(--border-color, #CBD6E2)" }}
                 >
                   <option value="days">Days</option>
                   <option value="weeks">Weeks</option>
@@ -420,7 +420,7 @@ export default function AddReminderModal({
               className="input"
               value={nextDueDate}
               onChange={(e) => setNextDueDate(e.target.value)}
-              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #cbd5e1)" }}
+              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #CBD6E2)" }}
               required
             />
           </div>
@@ -434,7 +434,7 @@ export default function AddReminderModal({
               className="input"
               value={notifyBeforeDays}
               onChange={(e) => setNotifyBeforeDays(parseInt(e.target.value) || 0)}
-              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #cbd5e1)" }}
+              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #CBD6E2)" }}
             >
               <option value={1}>1 day before (Default)</option>
               <option value={0}>On the due date (Same day)</option>
@@ -459,12 +459,12 @@ export default function AddReminderModal({
               placeholder="e.g. 10-hour fasting required, take report to Dr. Smith..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #cbd5e1)", resize: "vertical" }}
+              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #CBD6E2)", resize: "vertical" }}
             />
           </div>
 
           {/* Footer Actions */}
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", borderTop: "1px solid var(--border-color, #e2e8f0)", paddingTop: "1rem" }}>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", borderTop: "1px solid var(--border-color, #E3EAF1)", paddingTop: "1rem" }}>
             <button
               type="button"
               className="btn btn-secondary"

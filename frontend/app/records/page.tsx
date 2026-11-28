@@ -36,7 +36,6 @@ interface Document {
   processing_status: string; report_date: string | null;
   extracted_values_count: number; verified_values_count: number;
   created_at: string; file_size_bytes: number | null;
-  processing_error?: string | null;
 }
 
 export default function RecordsPage() {
@@ -50,13 +49,20 @@ export default function RecordsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "https://healthvault-ai-live-project.onrender.com")
-    .replace(/\/+$/, "")
-    .replace(/\/api\/v1$/, "");
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
   useEffect(() => {
     if (!isLoading && !user) router.replace("/auth/login");
   }, [user, isLoading, router]);
+
+  // Global top-bar search → /records?q=… (read without useSearchParams to avoid a Suspense boundary)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setSearchTerm(q);
+    const onSearch = (e: Event) => setSearchTerm((e as CustomEvent<string>).detail || "");
+    window.addEventListener("hv-search", onSearch);
+    return () => window.removeEventListener("hv-search", onSearch);
+  }, []);
 
   const loadDocuments = useCallback(async () => {
     setDocsLoading(true);
@@ -105,7 +111,7 @@ export default function RecordsPage() {
       // Open SSE stream for real-time pipeline progress
       const token = localStorage.getItem("hv_access_token");
       const eventSource = new EventSource(
-        `${API_BASE}/api/v1/processing/${docId}/stream?token=${encodeURIComponent(token || "")}`
+        `${API_BASE}/api/v1/processing/${docId}/stream`
       );
 
       eventSource.onmessage = (event) => {
@@ -175,8 +181,8 @@ export default function RecordsPage() {
 
   return (
     <AppLayout>
-      <div className="page-body">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.75rem", flexWrap: "wrap", gap: "1rem" }}>
+      <div className="page" style={{ maxWidth: "1100px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "2rem" }}>
           <div>
             <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>Health Records</h1>
             <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}>
@@ -347,26 +353,7 @@ export default function RecordsPage() {
                     <td style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
                       {doc.report_date ? format(new Date(doc.report_date), "MMM d, yyyy") : "—"}
                     </td>
-                    <td>
-                      <DocStatusBadge status={doc.processing_status} error={doc.processing_error} />
-                      {doc.processing_status === "failed" && doc.processing_error && (
-                        <div
-                          style={{
-                            fontSize: "0.72rem",
-                            color: "#dc2626",
-                            marginTop: "0.25rem",
-                            maxWidth: "180px",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                            cursor: "help",
-                          }}
-                          title={doc.processing_error}
-                        >
-                          {doc.processing_error}
-                        </div>
-                      )}
-                    </td>
+                    <td><DocStatusBadge status={doc.processing_status} /></td>
                     <td>
                       {doc.processing_status === "ready" ? (
                         <div style={{ fontSize: "0.8rem" }}>
@@ -405,12 +392,12 @@ export default function RecordsPage() {
 
       {/* Delete confirmation dialog */}
       {deleteConfirm && (
-        <div style={{
-          position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)",
+        <div className="modal-overlay" role="dialog" aria-modal="true" style={{
+          position: "fixed", inset: 0, background: "rgba(18, 48, 74, 0.45)",
           display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100,
           backdropFilter: "blur(4px)",
         }}>
-          <div style={{
+          <div className="modal-panel" style={{
             background: "white", borderRadius: "16px", padding: "2rem",
             maxWidth: "400px", width: "90%", boxShadow: "var(--shadow-xl)",
           }}>
@@ -429,20 +416,12 @@ export default function RecordsPage() {
   );
 }
 
-function DocStatusBadge({ status, error }: { status: string; error?: string | null }) {
+function DocStatusBadge({ status }: { status: string }) {
   const configs: Record<string, { className: string; icon: React.ReactNode; label: string }> = {
     ready:   { className: "badge-verified",   icon: <CheckCircle size={10} />,   label: "Ready" },
     failed:  { className: "badge-error",      icon: <AlertTriangle size={10} />, label: "Failed" },
     pending: { className: "badge-neutral",    icon: <Clock size={10} />,         label: "Pending" },
   };
   const config = configs[status] || { className: "badge-neutral", icon: <Clock size={10} />, label: status };
-  return (
-    <span
-      className={`badge ${config.className}`}
-      title={error || undefined}
-      style={{ cursor: error ? "help" : "default" }}
-    >
-      {config.icon}{config.label}
-    </span>
-  );
+  return <span className={`badge ${config.className}`}>{config.icon}{config.label}</span>;
 }

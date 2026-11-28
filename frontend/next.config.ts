@@ -1,6 +1,5 @@
-import type { NextConfig } from 'next';
-
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   experimental: {
     serverActions: {
       allowedOrigins: ['localhost:3000'],
@@ -16,16 +15,13 @@ const nextConfig: NextConfig = {
     ],
   },
   async rewrites() {
-    const apiHost = (process.env.NEXT_PUBLIC_API_URL || 'https://healthvault-ai-live-project.onrender.com')
-      .replace(/\/+$/, '')
-      .replace(/\/api\/v1$/, '');
     return [
       {
         source: '/api/v1/:path*',
-        destination: `${apiHost}/api/v1/:path*`,
+        destination: `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/v1/:path*`,
       },
     ];
   },
 };
 
-export default nextConfig;
+module.exports = nextConfig;

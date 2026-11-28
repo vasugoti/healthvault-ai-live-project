@@ -167,23 +167,22 @@ export default function AddMedicationModal({
   };
 
   return (
-    <div style={{
+    <div className="modal-overlay" role="dialog" aria-modal="true" style={{
       position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: "rgba(15, 23, 42, 0.6)", backdropFilter: "blur(4px)",
+      backgroundColor: "rgba(18, 48, 74, 0.6)", backdropFilter: "blur(4px)",
       zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center",
       padding: "1rem",
     }}>
-      <div className="card" style={{
-        width: "100%", maxWidth: "540px", maxHeight: "90vh", display: "flex", flexDirection: "column",
-        backgroundColor: "#ffffff",
+      <div className="card modal-panel" style={{
+        width: "100%", maxWidth: "540px", backgroundColor: "#ffffff",
         borderRadius: "16px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)",
         overflow: "hidden", border: "1px solid var(--border-color)",
       }}>
         {/* Header */}
         <div style={{
-          padding: "1rem 1.25rem", borderBottom: "1px solid var(--border-color)",
+          padding: "1.25rem 1.5rem", borderBottom: "1px solid var(--border-color)",
           display: "flex", alignItems: "center", justifyContent: "space-between",
-          background: "var(--color-neutral-50)", flexShrink: 0,
+          background: "var(--color-neutral-50)",
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <div style={{
@@ -207,11 +206,11 @@ export default function AddMedicationModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ padding: "1.25rem", overflowY: "auto", flex: 1, WebkitOverflowScrolling: "touch" }}>
+        <form onSubmit={handleSubmit} style={{ padding: "1.5rem" }}>
           {error && (
             <div style={{
-              padding: "0.75rem", borderRadius: "8px", backgroundColor: "#fef2f2",
-              border: "1px solid #fecaca", color: "#991b1b", fontSize: "0.85rem",
+              padding: "0.75rem", borderRadius: "8px", backgroundColor: "#FCEEEE",
+              border: "1px solid #F3C7C7", color: "#A33A3A", fontSize: "0.85rem",
               marginBottom: "1rem",
             }}>
               {error}
@@ -222,17 +221,17 @@ export default function AddMedicationModal({
           {!editMedication && onOpenScan && (
             <div style={{
               padding: "0.85rem 1rem", borderRadius: "12px",
-              background: "linear-gradient(135deg, #ecfdf5, #e0f2fe)",
-              border: "1px solid #a7f3d0", marginBottom: "1.25rem",
+              background: "linear-gradient(135deg, #E8F6F1, #EAF4FC)",
+              border: "1px solid #B5E3D4", marginBottom: "1.25rem",
               display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem"
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-                <Camera size={20} color="#059669" />
+                <Camera size={20} color="#128A67" />
                 <div>
-                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#065f46", display: "flex", alignItems: "center", gap: "0.3rem" }}>
-                    Have a medicine box or strip? <Sparkles size={14} color="#10b981" />
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0E6B50", display: "flex", alignItems: "center", gap: "0.3rem" }}>
+                    Have a medicine box or strip? <Sparkles size={14} color="#16A37A" />
                   </div>
-                  <div style={{ fontSize: "0.75rem", color: "#047857" }}>
+                  <div style={{ fontSize: "0.75rem", color: "#0E6B50" }}>
                     Scan image to auto-extract brand, formula, manufacturer & schedule
                   </div>
                 </div>
@@ -245,7 +244,7 @@ export default function AddMedicationModal({
                   onOpenScan();
                 }}
                 style={{
-                  backgroundColor: "#10b981", color: "#ffffff", border: "none",
+                  backgroundColor: "#16A37A", color: "#ffffff", border: "none",
                   fontSize: "0.78rem", fontWeight: 600, padding: "0.35rem 0.75rem", borderRadius: "8px"
                 }}
               >
@@ -269,7 +268,7 @@ export default function AddMedicationModal({
                     style={{
                       fontSize: "0.75rem", padding: "0.25rem 0.6rem", borderRadius: "20px",
                       border: name === item.name ? "1px solid var(--color-brand-500)" : "1px solid var(--border-color)",
-                      background: name === item.name ? "var(--color-brand-50)" : "#fff",
+                      background: name === item.name ? "var(--color-brand-50)" : "#FFFFFF",
                       color: name === item.name ? "var(--color-brand-700)" : "var(--text-secondary)",
                       cursor: "pointer", transition: "all 0.15s ease",
                     }}

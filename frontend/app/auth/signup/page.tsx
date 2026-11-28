@@ -3,7 +3,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { ShieldCheck, AlertCircle, ArrowRight, Plus, X } from "lucide-react";
+import { AlertCircle, ArrowRight, Plus, X, Check } from "lucide-react";
+import AuthAside, { BrandMark } from "@/components/AuthAside";
 
 type Step = "account" | "profile";
 
@@ -62,67 +63,62 @@ export default function SignupPage() {
     }
   };
 
+  const steps: Step[] = ["account", "profile"];
+  const stepIndex = steps.indexOf(step);
+
   return (
-    <div style={{
-      minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
-      background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
-      padding: "1.25rem 0.875rem",
-      boxSizing: "border-box",
-    }}>
-      <div style={{
-        width: "100%", maxWidth: "480px",
-        background: "white", borderRadius: "20px", padding: "1.75rem 1.25rem",
-        boxShadow: "0 25px 50px rgba(0,0,0,0.3)",
-        boxSizing: "border-box",
-      }}>
-        {/* Header */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", marginBottom: "2rem" }}>
-          <div style={{
-            width: "36px", height: "36px", borderRadius: "10px",
-            background: "linear-gradient(135deg, #1d74e8, #5aaeff)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            <ShieldCheck size={18} color="white" strokeWidth={2.5} />
-          </div>
-          <span style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text-primary)" }}>HealthVault AI</span>
-        </div>
+    <div className="auth-shell">
+      <AuthAside
+        title={<>One secure home for<br />every health record.</>}
+        subtitle="Create your private vault in under a minute. Upload reports, verify extracted values, and watch your health history take shape."
+      />
+
+      <main className="auth-main">
+        <div className="auth-card">
+          <div className="auth-mobile-brand"><BrandMark /></div>
 
         {/* Step indicator */}
-        <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1.75rem" }}>
-          {(["account", "profile"] as Step[]).map((s, i) => (
-            <div key={s} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <div style={{
-                width: "24px", height: "24px", borderRadius: "50%",
-                background: step === s || (s === "account" && step === "profile") ? "var(--color-brand-600)" : "var(--color-neutral-200)",
-                color: step === s || (s === "account" && step === "profile") ? "white" : "var(--text-muted)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: "0.7rem", fontWeight: 700, flexShrink: 0,
-              }}>{i + 1}</div>
-              <span style={{ fontSize: "0.8rem", fontWeight: 500, color: step === s ? "var(--text-primary)" : "var(--text-muted)" }}>
-                {s === "account" ? "Account" : "Health Profile"}
-              </span>
-              {i < 1 && <div style={{ width: "24px", height: "1px", background: "var(--border-color)" }} />}
-            </div>
-          ))}
+        <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", marginBottom: "1.75rem" }}>
+          {steps.map((s, i) => {
+            const done = i < stepIndex;
+            const current = i === stepIndex;
+            return (
+              <div key={s} style={{ display: "flex", alignItems: "center", gap: "0.5rem", flex: i < steps.length - 1 ? 1 : "none" }}>
+                <div style={{
+                  width: "26px", height: "26px", borderRadius: "50%",
+                  background: done || current ? "var(--primary)" : "var(--color-neutral-100)",
+                  border: done || current ? "1px solid var(--primary)" : "1px solid var(--border-color)",
+                  color: done || current ? "white" : "var(--text-muted)",
+                  boxShadow: current ? "0 0 0 4px var(--secondary)" : "none",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontSize: "0.72rem", fontWeight: 700, flexShrink: 0,
+                  transition: "all 0.25s",
+                }}>{done ? <Check size={13} strokeWidth={3} /> : i + 1}</div>
+                <span style={{ fontSize: "0.8125rem", fontWeight: 600, color: current ? "var(--text-primary)" : "var(--text-muted)", whiteSpace: "nowrap" }}>
+                  {s === "account" ? "Account" : "Health profile"}
+                </span>
+                {i < steps.length - 1 && (
+                  <div style={{ flex: 1, height: 2, borderRadius: 2, background: "var(--border-color)", overflow: "hidden" }}>
+                    <div style={{ height: "100%", width: done ? "100%" : "0%", background: "var(--primary)", transition: "width 0.35s cubic-bezier(0.22,1,0.36,1)" }} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {error && (
-          <div style={{
-            display: "flex", alignItems: "center", gap: "0.5rem",
-            padding: "0.75rem", background: "var(--color-error-bg)",
-            border: "1px solid var(--color-error-border)", borderRadius: "8px",
-            marginBottom: "1.25rem", fontSize: "0.8rem", color: "var(--color-error-text)",
-          }}>
+          <div className="alert alert-error" role="alert" style={{ marginBottom: "1.25rem", alignItems: "center" }}>
             <AlertCircle size={14} /> {error}
           </div>
         )}
 
         {step === "account" ? (
-          <form id="signup-account-form" onSubmit={handleAccountNext}>
-            <h2 style={{ fontSize: "1.375rem", fontWeight: 700, marginBottom: "0.25rem" }}>Create your account</h2>
+          <form id="signup-account-form" onSubmit={handleAccountNext} className="animate-fade-in">
+            <h2 style={{ fontSize: "1.5rem", fontWeight: 700, letterSpacing: "-0.025em", margin: "0 0 0.25rem" }}>Create your account</h2>
             <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "1.5rem" }}>
               Already have one?{" "}
-              <Link href="/auth/login" style={{ color: "var(--color-brand-600)", fontWeight: 500 }}>Sign in</Link>
+              <Link href="/auth/login" className="auth-link">Sign in</Link>
             </p>
             <div className="form-group">
               <label className="label" htmlFor="fullName">Full name</label>
@@ -134,15 +130,25 @@ export default function SignupPage() {
             </div>
             <div className="form-group">
               <label className="label" htmlFor="signupPassword">Password</label>
-              <input id="signupPassword" className="input" type="password" placeholder="8+ characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+              <input id="signupPassword" className="input" type="password" placeholder="8+ characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" />
+              <div style={{ display: "flex", gap: 4, marginTop: 8 }} aria-hidden>
+                {[0, 1, 2, 3].map((n) => (
+                  <div key={n} style={{
+                    flex: 1, height: 3, borderRadius: 3, transition: "background 0.25s",
+                    background: passwordScore(password) > n
+                      ? (passwordScore(password) <= 1 ? "var(--danger)" : passwordScore(password) <= 2 ? "var(--warning)" : "var(--success)")
+                      : "var(--color-neutral-150)",
+                  }} />
+                ))}
+              </div>
             </div>
-            <button id="signup-next" type="submit" className="btn btn-primary btn-lg" style={{ width: "100%" }}>
+            <button id="signup-next" type="submit" className="btn btn-primary btn-lg btn-block">
               Continue <ArrowRight size={16} />
             </button>
           </form>
         ) : (
-          <form id="signup-profile-form" onSubmit={handleSubmit}>
-            <h2 style={{ fontSize: "1.375rem", fontWeight: 700, marginBottom: "0.25rem" }}>Health profile</h2>
+          <form id="signup-profile-form" onSubmit={handleSubmit} className="animate-fade-in">
+            <h2 style={{ fontSize: "1.5rem", fontWeight: 700, letterSpacing: "-0.025em", margin: "0 0 0.25rem" }}>Health profile</h2>
             <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "1.5rem", lineHeight: 1.5 }}>
               Optional but helps personalize your experience. All fields are user-entered — not diagnosed by HealthVault AI.
             </p>
@@ -169,14 +175,14 @@ export default function SignupPage() {
                   value={condition} onChange={(e) => setCondition(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCondition(); }}}
                 />
-                <button type="button" className="btn btn-secondary" onClick={addCondition}><Plus size={16} /></button>
+                <button type="button" className="btn btn-secondary" onClick={addCondition} aria-label="Add condition"><Plus size={16} /></button>
               </div>
               {conditions.length > 0 && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.375rem", marginTop: "0.5rem" }}>
                   {conditions.map((c) => (
                     <span key={c} className="badge badge-info" style={{ gap: "0.35rem" }}>
                       {c}
-                      <button onClick={() => setConditions(conditions.filter((x) => x !== c))} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", padding: 0, color: "inherit" }}>
+                      <button type="button" aria-label={`Remove ${c}`} onClick={() => setConditions(conditions.filter((x) => x !== c))} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", padding: 0, color: "inherit" }}>
                         <X size={10} />
                       </button>
                     </span>
@@ -186,13 +192,23 @@ export default function SignupPage() {
             </div>
             <div style={{ display: "flex", gap: "0.75rem" }}>
               <button type="button" className="btn btn-secondary" onClick={() => setStep("account")} style={{ flex: 1 }}>Back</button>
-              <button id="signup-submit" type="submit" className="btn btn-primary" disabled={loading} style={{ flex: 2 }}>
+              <button id="signup-submit" type="submit" className={`btn btn-primary ${loading ? "is-loading" : ""}`} disabled={loading} style={{ flex: 2 }}>
                 {loading ? "Creating account..." : "Create account"}
               </button>
             </div>
           </form>
         )}
-      </div>
+        </div>
+      </main>
     </div>
   );
+}
+
+function passwordScore(pw: string) {
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+  if (/\d/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 14) score++;
+  return pw ? Math.max(score, 1) : 0;
 }

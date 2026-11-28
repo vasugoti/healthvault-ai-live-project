@@ -17,10 +17,10 @@ interface Metric {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  blood: "#3390f5", lipid: "#8b5cf6", thyroid: "#10b981",
-  diabetes: "#f59e0b", kidney: "#e11d48", liver: "#06b6d4",
-  vitamin: "#84cc16", urine: "#f97316", hormonal: "#ec4899",
-  heart: "#ef4444", vital: "#10b981", other: "#94a3b8",
+  blood: "#2A7FC0", lipid: "#3D6A99", thyroid: "#16A37A",
+  diabetes: "#E9A23B", kidney: "#DC5555", liver: "#4E97D0",
+  vitamin: "#6FA34A", urine: "#E9A23B", hormonal: "#C2577E",
+  heart: "#DC5555", vital: "#16A37A", other: "#8492A6",
 };
 
 export default function MetricsPage() {
@@ -56,7 +56,7 @@ export default function MetricsPage() {
 
   return (
     <AppLayout>
-      <div className="page-body">
+      <div className="page" style={{ maxWidth: "1100px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.75rem", flexWrap: "wrap", gap: "1rem" }}>
           <div>
             <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>Health Metrics</h1>
@@ -76,7 +76,7 @@ export default function MetricsPage() {
 
         {/* Category filter tabs */}
         {categories.length > 1 && (
-          <div className="tabs-scrollable">
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1.5rem" }}>
             <button
               className={`btn btn-sm ${activeCategory === null ? "btn-primary" : "btn-secondary"}`}
               onClick={() => setActiveCategory(null)}
@@ -86,9 +86,9 @@ export default function MetricsPage() {
                 key={cat}
                 className={`btn btn-sm ${activeCategory === cat ? "btn-primary" : "btn-secondary"}`}
                 onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
-                style={{ textTransform: "capitalize", whiteSpace: "nowrap" }}
+                style={{ textTransform: "capitalize" }}
               >
-                <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: CATEGORY_COLORS[cat] || "#94a3b8" }} />
+                <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: CATEGORY_COLORS[cat] || "#8492A6" }} />
                 {cat}
               </button>
             ))}
@@ -96,7 +96,7 @@ export default function MetricsPage() {
         )}
 
         {loading ? (
-          <div className="grid-responsive-cards">
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
             {[...Array(6)].map((_, i) => (
               <div key={i} className="skeleton" style={{ height: "140px", borderRadius: "16px" }} />
             ))}
@@ -108,7 +108,7 @@ export default function MetricsPage() {
             <p className="empty-state-desc">
               Upload a lab report or manually log past/live health entries to start tracking your health over time.
             </p>
-            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
+            <div style={{ display: "flex", gap: "0.75rem" }}>
               <button className="btn btn-primary" onClick={() => setIsModalOpen(true)}>
                 + Add Manual Record
               </button>
@@ -118,7 +118,7 @@ export default function MetricsPage() {
             </div>
           </div>
         ) : (
-          <div className="grid-responsive-cards">
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
             {metrics.map((metric) => (
               <MetricSummaryCard key={metric.id} metric={metric} />
             ))}

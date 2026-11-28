@@ -4,459 +4,222 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import {
   LayoutDashboard, FileText, Activity, Pill, Clock, MessageSquare,
-  Settings, Search, LogOut, ShieldCheck, Bell, HelpCircle, Menu, X
+  Settings, Search, LogOut, ShieldCheck, Bell, HelpCircle, Menu, X, ChevronDown,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const NAV_ITEMS = [
-  { href: "/dashboard",   label: "Dashboard",       icon: LayoutDashboard },
-  { href: "/records",     label: "Health Records",   icon: FileText },
-  { href: "/metrics",     label: "Health Metrics",   icon: Activity },
-  { href: "/medications", label: "Medications",     icon: Pill },
-  { href: "/reminders",   label: "Reminders",       icon: Bell },
-  { href: "/timeline",    label: "Timeline",         icon: Clock },
-  { href: "/assistant",   label: "AI Assistant",     icon: MessageSquare },
+  { href: "/dashboard",   label: "Dashboard",      icon: LayoutDashboard },
+  { href: "/records",     label: "Health Records", icon: FileText },
+  { href: "/metrics",     label: "Health Metrics", icon: Activity },
+  { href: "/medications", label: "Medications",    icon: Pill },
+  { href: "/reminders",   label: "Reminders",      icon: Bell },
+  { href: "/timeline",    label: "Timeline",       icon: Clock },
+  { href: "/assistant",   label: "AI Assistant",   icon: MessageSquare },
 ];
 
 const BOTTOM_NAV = [
-  { href: "/help",       label: "Help & Support",   icon: HelpCircle },
-  { href: "/settings",   label: "Settings",         icon: Settings },
+  { href: "/help",     label: "Help & Support", icon: HelpCircle },
+  { href: "/settings", label: "Settings",       icon: Settings },
 ];
 
-const MOBILE_TABS = [
-  { href: "/dashboard",   label: "Dashboard",  icon: LayoutDashboard },
-  { href: "/records",     label: "Records",    icon: FileText },
-  { href: "/metrics",     label: "Metrics",    icon: Activity },
-  { href: "/medications", label: "Meds",       icon: Pill },
-];
+const ALL_NAV = [...NAV_ITEMS, ...BOTTOM_NAV];
+
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(href + "/");
+}
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const menuRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  // Close drawer on path change
-  useEffect(() => {
-    setMobileDrawerOpen(false);
-  }, [pathname]);
+  const current = ALL_NAV.find((n) => isActive(pathname, n.href));
+  const initials = (user?.full_name || "U")
+    .split(" ").filter(Boolean).slice(0, 2).map((p: string) => p[0]?.toUpperCase()).join("") || "U";
 
-  // Lock body scroll when mobile drawer is open
+  // Close the mobile drawer whenever the route changes
+  useEffect(() => { setNavOpen(false); setMenuOpen(false); }, [pathname]);
+
+  // Close user menu on outside click / Escape; "/" focuses search
   useEffect(() => {
-    if (mobileDrawerOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
+    const onClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
     };
-  }, [mobileDrawerOpen]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setMenuOpen(false); setNavOpen(false); }
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  // Lock body scroll while the mobile drawer is open
+  useEffect(() => {
+    document.body.style.overflow = navOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [navOpen]);
 
   const handleLogout = () => {
     logout();
     router.push("/auth/login");
   };
 
-  const isCurrentActive = (href: string) => {
-    return pathname === href || pathname.startsWith(href + "/");
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    router.push(q ? `/records?q=${encodeURIComponent(q)}` : "/records");
+    window.dispatchEvent(new CustomEvent("hv-search", { detail: q }));
   };
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "var(--surface-page)", flexDirection: "column" }}>
-      {/* Mobile Top Header (<= 768px) */}
-      <header
-        className="mobile-only"
-        style={{
-          position: "sticky",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: "56px",
-          backgroundColor: "#ffffff",
-          borderBottom: "1px solid var(--border-color)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 1rem",
-          zIndex: 80,
-          boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-          <button
-            onClick={() => setMobileDrawerOpen(true)}
-            aria-label="Open navigation menu"
-            style={{
-              background: "none",
-              border: "none",
-              padding: "0.4rem",
-              borderRadius: "8px",
-              color: "var(--text-primary)",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Menu size={22} />
+    <div className="app-shell">
+      {navOpen && <div className="sidebar-backdrop" onClick={() => setNavOpen(false)} aria-hidden />}
+
+      {/* Sidebar */}
+      <aside className={`sidebar ${navOpen ? "open" : ""}`} aria-label="Main navigation">
+        <div className="sidebar-logo">
+          <Link href="/dashboard" className="brand">
+            <div className="brand-mark">
+              <ShieldCheck size={18} color="white" strokeWidth={2.4} />
+            </div>
+            <div>
+              <div className="brand-name">HealthVault</div>
+              <div className="brand-tag">AI · Health Records</div>
+            </div>
+          </Link>
+          <button className="icon-btn menu-toggle" onClick={() => setNavOpen(false)} aria-label="Close menu">
+            <X size={18} />
+          </button>
+        </div>
+
+        <nav className="nav-section" style={{ flex: 1 }}>
+          <div className="nav-section-label">Workspace</div>
+          {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className={`nav-item ${isActive(pathname, href) ? "active" : ""}`}
+              aria-current={isActive(pathname, href) ? "page" : undefined}
+            >
+              <Icon size={18} className="nav-icon" />
+              {label}
+            </Link>
+          ))}
+
+          <div className="nav-section-label" style={{ marginTop: "1.25rem" }}>Account</div>
+          {BOTTOM_NAV.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className={`nav-item ${isActive(pathname, href) ? "active" : ""}`}
+              aria-current={isActive(pathname, href) ? "page" : undefined}
+            >
+              <Icon size={18} className="nav-icon" />
+              {label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="sidebar-footer">
+          <div className="user-chip">
+            <div className="avatar">{initials}</div>
+            <div style={{ overflow: "hidden", flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                {user?.full_name}
+              </div>
+              <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                {user?.email}
+              </div>
+            </div>
+            <button className="icon-btn" onClick={handleLogout} title="Sign out" aria-label="Sign out" style={{ width: 32, height: 32 }}>
+              <LogOut size={15} />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main column */}
+      <div className="main-col">
+        <header className="topbar">
+          <button className="icon-btn menu-toggle" onClick={() => setNavOpen(true)} aria-label="Open menu">
+            <Menu size={20} />
           </button>
 
-          <Link href="/dashboard" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <div style={{
-              width: "28px", height: "28px", borderRadius: "7px",
-              background: "linear-gradient(135deg, #1d74e8, #5aaeff)",
-              display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-            }}>
-              <ShieldCheck size={16} color="white" strokeWidth={2.5} />
-            </div>
-            <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--text-primary)" }}>
-              HealthVault <span style={{ color: "var(--color-brand-600)", fontSize: "0.75rem" }}>AI</span>
-            </span>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", minWidth: 0 }}>
+            <span className="topbar-crumb">HealthVault</span>
+            <span className="topbar-crumb">/</span>
+            <span className="topbar-title">{current?.label || "HealthVault"}</span>
+          </div>
+
+          <div className="topbar-spacer" />
+
+          <form className="topbar-search" onSubmit={handleSearch} role="search">
+            <Search size={15} />
+            <input
+              ref={searchRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search health records…"
+              aria-label="Search health records"
+            />
+            <span className="kbd">/</span>
+          </form>
+
+          <Link href="/reminders" className="icon-btn" aria-label="Reminders" title="Reminders">
+            <Bell size={18} />
           </Link>
-        </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <Link href="/search" style={{ textDecoration: "none" }}>
-            <div style={{
-              width: "34px", height: "34px", borderRadius: "8px",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              color: "var(--text-secondary)", background: "var(--color-neutral-100)",
-            }}>
-              <Search size={16} />
-            </div>
-          </Link>
-          <div style={{
-            width: "30px", height: "30px", borderRadius: "50%",
-            background: "linear-gradient(135deg, var(--color-brand-500), var(--color-brand-700))",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            color: "white", fontSize: "0.75rem", fontWeight: 700,
-          }}>
-            {user?.full_name?.charAt(0)?.toUpperCase() || "U"}
-          </div>
-        </div>
-      </header>
+          <div ref={menuRef} style={{ position: "relative" }}>
+            <button
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              style={{
+                display: "flex", alignItems: "center", gap: "0.375rem",
+                padding: "0.25rem 0.375rem 0.25rem 0.25rem", borderRadius: "999px",
+                border: "1px solid var(--border-color)", background: "#FFFFFF", cursor: "pointer",
+                transition: "box-shadow 0.15s, border-color 0.15s",
+              }}
+            >
+              <div className="avatar" style={{ width: 30, height: 30, fontSize: "0.72rem" }}>{initials}</div>
+              <ChevronDown size={14} color="var(--text-muted)" style={{ transition: "transform 0.2s", transform: menuOpen ? "rotate(180deg)" : "none" }} />
+            </button>
 
-      {/* Main Container Layout */}
-      <div style={{ display: "flex", flex: 1, minHeight: "calc(100vh - 56px)" }}>
-        {/* Desktop Sidebar (>= 769px) */}
-        <aside className="sidebar desktop-only">
-          <div className="sidebar-logo">
-            <Link href="/dashboard" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "0.625rem" }}>
-              <div style={{
-                width: "32px", height: "32px", borderRadius: "8px",
-                background: "linear-gradient(135deg, #1d74e8, #5aaeff)",
-                display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-              }}>
-                <ShieldCheck size={18} color="white" strokeWidth={2.5} />
-              </div>
-              <div>
-                <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--text-primary)", lineHeight: 1.2 }}>
-                  HealthVault
+            {menuOpen && (
+              <div className="dropdown" role="menu">
+                <div className="dropdown-header">
+                  <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)" }}>{user?.full_name}</div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis" }}>{user?.email}</div>
                 </div>
-                <div style={{ fontSize: "0.65rem", color: "var(--color-brand-600)", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase" }}>
-                  AI
-                </div>
-              </div>
-            </Link>
-          </div>
-
-          {/* Search */}
-          <div style={{ padding: "0 0.75rem 0.75rem" }}>
-            <Link href="/search" style={{ textDecoration: "none" }}>
-              <button className="nav-item" style={{ borderRadius: "8px", background: "var(--color-neutral-50)" }}>
-                <Search size={16} />
-                <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>Search...</span>
-              </button>
-            </Link>
-          </div>
-
-          {/* Main Nav */}
-          <nav style={{ flex: 1 }}>
-            {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
-              <Link key={href} href={href} style={{ textDecoration: "none" }}>
-                <button
-                  className={`nav-item ${isCurrentActive(href) ? "active" : ""}`}
-                >
-                  <Icon size={17} className="nav-icon" />
-                  {label}
+                <Link href="/settings" className="dropdown-item" role="menuitem"><Settings size={15} /> Settings</Link>
+                <Link href="/help" className="dropdown-item" role="menuitem"><HelpCircle size={15} /> Help & Support</Link>
+                <div style={{ height: 1, background: "var(--color-neutral-100)", margin: "0.25rem 0" }} />
+                <button className="dropdown-item danger" role="menuitem" onClick={handleLogout}>
+                  <LogOut size={15} /> Sign out
                 </button>
-              </Link>
-            ))}
-          </nav>
-
-          {/* Bottom Nav */}
-          <div style={{ borderTop: "1px solid var(--border-color)", paddingTop: "0.75rem" }}>
-            {BOTTOM_NAV.map(({ href, label, icon: Icon }) => (
-              <Link key={href} href={href} style={{ textDecoration: "none" }}>
-                <button className={`nav-item ${pathname === href ? "active" : ""}`}>
-                  <Icon size={17} className="nav-icon" />
-                  {label}
-                </button>
-              </Link>
-            ))}
-
-            {/* User info + logout */}
-            <div style={{ padding: "0.75rem 1.25rem 0.5rem", borderTop: "1px solid var(--color-neutral-100)", marginTop: "0.5rem" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", marginBottom: "0.75rem" }}>
-                <div style={{
-                  width: "32px", height: "32px", borderRadius: "50%",
-                  background: "linear-gradient(135deg, var(--color-brand-500), var(--color-brand-700))",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  color: "white", fontSize: "0.8rem", fontWeight: 600, flexShrink: 0,
-                }}>
-                  {user?.full_name?.charAt(0)?.toUpperCase() || "U"}
-                </div>
-                <div style={{ overflow: "hidden" }}>
-                  <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {user?.full_name}
-                  </div>
-                  <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {user?.email}
-                  </div>
-                </div>
               </div>
-              <button
-                className="btn btn-ghost btn-sm"
-                onClick={handleLogout}
-                style={{ width: "100%", justifyContent: "flex-start", color: "var(--text-secondary)" }}
-              >
-                <LogOut size={14} />
-                Sign out
-              </button>
-            </div>
+            )}
           </div>
-        </aside>
+        </header>
 
-        {/* Main content */}
-        <main
-          style={{
-            flex: 1,
-            overflowX: "hidden",
-            overflowY: "auto",
-            minWidth: 0,
-            paddingBottom: "70px", // Accommodates mobile bottom navigation
-          }}
-        >
+        <main style={{ flex: 1, minWidth: 0 }}>
           {children}
         </main>
       </div>
-
-      {/* Mobile Bottom Navigation Bar (<= 768px) */}
-      <nav className="mobile-bottom-nav mobile-only">
-        {MOBILE_TABS.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            className={`mobile-nav-btn ${isCurrentActive(href) ? "active" : ""}`}
-          >
-            <Icon size={20} />
-            <span>{label}</span>
-          </Link>
-        ))}
-
-        {/* More / Menu Button */}
-        <button
-          className={`mobile-nav-btn ${mobileDrawerOpen ? "active" : ""}`}
-          onClick={() => setMobileDrawerOpen(true)}
-          type="button"
-        >
-          <Menu size={20} />
-          <span>More</span>
-        </button>
-      </nav>
-
-      {/* Slide-over Mobile Navigation Drawer */}
-      {mobileDrawerOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 1000,
-            display: "flex",
-          }}
-        >
-          {/* Backdrop */}
-          <div
-            onClick={() => setMobileDrawerOpen(false)}
-            style={{
-              position: "fixed",
-              inset: 0,
-              backgroundColor: "rgba(15, 23, 42, 0.6)",
-              backdropFilter: "blur(4px)",
-              transition: "opacity 0.2s ease",
-            }}
-          />
-
-          {/* Drawer Content */}
-          <div
-            style={{
-              position: "relative",
-              width: "82%",
-              maxWidth: "320px",
-              height: "100%",
-              backgroundColor: "#ffffff",
-              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.2)",
-              display: "flex",
-              flexDirection: "column",
-              zIndex: 1001,
-              overflowY: "auto",
-            }}
-          >
-            {/* Drawer Header */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "1rem 1.25rem",
-                borderBottom: "1px solid var(--border-color)",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}>
-                <div style={{
-                  width: "32px", height: "32px", borderRadius: "8px",
-                  background: "linear-gradient(135deg, #1d74e8, #5aaeff)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                }}>
-                  <ShieldCheck size={18} color="white" strokeWidth={2.5} />
-                </div>
-                <div>
-                  <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--text-primary)" }}>
-                    HealthVault AI
-                  </div>
-                  <div style={{ fontSize: "0.65rem", color: "var(--color-brand-600)", fontWeight: 600 }}>
-                    Personal Health Intelligence
-                  </div>
-                </div>
-              </div>
-              <button
-                onClick={() => setMobileDrawerOpen(false)}
-                aria-label="Close menu"
-                style={{
-                  background: "none",
-                  border: "none",
-                  padding: "0.35rem",
-                  borderRadius: "6px",
-                  color: "var(--text-secondary)",
-                  cursor: "pointer",
-                }}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {/* User Profile Card */}
-            <div
-              style={{
-                padding: "1rem 1.25rem",
-                background: "var(--color-neutral-50)",
-                borderBottom: "1px solid var(--border-color)",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.75rem",
-              }}
-            >
-              <div style={{
-                width: "38px", height: "38px", borderRadius: "50%",
-                background: "linear-gradient(135deg, var(--color-brand-500), var(--color-brand-700))",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                color: "white", fontSize: "0.9rem", fontWeight: 700, flexShrink: 0,
-              }}>
-                {user?.full_name?.charAt(0)?.toUpperCase() || "U"}
-              </div>
-              <div style={{ overflow: "hidden" }}>
-                <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-primary)", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
-                  {user?.full_name}
-                </div>
-                <div style={{ fontSize: "0.725rem", color: "var(--text-muted)", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
-                  {user?.email}
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Search */}
-            <div style={{ padding: "0.75rem 1rem 0.25rem" }}>
-              <Link href="/search" onClick={() => setMobileDrawerOpen(false)} style={{ textDecoration: "none" }}>
-                <button
-                  className="nav-item"
-                  style={{
-                    borderRadius: "8px",
-                    background: "var(--color-neutral-100)",
-                    padding: "0.5rem 0.85rem",
-                  }}
-                >
-                  <Search size={16} />
-                  <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>Search reports & metrics...</span>
-                </button>
-              </Link>
-            </div>
-
-            {/* Navigation List */}
-            <div style={{ flex: 1, padding: "0.5rem 0" }}>
-              <div style={{ padding: "0.35rem 1.25rem", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)", letterSpacing: "0.05em" }}>
-                Menu
-              </div>
-              {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setMobileDrawerOpen(false)}
-                  style={{ textDecoration: "none" }}
-                >
-                  <button
-                    className={`nav-item ${isCurrentActive(href) ? "active" : ""}`}
-                    style={{ padding: "0.75rem 1.25rem" }}
-                  >
-                    <Icon size={18} className="nav-icon" />
-                    <span>{label}</span>
-                  </button>
-                </Link>
-              ))}
-
-              <div style={{ borderTop: "1px solid var(--border-color)", margin: "0.75rem 0 0.5rem" }} />
-
-              <div style={{ padding: "0.35rem 1.25rem", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)", letterSpacing: "0.05em" }}>
-                Account & Preferences
-              </div>
-              {BOTTOM_NAV.map(({ href, label, icon: Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setMobileDrawerOpen(false)}
-                  style={{ textDecoration: "none" }}
-                >
-                  <button
-                    className={`nav-item ${pathname === href ? "active" : ""}`}
-                    style={{ padding: "0.75rem 1.25rem" }}
-                  >
-                    <Icon size={18} className="nav-icon" />
-                    <span>{label}</span>
-                  </button>
-                </Link>
-              ))}
-            </div>
-
-            {/* Drawer Footer Logout */}
-            <div
-              style={{
-                padding: "1rem 1.25rem",
-                borderTop: "1px solid var(--border-color)",
-                background: "var(--color-neutral-50)",
-              }}
-            >
-              <button
-                className="btn btn-danger"
-                onClick={handleLogout}
-                style={{ width: "100%", justifyContent: "center" }}
-              >
-                <LogOut size={16} />
-                Sign out
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
