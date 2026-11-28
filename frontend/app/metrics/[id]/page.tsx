@@ -181,7 +181,7 @@ export default function MetricDetailPage() {
             color: suddenAlert.urgency === "critical" ? "#A33A3A" : "#8A5A12",
             display: "flex", alignItems: "flex-start", gap: "0.75rem", boxShadow: "0 2px 8px rgba(0,0,0,0.04)"
           }}>
-            <ShieldAlert size={22} style={{ marginTop: "2px", flexShrink: 0, color: suddenAlert.urgency === "critical" ? "#DC5555" : "#C7811E" }} />
+            <ShieldAlert size={22} style={{ marginTop: "2px", flexShrink: 0, color: suddenAlert.urgency === "critical" ? "#D95757" : "#C7811E" }} />
             <div>
               <div style={{ fontWeight: 700, fontSize: "0.95rem", marginBottom: "0.25rem" }}>
                 {suddenAlert.urgency === "critical" ? "🚨 Critical Alert: Sudden Limit Shift Detected" : "⚠️ Warning: Significant Change Detected"}
@@ -256,7 +256,7 @@ export default function MetricDetailPage() {
             background: "var(--color-neutral-50)", border: "1px solid var(--border-color)",
             fontSize: "0.875rem",
           }}>
-            {change > 0 ? <TrendingUp size={16} color="#16A37A" /> : <TrendingDown size={16} color="#DC5555" />}
+            {change > 0 ? <TrendingUp size={16} color="#159B78" /> : <TrendingDown size={16} color="#D95757" />}
             <span>
               Your recorded <strong>{data.metric_name}</strong> has{" "}
               {change > 0 ? "increased" : "decreased"} by{" "}
@@ -395,7 +395,7 @@ export default function MetricDetailPage() {
                           style={{ padding: "0.25rem 0.4rem" }}
                           onClick={() => handleDeleteMeasurement(m.id)}
                         >
-                          <Trash2 size={13} color="#DC5555" />
+                          <Trash2 size={13} color="#D95757" />
                         </button>
                       </div>
                     </td>

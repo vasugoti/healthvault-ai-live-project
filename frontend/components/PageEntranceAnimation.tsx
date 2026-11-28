@@ -36,7 +36,7 @@ export default function PageEntranceAnimation() {
         right: 0,
         bottom: 0,
         zIndex: 999999,
-        background: "radial-gradient(circle at center, #172B3A 0%, #0C1D2B 100%)",
+        background: "radial-gradient(circle at center, #142D4E 0%, #0D1E32 100%)",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -122,8 +122,8 @@ export default function PageEntranceAnimation() {
             inset: "-4px",
             borderRadius: "50%",
             border: "2px solid transparent",
-            borderTopColor: "#2A7FC0",
-            borderBottomColor: "#16A37A",
+            borderTopColor: "#2168D5",
+            borderBottomColor: "#159B78",
             animation: "spinReverse 4s linear infinite",
           }}
         />
@@ -134,11 +134,11 @@ export default function PageEntranceAnimation() {
             width: "84px",
             height: "84px",
             borderRadius: "24px",
-            background: "linear-gradient(135deg, #16A37A 0%, #1769AA 100%)",
+            background: "linear-gradient(135deg, #159B78 0%, #2168D5 100%)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow: "0 10px 35px rgba(22, 163, 122, 0.45), 0 0 20px rgba(23, 105, 170, 0.4)",
+            boxShadow: "0 10px 35px rgba(21, 155, 120, 0.45), 0 0 20px rgba(33, 104, 213, 0.4)",
             transform: "perspective(500px) rotateY(0deg)",
             animation: "pulseIcon 2s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate",
           }}
@@ -162,7 +162,7 @@ export default function PageEntranceAnimation() {
             textShadow: "0 2px 10px rgba(255,255,255,0.2)",
           }}
         >
-          HealthVault <span style={{ color: "#16A37A" }}>AI</span>
+          HealthVault <span style={{ color: "#159B78" }}>AI</span>
           <Sparkles size={20} color="#4E97D0" />
         </h1>
         <p
@@ -191,13 +191,13 @@ export default function PageEntranceAnimation() {
             overflow: "hidden",
           }}
         >
-          <Activity size={24} color="#16A37A" style={{ animation: "heartbeat 1.2s infinite" }} />
+          <Activity size={24} color="#159B78" style={{ animation: "heartbeat 1.2s infinite" }} />
           <svg
             width="180"
             height="24"
             viewBox="0 0 180 24"
             fill="none"
-            stroke="#16A37A"
+            stroke="#159B78"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -228,9 +228,9 @@ export default function PageEntranceAnimation() {
             style={{
               height: "100%",
               width: `${progress}%`,
-              background: "linear-gradient(90deg, #16A37A, #2A7FC0, #1769AA)",
+              background: "linear-gradient(90deg, #159B78, #4D96F3, #2168D5)",
               borderRadius: "10px",
-              boxShadow: "0 0 12px rgba(22, 163, 122, 0.8)",
+              boxShadow: "0 0 12px rgba(21, 155, 120, 0.8)",
               transition: "width 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
             }}
           />
@@ -240,7 +240,7 @@ export default function PageEntranceAnimation() {
           style={{
             fontSize: "0.72rem",
             fontWeight: 700,
-            color: "#718096",
+            color: "#748399",
             letterSpacing: "0.1em",
           }}
         >

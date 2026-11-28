@@ -221,7 +221,7 @@ export default function ScanMedicineModal({
                 width: "40px",
                 height: "40px",
                 borderRadius: "12px",
-                background: "linear-gradient(135deg, #16A37A, #128A67)",
+                background: "linear-gradient(135deg, #159B78, #128A67)",
                 color: "#ffffff",
                 display: "flex",
                 alignItems: "center",
@@ -243,7 +243,7 @@ export default function ScanMedicineModal({
                   gap: "0.4rem",
                 }}
               >
-                Scan Medicine Packet <Sparkles size={16} color="#16A37A" />
+                Scan Medicine Packet <Sparkles size={16} color="#159B78" />
               </h3>
               <p
                 style={{
@@ -469,7 +469,7 @@ export default function ScanMedicineModal({
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                  <ShieldCheck size={18} color="#16A37A" />
+                  <ShieldCheck size={18} color="#159B78" />
                   <span>
                     <strong>AI Classification Complete</strong> — Please review and confirm the details below.
                   </span>
@@ -805,7 +805,7 @@ export default function ScanMedicineModal({
                     display: "flex",
                     alignItems: "center",
                     gap: "0.5rem",
-                    backgroundColor: "#16A37A",
+                    backgroundColor: "#159B78",
                     borderColor: "#128A67",
                   }}
                 >

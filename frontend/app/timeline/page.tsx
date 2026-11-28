@@ -18,13 +18,13 @@ interface TimelineEvent {
 }
 
 const EVENT_CONFIG: Record<string, { icon: typeof Upload; color: string; bgColor: string }> = {
-  document_uploaded:  { icon: Upload,        color: "#2A7FC0", bgColor: "#EAF4FC" },
-  document_processed: { icon: FileText,      color: "#16A37A", bgColor: "#E8F6F1" },
-  document_failed:    { icon: AlertTriangle, color: "#DC5555", bgColor: "#FCEEEE" },
-  metric_extracted:   { icon: Activity,      color: "#3D6A99", bgColor: "#EDF2F8" },
-  metric_verified:    { icon: CheckCircle,   color: "#16A37A", bgColor: "#E8F6F1" },
-  metric_edited:      { icon: Activity,      color: "#E9A23B", bgColor: "#FDF5E8" },
-  account_created:    { icon: User,          color: "#2A7FC0", bgColor: "#EAF4FC" },
+  document_uploaded:  { icon: Upload,        color: "#2168D5", bgColor: "#EDF5FF" },
+  document_processed: { icon: FileText,      color: "#159B78", bgColor: "#E6F7F2" },
+  document_failed:    { icon: AlertTriangle, color: "#D95757", bgColor: "#FCECEA" },
+  metric_extracted:   { icon: Activity,      color: "#164B93", bgColor: "#EDF5FF" },
+  metric_verified:    { icon: CheckCircle,   color: "#159B78", bgColor: "#E6F7F2" },
+  metric_edited:      { icon: Activity,      color: "#E5A13B", bgColor: "#FDF5E7" },
+  account_created:    { icon: User,          color: "#2168D5", bgColor: "#EDF5FF" },
 };
 
 export default function TimelinePage() {

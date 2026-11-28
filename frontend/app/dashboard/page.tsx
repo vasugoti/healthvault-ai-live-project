@@ -420,21 +420,21 @@ function FeaturedTrend({ metric }: { metric: Metric }) {
             <AreaChart data={series} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="hvTrendFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#1769AA" stopOpacity={0.18} />
-                  <stop offset="100%" stopColor="#1769AA" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#2168D5" stopOpacity={0.22} />
+                  <stop offset="100%" stopColor="#2168D5" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="#EEF3F8" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#8492A6" }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: "#8492A6" }} axisLine={false} tickLine={false} width={44} />
+              <CartesianGrid stroke="#E5EBF3" vertical={false} />
+              <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#8A9BB4" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: "#8A9BB4" }} axisLine={false} tickLine={false} width={44} />
               <Tooltip
-                contentStyle={{ fontSize: "0.75rem", borderRadius: 10, border: "1px solid #E3EAF1", boxShadow: "0 8px 24px -8px rgba(18,48,74,0.18)" }}
+                contentStyle={{ fontSize: "0.75rem", borderRadius: 12, border: "1px solid #E5EBF3", boxShadow: "0 8px 24px -8px rgba(20,45,78,0.18)", background: "#fff" }}
                 formatter={(v) => [`${v ?? ""} ${metric.unit}`, metric.metric_name]}
               />
               <Area
-                type="monotone" dataKey="value" stroke="#1769AA" strokeWidth={2.25}
+                type="monotone" dataKey="value" stroke="#2168D5" strokeWidth={2.5}
                 fill="url(#hvTrendFill)" dot={false}
-                activeDot={{ r: 4, fill: "#1769AA", stroke: "#fff", strokeWidth: 2 }}
+                activeDot={{ r: 4, fill: "#2168D5", stroke: "#fff", strokeWidth: 2.5 }}
                 animationDuration={700}
               />
             </AreaChart>
@@ -504,9 +504,9 @@ function MetricCard({ metric }: { metric: Metric }) {
           <div style={{ height: "44px" }}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={series}>
-                <Line type="monotone" dataKey="value" stroke="#1769AA" strokeWidth={2} dot={false} animationDuration={600} />
+                <Line type="monotone" dataKey="value" stroke="#2168D5" strokeWidth={2.25} dot={false} animationDuration={600} />
                 <Tooltip
-                  contentStyle={{ fontSize: "0.75rem", padding: "4px 8px", borderRadius: 8, border: "1px solid #E3EAF1" }}
+                  contentStyle={{ fontSize: "0.75rem", padding: "4px 10px", borderRadius: 10, border: "1px solid #E5EBF3", background: "#fff" }}
                   formatter={(v) => [`${v ?? ""} ${metric.unit}`, metric.metric_name]}
                   labelFormatter={() => ""}
                 />

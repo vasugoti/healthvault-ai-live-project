@@ -198,7 +198,7 @@ export default function AddReminderModal({
                 width: "36px",
                 height: "36px",
                 borderRadius: "10px",
-                background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
+                background: "linear-gradient(135deg, #2168D5, #164B93)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -240,7 +240,7 @@ export default function AddReminderModal({
                 borderRadius: "8px",
                 background: "#FCEEEE",
                 border: "1px solid #F3C7C7",
-                color: "#DC5555",
+                color: "#D95757",
                 fontSize: "0.85rem",
                 marginBottom: "1rem",
                 display: "flex",
@@ -270,9 +270,9 @@ export default function AddReminderModal({
                       padding: "0.35rem 0.65rem",
                       borderRadius: "20px",
                       border: "1px solid var(--border-color, #CBD6E2)",
-                      background: title === p.title ? "var(--color-brand-50, #EAF4FC)" : "var(--color-neutral-50, #F5F8FC)",
-                      borderColor: title === p.title ? "var(--color-brand-500, #2A7FC0)" : "var(--border-color, #CBD6E2)",
-                      color: title === p.title ? "var(--color-brand-700, #135A93)" : "var(--text-primary)",
+                      background: title === p.title ? "var(--color-brand-50, #EDF5FF)" : "var(--color-neutral-50, #F5F9FF)",
+                      borderColor: title === p.title ? "var(--primary, #2168D5)" : "var(--border-color, #E5EBF3)",
+                      color: title === p.title ? "var(--color-brand-700, #164B93)" : "var(--text-primary)",
                       cursor: "pointer",
                       fontWeight: 500,
                       transition: "all 0.15s ease",
@@ -320,7 +320,7 @@ export default function AddReminderModal({
                     boxShadow: reminderType === "recurring" ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
                     fontWeight: reminderType === "recurring" ? 600 : 500,
                     fontSize: "0.8rem",
-                    color: reminderType === "recurring" ? "var(--color-brand-600, #1769AA)" : "var(--text-secondary)",
+                    color: reminderType === "recurring" ? "var(--primary, #2168D5)" : "var(--text-secondary)",
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
@@ -343,7 +343,7 @@ export default function AddReminderModal({
                     boxShadow: reminderType === "one_time" ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
                     fontWeight: reminderType === "one_time" ? 600 : 500,
                     fontSize: "0.8rem",
-                    color: reminderType === "one_time" ? "var(--color-brand-600, #1769AA)" : "var(--text-secondary)",
+                    color: reminderType === "one_time" ? "var(--primary, #2168D5)" : "var(--text-secondary)",
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
@@ -379,8 +379,8 @@ export default function AddReminderModal({
 
           {/* Frequency (for Recurring) */}
           {reminderType === "recurring" && (
-            <div style={{ marginBottom: "1.25rem", padding: "0.85rem 1rem", background: "var(--color-brand-50, #EAF4FC)", borderRadius: "10px", border: "1px solid var(--color-brand-100, #EAF4FC)" }}>
-              <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--color-brand-800, #135A93)", display: "block", marginBottom: "0.5rem" }}>
+            <div style={{ marginBottom: "1.25rem", padding: "0.85rem 1rem", background: "var(--color-brand-50, #EDF5FF)", borderRadius: "10px", border: "1px solid var(--color-brand-100, #DAEAFE)" }}>
+              <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--color-brand-800, #164B93)", display: "block", marginBottom: "0.5rem" }}>
                 Repeat Frequency
               </label>
               <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>

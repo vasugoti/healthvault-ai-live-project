@@ -24,7 +24,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const CATEGORY_STYLES: Record<string, { bg: string; border: string; text: string }> = {
   diabetes: { bg: "#FDF5E8", border: "#F5D9A8", text: "#8A5A12" },
-  blood_test: { bg: "#EAF4FC", border: "#B3D5F0", text: "#135A93" },
+  blood_test: { bg: "#EDF5FF", border: "#B3D4FC", text: "#164B93" },
   lipid: { bg: "#EDF2F8", border: "#D3DEEA", text: "#2C4466" },
   thyroid: { bg: "#E8F6F1", border: "#B5E3D4", text: "#0E6B50" },
   doctor_visit: { bg: "#FBEBD2", border: "#F5D9A8", text: "#8A5A12" },
@@ -215,7 +215,7 @@ export default function RemindersPage() {
   const getStatusBadge = (r: ReminderItem) => {
     if (!r.is_active) {
       return (
-        <span style={{ fontSize: "0.75rem", padding: "0.2rem 0.6rem", borderRadius: "12px", background: "#EEF3F8", color: "#718096", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+        <span style={{ fontSize: "0.75rem", padding: "0.2rem 0.6rem", borderRadius: "12px", background: "#EDF2F9", color: "#748399", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
           <PauseCircle size={12} /> Paused
         </span>
       );
@@ -223,7 +223,7 @@ export default function RemindersPage() {
     const due = parseISO(r.next_due_date);
     if (isBefore(due, now)) {
       return (
-        <span style={{ fontSize: "0.75rem", padding: "0.2rem 0.6rem", borderRadius: "12px", background: "#FCEEEE", color: "#DC5555", border: "1px solid #F3C7C7", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+        <span style={{ fontSize: "0.75rem", padding: "0.2rem 0.6rem", borderRadius: "12px", background: "#FCEEEE", color: "#D95757", border: "1px solid #F3C7C7", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
           <AlertTriangle size={12} /> Overdue ({formatDistanceToNow(due)} ago)
         </span>
       );
@@ -281,8 +281,8 @@ export default function RemindersPage() {
                   width: "40px",
                   height: "40px",
                   borderRadius: "10px",
-                  background: "#EAF4FC",
-                  color: "#1769AA",
+                  background: "#EDF5FF",
+                  color: "#2168D5",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -292,11 +292,11 @@ export default function RemindersPage() {
                 <Mail size={20} />
               </div>
               <div>
-                <h3 style={{ fontSize: "0.95rem", fontWeight: 700, margin: 0, color: "#172B3A" }}>
+                <h3 style={{ fontSize: "0.95rem", fontWeight: 700, margin: 0, color: "#172B45" }}>
                   Email Reminder Notifications
                 </h3>
-                <p style={{ fontSize: "0.78rem", color: "#718096", margin: "0.15rem 0 0" }}>
-                  Active target: <strong style={{ color: "#12304A" }}>{effectiveEmail || user?.email}</strong>
+                <p style={{ fontSize: "0.78rem", color: "#748399", margin: "0.15rem 0 0" }}>
+                  Active target: <strong style={{ color: "#142D4E" }}>{effectiveEmail || user?.email}</strong>
                   {notificationEmailInput ? " (Custom)" : " (Default account email)"}
                 </p>
               </div>
@@ -316,7 +316,7 @@ export default function RemindersPage() {
                     borderRadius: "8px",
                     border: "1px solid #CBD6E2",
                     fontSize: "0.825rem",
-                    color: "#172B3A",
+                    color: "#172B45",
                     background: "#ffffff",
                     outline: "none",
                   }}
@@ -329,8 +329,8 @@ export default function RemindersPage() {
                 style={{
                   padding: "0.45rem 0.85rem",
                   borderRadius: "8px",
-                  border: "1px solid #1769AA",
-                  background: "#1769AA",
+                  border: "1px solid #2168D5",
+                  background: "#2168D5",
                   color: "#ffffff",
                   fontSize: "0.8rem",
                   fontWeight: 600,
@@ -400,11 +400,11 @@ export default function RemindersPage() {
           <div style={{ padding: "1.25rem", borderRadius: "14px", background: "var(--surface-card, #ffffff)", border: "1px solid var(--border-color, #E3EAF1)", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.5rem" }}>
               <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Overdue Tests</span>
-              <div style={{ width: "28px", height: "28px", borderRadius: "50%", background: "#FCEEEE", display: "flex", alignItems: "center", justifyContent: "center", color: "#DC5555" }}>
+              <div style={{ width: "28px", height: "28px", borderRadius: "50%", background: "#FCEEEE", display: "flex", alignItems: "center", justifyContent: "center", color: "#D95757" }}>
                 <AlertTriangle size={15} />
               </div>
             </div>
-            <div style={{ fontSize: "1.75rem", fontWeight: 800, color: overdueCount > 0 ? "#DC5555" : "var(--text-primary)" }}>
+            <div style={{ fontSize: "1.75rem", fontWeight: 800, color: overdueCount > 0 ? "#D95757" : "var(--text-primary)" }}>
               {overdueCount}
             </div>
             <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: "0.25rem 0 0" }}>Requires immediate attention</p>
@@ -426,7 +426,7 @@ export default function RemindersPage() {
           <div style={{ padding: "1.25rem", borderRadius: "14px", background: "var(--surface-card, #ffffff)", border: "1px solid var(--border-color, #E3EAF1)", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.5rem" }}>
               <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Active Recurring</span>
-              <div style={{ width: "28px", height: "28px", borderRadius: "50%", background: "#EAF4FC", display: "flex", alignItems: "center", justifyContent: "center", color: "#1769AA" }}>
+              <div style={{ width: "28px", height: "28px", borderRadius: "50%", background: "#EDF5FF", display: "flex", alignItems: "center", justifyContent: "center", color: "#2168D5" }}>
                 <RefreshCw size={15} />
               </div>
             </div>
@@ -459,7 +459,7 @@ export default function RemindersPage() {
                   boxShadow: activeTab === tab.id ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
                   fontWeight: activeTab === tab.id ? 600 : 500,
                   fontSize: "0.8rem",
-                  color: activeTab === tab.id ? "var(--color-brand-600, #1769AA)" : "var(--text-secondary)",
+                  color: activeTab === tab.id ? "var(--primary, #2168D5)" : "var(--text-secondary)",
                   cursor: "pointer",
                   transition: "all 0.15s ease",
                 }}
@@ -514,12 +514,12 @@ export default function RemindersPage() {
                 width: "48px",
                 height: "48px",
                 borderRadius: "50%",
-                background: "var(--color-brand-50, #EAF4FC)",
+                background: "var(--color-brand-50, #EDF5FF)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 margin: "0 auto 1rem",
-                color: "var(--color-brand-600, #1769AA)",
+                color: "var(--primary, #2168D5)",
               }}
             >
               <Bell size={24} />
@@ -601,7 +601,7 @@ export default function RemindersPage() {
 
                     {/* Notification Alert Lead Time */}
                     <div style={{ fontSize: "0.78rem", color: "#556477", display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.6rem" }}>
-                      <Bell size={12} color="#1769AA" />
+                      <Bell size={12} color="#2168D5" />
                       <span>
                         Notify: {r.notify_before_days === 0 ? "On due date" : `${r.notify_before_days ?? 1} day${(r.notify_before_days ?? 1) > 1 ? "s" : ""} before`}
                       </span>
@@ -637,7 +637,7 @@ export default function RemindersPage() {
                         padding: "0.4rem 0.75rem",
                         borderRadius: "8px",
                         border: "none",
-                        background: "var(--color-brand-600, #1769AA)",
+                        background: "var(--primary, #2168D5)",
                         color: "#ffffff",
                         fontSize: "0.78rem",
                         fontWeight: 600,
@@ -687,7 +687,7 @@ export default function RemindersPage() {
                           background: "none",
                           border: "none",
                           cursor: "pointer",
-                          color: "#DC5555",
+                          color: "#D95757",
                           padding: "0.35rem",
                           borderRadius: "6px",
                         }}

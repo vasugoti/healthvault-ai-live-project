@@ -17,10 +17,10 @@ interface Metric {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  blood: "#2A7FC0", lipid: "#3D6A99", thyroid: "#16A37A",
-  diabetes: "#E9A23B", kidney: "#DC5555", liver: "#4E97D0",
-  vitamin: "#6FA34A", urine: "#E9A23B", hormonal: "#C2577E",
-  heart: "#DC5555", vital: "#16A37A", other: "#8492A6",
+  blood: "#2168D5", lipid: "#3D6A99", thyroid: "#159B78",
+  diabetes: "#E5A13B", kidney: "#D95757", liver: "#4E97D0",
+  vitamin: "#6FA34A", urine: "#E5A13B", hormonal: "#C2577E",
+  heart: "#D95757", vital: "#159B78", other: "#8492A6",
 };
 
 export default function MetricsPage() {

@@ -134,8 +134,8 @@ export default function HelpPage() {
         <div style={{
           padding: "2rem",
           borderRadius: "16px",
-          background: "linear-gradient(135deg, rgba(23, 105, 170, 0.08), rgba(90, 174, 255, 0.12))",
-          border: "1px solid rgba(23, 105, 170, 0.2)",
+          background: "linear-gradient(135deg, rgba(33, 104, 213, 0.08), rgba(77, 150, 243, 0.12))",
+          border: "1px solid rgba(33, 104, 213, 0.2)",
           marginBottom: "2rem",
           display: "flex",
           alignItems: "center",
@@ -143,10 +143,10 @@ export default function HelpPage() {
         }}>
           <div style={{
             width: "56px", height: "56px", borderRadius: "14px",
-            background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
+            background: "linear-gradient(135deg, #2168D5, #164B93)",
             display: "flex", alignItems: "center", justifyContent: "center",
             color: "white", flexShrink: 0,
-            boxShadow: "0 8px 16px rgba(23, 105, 170, 0.25)",
+            boxShadow: "0 8px 16px rgba(33, 104, 213, 0.25)",
           }}>
             <LifeBuoy size={28} />
           </div>
@@ -324,7 +324,7 @@ export default function HelpPage() {
               <div className="card" style={{ padding: "1.5rem", borderRadius: "14px" }}>
                 <div style={{
                   width: "42px", height: "42px", borderRadius: "10px",
-                  background: "rgba(22, 163, 122, 0.1)", color: "#16A37A",
+                  background: "rgba(22, 163, 122, 0.1)", color: "#159B78",
                   display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1rem"
                 }}>
                   <ShieldCheck size={22} />
@@ -333,7 +333,7 @@ export default function HelpPage() {
                 <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginBottom: "0.875rem" }}>
                   Guaranteed response time from our clinical support team.
                 </p>
-                <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "#16A37A" }}>
+                <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "#159B78" }}>
                   Within 24 Hours
                 </span>
               </div>
@@ -430,8 +430,8 @@ export default function HelpPage() {
                       >
                         <Star
                           size={28}
-                          fill={star <= rating ? "#E9A23B" : "none"}
-                          color={star <= rating ? "#E9A23B" : "var(--text-muted)"}
+                          fill={star <= rating ? "#E5A13B" : "none"}
+                          color={star <= rating ? "#E5A13B" : "var(--text-muted)"}
                         />
                       </button>
                     ))}
@@ -534,7 +534,7 @@ export default function HelpPage() {
                       {item.rating && (
                         <div style={{ display: "flex", gap: "0.15rem" }}>
                           {[1, 2, 3, 4, 5].map(s => (
-                            <Star key={s} size={14} fill={s <= item.rating! ? "#E9A23B" : "none"} color={s <= item.rating! ? "#E9A23B" : "#CBD6E2"} />
+                            <Star key={s} size={14} fill={s <= item.rating! ? "#E5A13B" : "none"} color={s <= item.rating! ? "#E5A13B" : "#CBD6E2"} />
                           ))}
                         </div>
                       )}

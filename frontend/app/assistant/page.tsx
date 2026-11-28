@@ -192,7 +192,7 @@ export default function AssistantPage() {
           }}>
             <div style={{
               width: "32px", height: "32px", borderRadius: "8px",
-              background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
+              background: "linear-gradient(135deg, #2168D5, #164B93)",
               display: "flex", alignItems: "center", justifyContent: "center",
             }}>
               <Sparkles size={15} color="white" />
@@ -212,7 +212,7 @@ export default function AssistantPage() {
                 <div style={{ textAlign: "center", marginBottom: "2rem" }}>
                   <div style={{
                     width: "56px", height: "56px", borderRadius: "16px",
-                    background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
+                    background: "linear-gradient(135deg, #2168D5, #164B93)",
                     display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1rem",
                   }}>
                     <Sparkles size={24} color="white" />
@@ -255,7 +255,7 @@ export default function AssistantPage() {
                 {msg.role === "assistant" && (
                   <div style={{
                     width: "30px", height: "30px", borderRadius: "8px",
-                    background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
+                    background: "linear-gradient(135deg, #2168D5, #164B93)",
                     display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
                   }}>
                     <Sparkles size={13} color="white" />

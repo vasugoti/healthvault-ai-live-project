@@ -221,17 +221,17 @@ export default function AddMedicationModal({
           {!editMedication && onOpenScan && (
             <div style={{
               padding: "0.85rem 1rem", borderRadius: "12px",
-              background: "linear-gradient(135deg, #E8F6F1, #EAF4FC)",
-              border: "1px solid #B5E3D4", marginBottom: "1.25rem",
+              background: "linear-gradient(135deg, #E6F7F2, #EDF5FF)",
+              border: "1px solid #A8DFCB", marginBottom: "1.25rem",
               display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem"
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-                <Camera size={20} color="#128A67" />
+                <Camera size={20} color="#0C6244" />
                 <div>
-                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0E6B50", display: "flex", alignItems: "center", gap: "0.3rem" }}>
-                    Have a medicine box or strip? <Sparkles size={14} color="#16A37A" />
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0C6244", display: "flex", alignItems: "center", gap: "0.3rem" }}>
+                    Have a medicine box or strip? <Sparkles size={14} color="#159B78" />
                   </div>
-                  <div style={{ fontSize: "0.75rem", color: "#0E6B50" }}>
+                  <div style={{ fontSize: "0.75rem", color: "#0C6244" }}>
                     Scan image to auto-extract brand, formula, manufacturer & schedule
                   </div>
                 </div>
@@ -244,7 +244,7 @@ export default function AddMedicationModal({
                   onOpenScan();
                 }}
                 style={{
-                  backgroundColor: "#16A37A", color: "#ffffff", border: "none",
+                  backgroundColor: "#159B78", color: "#ffffff", border: "none",
                   fontSize: "0.78rem", fontWeight: 600, padding: "0.35rem 0.75rem", borderRadius: "8px"
                 }}
               >

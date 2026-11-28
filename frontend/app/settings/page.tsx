@@ -273,7 +273,7 @@ export default function SettingsPage() {
               <div style={{ display: "flex", alignItems: "center", gap: "1.25rem", marginBottom: "1.5rem" }}>
                 <div style={{
                   width: "48px", height: "48px", borderRadius: "12px",
-                  background: "linear-gradient(135deg, #1769AA, #2A7FC0)",
+                  background: "linear-gradient(135deg, #2168D5, #164B93)",
                   display: "flex", alignItems: "center", justifyContent: "center", color: "white"
                 }}>
                   <LifeBuoy size={24} />
@@ -306,7 +306,7 @@ export default function SettingsPage() {
                     background: "var(--color-neutral-50)", textAlign: "left", cursor: "pointer"
                   }}
                 >
-                  <Mail size={22} color="#16A37A" style={{ marginBottom: "0.5rem" }} />
+                  <Mail size={22} color="#159B78" style={{ marginBottom: "0.5rem" }} />
                   <div style={{ fontWeight: 600, fontSize: "0.9rem", color: "var(--text-primary)" }}>Contact Support</div>
                   <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>24/7 email support</div>
                 </button>
@@ -318,7 +318,7 @@ export default function SettingsPage() {
                     background: "var(--color-neutral-50)", textAlign: "left", cursor: "pointer"
                   }}
                 >
-                  <MessageSquare size={22} color="#E9A23B" style={{ marginBottom: "0.5rem" }} />
+                  <MessageSquare size={22} color="#E5A13B" style={{ marginBottom: "0.5rem" }} />
                   <div style={{ fontWeight: 600, fontSize: "0.9rem", color: "var(--text-primary)" }}>Send Feedback</div>
                   <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>Feature requests & bug reports</div>
                 </button>

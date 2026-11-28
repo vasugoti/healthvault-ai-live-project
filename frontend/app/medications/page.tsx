@@ -54,8 +54,8 @@ const CATEGORY_LABELS: Record<string, string> = {
 const CATEGORY_COLORS: Record<string, { bg: string; border: string; text: string }> = {
   diabetes: { bg: "#FDF5E8", border: "#F5D9A8", text: "#8A5A12" },
   lipid: { bg: "#EDF2F8", border: "#D3DEEA", text: "#2C4466" },
-  vital: { bg: "#E8F6F1", border: "#B5E3D4", text: "#0E6B50" },
-  thyroid: { bg: "#EAF4FC", border: "#B3D5F0", text: "#135A93" },
+  vital: { bg: "#E6F7F2", border: "#A8DFCB", text: "#0C6244" },
+  thyroid: { bg: "#EDF5FF", border: "#B3D4FC", text: "#164B93" },
   vitamin: { bg: "#F0F7EA", border: "#D4E8C4", text: "#3F6127" },
   kidney: { bg: "#FCEEEE", border: "#F3C7C7", text: "#A33A3A" },
   other: { bg: "#EEF3F8", border: "#E3EAF1", text: "#556477" },
@@ -154,7 +154,7 @@ export default function MedicationsPage() {
                 fontWeight: 600,
               }}
             >
-              <Camera size={16} color="#128A67" /> Scan Medicine Packet <Sparkles size={14} color="#16A37A" />
+              <Camera size={16} color="#128A67" /> Scan Medicine Packet <Sparkles size={14} color="#159B78" />
             </button>
             <button className="btn btn-primary" onClick={handleOpenNew} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               <Plus size={16} /> Add Medication
@@ -225,7 +225,7 @@ export default function MedicationsPage() {
               <div style={{ marginBottom: "2.5rem" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
                   <span style={{
-                    width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#16A37A"
+                    width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#159B78"
                   }} />
                   <h2 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>
                     Active Medications ({activeMeds.length})
@@ -336,9 +336,9 @@ function MedicationCard({
           title={isDiscontinued ? "Reactivate medication" : "Mark as discontinued"}
           style={{
             fontSize: "0.7rem", fontWeight: 700, padding: "0.2rem 0.55rem", borderRadius: "12px",
-            backgroundColor: isDiscontinued ? "#EEF3F8" : "#E8F6F1",
-            color: isDiscontinued ? "#718096" : "#0E6B50",
-            border: `1px solid ${isDiscontinued ? "#CBD6E2" : "#B5E3D4"}`,
+            backgroundColor: isDiscontinued ? "#EDF2F9" : "#E6F7F2",
+            color: isDiscontinued ? "#748399" : "#0C6244",
+            border: `1px solid ${isDiscontinued ? "#C4D0E0" : "#A8DFCB"}`,
             cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "0.3rem"
           }}
         >
@@ -349,17 +349,17 @@ function MedicationCard({
       {/* Generic Active Composition */}
       {med.generic_name && (
         <div style={{
-          fontSize: "0.76rem", color: "#135A93", backgroundColor: "#EAF4FC",
+          fontSize: "0.76rem", color: "#164B93", backgroundColor: "#EDF5FF",
           padding: "0.3rem 0.55rem", borderRadius: "6px", marginBottom: "0.6rem",
           display: "flex", alignItems: "center", gap: "0.35rem"
         }}>
-          <FlaskConical size={12} color="#1769AA" />
+          <FlaskConical size={12} color="#2168D5" />
           <span>Composition: <strong>{med.generic_name}</strong></span>
         </div>
       )}
 
       <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
-        <Clock size={13} color="var(--color-brand-600)" />
+        <Clock size={13} color="var(--primary)" />
         <span>Schedule: <strong>{med.frequency}</strong></span>
       </div>
 
@@ -371,12 +371,12 @@ function MedicationCard({
         }}>
           {med.manufacturer && (
             <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-              <Building2 size={12} color="#718096" /> Mfr: <strong>{med.manufacturer}</strong>
+              <Building2 size={12} color="#748399" /> Mfr: <strong>{med.manufacturer}</strong>
             </span>
           )}
           {med.packaging_info && (
             <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-              <PackageCheck size={12} color="#718096" /> Pack: <strong>{med.packaging_info}</strong>
+              <PackageCheck size={12} color="#748399" /> Pack: <strong>{med.packaging_info}</strong>
             </span>
           )}
         </div>
@@ -421,7 +421,7 @@ function MedicationCard({
             style={{ padding: "0.25rem 0.4rem" }}
             onClick={onDelete}
           >
-            <Trash2 size={13} color="#DC5555" />
+            <Trash2 size={13} color="#D95757" />
           </button>
         </div>
       </div>
