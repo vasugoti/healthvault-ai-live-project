@@ -22,8 +22,13 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
-    if (error.response?.status === 401) {
-      const refreshToken = localStorage.getItem("hv_refresh_token");
+    const originalRequest = error.config;
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
+      if (originalRequest.url?.includes("/auth/refresh") || originalRequest.url?.includes("/auth/login")) {
+        return Promise.reject(error);
+      }
+      originalRequest._retry = true;
+      const refreshToken = typeof window !== "undefined" ? localStorage.getItem("hv_refresh_token") : null;
       if (refreshToken) {
         try {
           const res = await axios.post(`${API_BASE}/api/v1/auth/refresh`, null, {
@@ -31,15 +36,15 @@ api.interceptors.response.use(
           });
           const newToken = res.data.access_token;
           localStorage.setItem("hv_access_token", newToken);
-          error.config.headers.Authorization = `Bearer ${newToken}`;
-          return api.request(error.config);
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+          return api.request(originalRequest);
         } catch {
           localStorage.removeItem("hv_access_token");
           localStorage.removeItem("hv_refresh_token");
-          window.location.href = "/auth/login";
+          if (typeof window !== "undefined") window.location.href = "/auth/login";
         }
       } else {
-        window.location.href = "/auth/login";
+        if (typeof window !== "undefined") window.location.href = "/auth/login";
       }
     }
     return Promise.reject(error);
