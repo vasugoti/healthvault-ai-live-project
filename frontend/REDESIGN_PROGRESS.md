@@ -19,7 +19,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 10 — Health Metrics + AddMetricModal
 - [x] 11 — Medications + AddMedicationModal + ScanMedicineModal
 - [x] 12 — Reminders + AddReminderModal
-- [ ] 13 — AI Assistant
+- [x] 13 — AI Assistant
 - [ ] 14 — Settings
 - [ ] 15 — Help + 404 / error / loading
 - [ ] 16 — Clean-up (legacy classes, emojis, hardcoded colors)
@@ -113,4 +113,8 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - **Task 12 — Noticed:**
   - `components/ui/switch.tsx` renders a visual track `div` next to a `sr-only` `<input>`, so clicking the track directly wouldn't toggle without a wrapping `<label>` (wrapped `<Switch>` in a `<label>` in `ReminderRow.tsx`; left `switch.tsx` for Task 16).
   - `ReminderItem.next_due_date` is date-only (`YYYY-MM-DD`) in the API/modal (`AddReminderModal`), so `ReminderRow` displays the mono due date + relative overdue/today status; replaced `window.confirm()` / `window.alert()` on `/reminders` with a `Dialog` confirmation and `sonner` `toast` + local `<Toaster />`.
+  - `npx next build --webpack` ran with `BypassSandbox: true` after 3 sandbox `.next/` `mkdir` `EPERM` failures.
+- **Task 13 — Noticed:**
+  - Previous `app/assistant/page.tsx` rendered assistant responses as plain text without a markdown library; added a zero-dependency React formatter (`MessageContent.tsx`) supporting paragraphs, lists, tables, inline code, and code blocks without adding packages or `dangerouslySetInnerHTML`.
+  - `components/magicui/border-beam.tsx` uses `colorFrom`/`colorTo` defaults `#2168D5`/`#7FB8F9` unless overridden; passed `var(--primary)` and `var(--ring)` from `/assistant` (left `border-beam.tsx` for Task 16).
   - `npx next build --webpack` ran with `BypassSandbox: true` after 3 sandbox `.next/` `mkdir` `EPERM` failures.

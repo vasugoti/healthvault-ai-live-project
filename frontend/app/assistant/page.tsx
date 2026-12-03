@@ -1,84 +1,163 @@
 "use client";
-import { useEffect, useState, useRef, useCallback } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
-import AppLayout from "@/components/AppLayout";
-import { assistantApi } from "@/lib/api";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  MessageSquare, Send, Plus, Trash2, Sparkles, FileText,
-  Activity, AlertCircle, ShieldCheck
+  Activity,
+  ArrowDown,
+  FileText,
+  History,
+  Plus,
+  Send,
+  ShieldCheck,
+  Sparkles,
 } from "lucide-react";
-import { format } from "date-fns";
+import AppLayout from "@/components/AppLayout";
+import {
+  ConversationSidebar,
+  type ConversationItem,
+} from "@/components/assistant/ConversationSidebar";
+import { MessageContent } from "@/components/assistant/MessageContent";
+import {
+  BorderBeam,
+  Button,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  Skeleton,
+  Textarea,
+} from "@/components/ui";
+import { assistantApi } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import { cn } from "@/lib/utils";
 
 interface Message {
-  id: string; role: "user" | "assistant"; content: string;
+  id: string;
+  role: "user" | "assistant";
+  content: string;
   citations: Array<{ type: string; id: string; label: string }>;
-  chart: Record<string, unknown> | null; created_at: string;
+  chart: Record<string, unknown> | null;
+  created_at: string;
 }
-interface Conversation { id: string; title: string; updated_at: string; }
+
+const DEFAULT_PROMPTS = [
+  "Explain my latest blood test",
+  "Which metrics are out of range?",
+  "Summarize my medications",
+  "What changed since my last report?",
+];
 
 export default function AssistantPage() {
   const { user, isLoading } = useAuth();
   const router = useRouter();
-  const [conversations, setConversations] = useState<Conversation[]>([]);
+
+  const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [activeConvId, setActiveConvId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(false);
+  const [mobileConvsOpen, setMobileConvsOpen] = useState(false);
+  const [showJumpToLatest, setShowJumpToLatest] = useState(false);
+
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!isLoading && !user) router.replace("/auth/login");
   }, [user, isLoading, router]);
+
+  const scrollToLatest = useCallback((behavior: ScrollBehavior = "smooth") => {
+    messagesEndRef.current?.scrollIntoView({ behavior });
+  }, []);
+
+  const handleScroll = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowJumpToLatest(distanceFromBottom > 120);
+  };
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    // Max ~6 lines (24px line-height * 6 + vertical padding)
+    const maxHeight = 160;
+    el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;
+  }, [input]);
 
   const loadConversations = useCallback(async () => {
     try {
       const res = await assistantApi.listConversations();
       setConversations(res.data.items || []);
       setSuggestedQuestions(res.data.suggested_questions || []);
-    } catch { /* handled */ }
+    } catch {
+      /* handled */
+    }
   }, []);
 
-  useEffect(() => { if (user) loadConversations(); }, [user, loadConversations]);
+  useEffect(() => {
+    if (user) loadConversations();
+  }, [user, loadConversations]);
 
   const selectConversation = async (convId: string) => {
     setActiveConvId(convId);
+    setMobileConvsOpen(false);
     setLoadingMessages(true);
     try {
       const res = await assistantApi.getMessages(convId);
       setMessages(res.data.messages || []);
-    } catch { setMessages([]); }
-    setLoadingMessages(false);
+      setTimeout(() => scrollToLatest("auto"), 40);
+    } catch {
+      setMessages([]);
+    } finally {
+      setLoadingMessages(false);
+    }
   };
 
   const newConversation = () => {
     setActiveConvId(null);
     setMessages([]);
+    setMobileConvsOpen(false);
+    setShowJumpToLatest(false);
   };
 
-  const sendMessage = async () => {
-    if (!input.trim() || sending) return;
-    const userMsg = input.trim();
-    setInput("");
+  const sendMessage = async (promptOverride?: string) => {
+    const raw = typeof promptOverride === "string" ? promptOverride : input;
+    if (!raw.trim() || sending) return;
+    const userMsg = raw.trim();
+    if (typeof promptOverride !== "string") {
+      setInput("");
+    }
     setSending(true);
 
-    // Optimistically add user message
     const tempId = `temp-${Date.now()}`;
-    setMessages((prev) => [...prev, {
-      id: tempId, role: "user", content: userMsg,
-      citations: [], chart: null, created_at: new Date().toISOString(),
-    }]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: tempId,
+        role: "user",
+        content: userMsg,
+        citations: [],
+        chart: null,
+        created_at: new Date().toISOString(),
+      },
+      {
+        id: "typing",
+        role: "assistant",
+        content: "...",
+        citations: [],
+        chart: null,
+        created_at: new Date().toISOString(),
+      },
+    ]);
 
-    // Add typing indicator
-    setMessages((prev) => [...prev, {
-      id: "typing", role: "assistant", content: "...",
-      citations: [], chart: null, created_at: new Date().toISOString(),
-    }]);
-
-    setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
+    setTimeout(() => scrollToLatest("smooth"), 50);
 
     try {
       const res = await assistantApi.chat(userMsg, activeConvId || undefined);
@@ -89,7 +168,6 @@ export default function AssistantPage() {
         loadConversations();
       }
 
-      // Replace typing indicator with real response
       setMessages((prev) => [
         ...prev.filter((m) => m.id !== "typing"),
         {
@@ -107,13 +185,16 @@ export default function AssistantPage() {
         {
           id: `err-${Date.now()}`,
           role: "assistant",
-          content: "I'm temporarily unavailable. Please try again in a moment.",
-          citations: [], chart: null, created_at: new Date().toISOString(),
+          content:
+            "I'm temporarily unavailable. Please try again in a moment.",
+          citations: [],
+          chart: null,
+          created_at: new Date().toISOString(),
         },
       ]);
     } finally {
       setSending(false);
-      setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
+      setTimeout(() => scrollToLatest("smooth"), 100);
     }
   };
 
@@ -122,211 +203,305 @@ export default function AssistantPage() {
       await assistantApi.deleteConversation(convId);
       setConversations((prev) => prev.filter((c) => c.id !== convId));
       if (activeConvId === convId) newConversation();
-    } catch { /* handled */ }
+    } catch {
+      /* handled */
+    }
   };
 
   if (isLoading || !user) return null;
 
+  const promptChips =
+    suggestedQuestions.length > 0
+      ? suggestedQuestions.slice(0, 4)
+      : DEFAULT_PROMPTS;
+
   return (
     <AppLayout>
-      <div className="assistant-shell" style={{ display: "flex", height: "calc(100vh - var(--topbar-h))", overflow: "hidden" }}>
-        {/* Conversation sidebar */}
-        <div className="assistant-convs" style={{
-          width: "280px", flexShrink: 0, borderRight: "1px solid var(--border-color)",
-          display: "flex", flexDirection: "column", background: "var(--color-neutral-50)",
-        }}>
-          <div style={{ padding: "1.25rem 1rem", borderBottom: "1px solid var(--border-color)" }}>
-            <button className="btn btn-primary" onClick={newConversation} style={{ width: "100%" }}>
-              <Plus size={15} /> New conversation
-            </button>
-          </div>
+      <div className="flex h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-7rem)] overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-sm">
+        {/* Desktop Conversation Sidebar */}
+        <aside className="hidden w-[260px] shrink-0 border-r border-border md:block">
+          <ConversationSidebar
+            conversations={conversations}
+            activeConvId={activeConvId}
+            onNewConversation={newConversation}
+            onSelectConversation={selectConversation}
+            onDeleteConversation={deleteConversation}
+          />
+        </aside>
 
-          <div style={{ flex: 1, overflow: "auto", padding: "0.5rem" }}>
-            {conversations.length === 0 ? (
-              <div style={{ padding: "1.5rem 1rem", textAlign: "center", color: "var(--text-muted)", fontSize: "0.8rem" }}>
-                No conversations yet
-              </div>
-            ) : (
-              conversations.map((conv) => (
-                <div
-                  key={conv.id}
-                  style={{
-                    padding: "0.625rem 0.75rem", borderRadius: "8px", cursor: "pointer",
-                    background: activeConvId === conv.id ? "var(--color-brand-50)" : "transparent",
-                    border: `1px solid ${activeConvId === conv.id ? "var(--color-brand-200)" : "transparent"}`,
-                    display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem",
-                    transition: "background 0.15s, border-color 0.15s",
-                  }}
-                  className="conv-item"
-                  onClick={() => selectConversation(conv.id)}
-                >
-                  <MessageSquare size={13} color={activeConvId === conv.id ? "var(--color-brand-600)" : "var(--text-muted)"} />
-                  <span style={{
-                    flex: 1, fontSize: "0.8rem", color: activeConvId === conv.id ? "var(--color-brand-700)" : "var(--text-primary)",
-                    fontWeight: activeConvId === conv.id ? 600 : 400,
-                    overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-                  }}>
-                    {conv.title}
-                  </span>
-                  <button
-                    aria-label="Delete conversation"
-                    className="conv-delete"
-                    onClick={(e) => { e.stopPropagation(); deleteConversation(conv.id); }}
-                    style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)", padding: 0 }}
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Chat area */}
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0 }}>
-          {/* Header */}
-          <div style={{
-            padding: "1rem 1.5rem", borderBottom: "1px solid var(--border-color)",
-            display: "flex", alignItems: "center", gap: "0.625rem",
-            background: "var(--surface-card)",
-          }}>
-            <div style={{
-              width: "32px", height: "32px", borderRadius: "8px",
-              background: "linear-gradient(135deg, #2168D5, #164B93)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}>
-              <Sparkles size={15} color="white" />
-            </div>
-            <div>
-              <div style={{ fontSize: "0.9rem", fontWeight: 700 }}>HealthVault AI Assistant</div>
-              <div style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>
-                Answers grounded in your own health records · No diagnoses
-              </div>
-            </div>
-          </div>
-
-          {/* Messages */}
-          <div style={{ flex: 1, overflow: "auto", padding: "1.5rem" }}>
-            {!activeConvId && messages.length === 0 && (
-              <div style={{ maxWidth: "560px", margin: "2rem auto" }}>
-                <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-                  <div style={{
-                    width: "56px", height: "56px", borderRadius: "16px",
-                    background: "linear-gradient(135deg, #2168D5, #164B93)",
-                    display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1rem",
-                  }}>
-                    <Sparkles size={24} color="white" />
-                  </div>
-                  <h2 style={{ fontSize: "1.25rem", fontWeight: 700, marginBottom: "0.5rem" }}>Ask about your health data</h2>
-                  <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
-                    I can only answer based on your uploaded reports and confirmed metrics. I&apos;ll cite every claim I make.
-                  </p>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                  <div className="text-label" style={{ marginBottom: "0.25rem" }}>Suggested questions</div>
-                  {suggestedQuestions.map((q) => (
-                    <button
-                      key={q} className="btn btn-secondary"
-                      onClick={() => { setInput(q); }}
-                      style={{ textAlign: "left", justifyContent: "flex-start", fontWeight: 400 }}
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-
-                <div style={{
-                  marginTop: "1.5rem", padding: "0.875rem 1rem",
-                  background: "var(--color-unverified-bg)", border: "1px solid var(--color-unverified-border)",
-                  borderRadius: "10px", fontSize: "0.8rem", color: "var(--color-unverified-text)",
-                  display: "flex", gap: "0.5rem", alignItems: "flex-start",
-                }}>
-                  <ShieldCheck size={14} style={{ flexShrink: 0, marginTop: "1px" }} />
-                  <span>
-                    This assistant describes what your data shows — it never diagnoses, recommends medications, or speculates beyond your records.
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {messages.map((msg) => (
-              <div key={msg.id} className={`chat-message ${msg.role}`} style={{ marginBottom: "0.25rem" }}>
-                {msg.role === "assistant" && (
-                  <div style={{
-                    width: "30px", height: "30px", borderRadius: "8px",
-                    background: "linear-gradient(135deg, #2168D5, #164B93)",
-                    display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                  }}>
-                    <Sparkles size={13} color="white" />
-                  </div>
-                )}
-                <div>
-                  <div className={`chat-bubble ${msg.role}`}>
-                    {msg.content === "..." ? (
-                      <div style={{ display: "flex", gap: "4px", padding: "2px 0" }}>
-                        {[0, 1, 2].map((i) => (
-                          <div key={i} style={{
-                            width: "6px", height: "6px", borderRadius: "50%",
-                            background: "#8492A6", animation: `pulse-ring 1.2s ease-in-out infinite`,
-                            animationDelay: `${i * 0.2}s`,
-                          }} />
-                        ))}
-                      </div>
-                    ) : msg.content}
-                  </div>
-
-                  {/* Citations */}
-                  {msg.citations && msg.citations.length > 0 && (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.375rem", marginTop: "0.5rem" }}>
-                      <span style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>Sources:</span>
-                      {msg.citations.map((c, i) => (
-                        <Link
-                          key={i}
-                          href={c.type === "metric" ? `/metrics/${c.id}` : `/records/${c.id}`}
-                          className="citation-chip"
-                        >
-                          {c.type === "metric" ? <Activity size={10} /> : <FileText size={10} />}
-                          {c.label}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-            <div ref={messagesEndRef} />
-          </div>
-
-          {/* Input */}
-          <div style={{
-            padding: "1rem 1.5rem", borderTop: "1px solid var(--border-color)",
-            background: "var(--surface-card)",
-          }}>
-            <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-end" }}>
-              <textarea
-                className="input"
-                placeholder="Ask about your health data..."
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
-                }}
-                rows={1}
-                style={{ flex: 1, resize: "none", minHeight: "44px", maxHeight: "120px" }}
+        {/* Mobile Conversations Sheet */}
+        <Sheet open={mobileConvsOpen} onOpenChange={setMobileConvsOpen}>
+          <SheetContent side="left" className="w-[280px] p-0 sm:max-w-[280px]">
+            <SheetHeader className="border-b border-border px-4 py-3">
+              <SheetTitle className="text-sm font-semibold">
+                Conversations
+              </SheetTitle>
+            </SheetHeader>
+            <div className="h-[calc(100%-3.25rem)]">
+              <ConversationSidebar
+                conversations={conversations}
+                activeConvId={activeConvId}
+                onNewConversation={newConversation}
+                onSelectConversation={selectConversation}
+                onDeleteConversation={deleteConversation}
               />
-              <button
-                id="assistant-send"
-                className="btn btn-primary"
-                onClick={sendMessage}
-                disabled={sending || !input.trim()}
-                style={{ flexShrink: 0 }}
-              >
-                <Send size={15} />
-              </button>
             </div>
-            <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: "0.5rem" }}>
-              Press Enter to send · Shift+Enter for new line
+          </SheetContent>
+        </Sheet>
+
+        {/* Main Chat Column */}
+        <div className="relative flex min-w-0 flex-1 flex-col bg-background/40">
+          {/* Chat Header */}
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Open conversation history"
+                onClick={() => setMobileConvsOpen(true)}
+                className="h-8 w-8 md:hidden"
+              >
+                <History className="h-4 w-4" />
+              </Button>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary text-primary-foreground">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="truncate text-sm font-semibold text-foreground">
+                  HealthVault AI Assistant
+                </h1>
+                <p className="truncate text-xs text-subtle-foreground">
+                  Grounded in your uploaded records and confirmed metrics
+                </p>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={newConversation}
+              className="md:hidden"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              New
+            </Button>
+          </div>
+
+          {/* Scrollable Messages Area */}
+          <div
+            ref={scrollContainerRef}
+            onScroll={handleScroll}
+            className="relative flex-1 overflow-y-auto px-4 py-6 sm:px-6"
+          >
+            <div className="mx-auto w-full max-w-[760px] space-y-6">
+              {loadingMessages ? (
+                <div className="space-y-4" aria-busy="true">
+                  <div className="flex justify-end">
+                    <Skeleton className="h-10 w-56 rounded-2xl" />
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Skeleton className="h-7 w-7 shrink-0 rounded-[var(--radius-md)]" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-3/4" />
+                      <Skeleton className="h-4 w-1/2" />
+                    </div>
+                  </div>
+                </div>
+              ) : !activeConvId && messages.length === 0 ? (
+                <div className="mx-auto max-w-xl py-8 sm:py-12">
+                  <div className="text-center space-y-3">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[var(--radius-xl)] bg-primary-soft text-primary border border-primary/20">
+                      <Sparkles className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                      Ask about your health records
+                    </h2>
+                    <p className="text-sm leading-6 text-muted-foreground">
+                      I answer using your uploaded reports, medications, and
+                      verified metrics, and cite every source.
+                    </p>
+                  </div>
+
+                  <div className="mt-7 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {promptChips.map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        onClick={() => sendMessage(q)}
+                        disabled={sending}
+                        className="flex items-center justify-between gap-2 rounded-[var(--radius-lg)] border border-border bg-surface px-3.5 py-3 text-left text-xs font-medium text-foreground shadow-sm transition-colors hover:border-primary/35 hover:bg-primary-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                      >
+                        <span className="leading-5">{q}</span>
+                        <Send
+                          className="h-3.5 w-3.5 shrink-0 text-subtle-foreground"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="mt-6 flex items-start gap-2.5 rounded-[var(--radius-lg)] border border-border bg-surface-2/60 px-4 py-3 text-xs leading-5 text-muted-foreground">
+                    <ShieldCheck
+                      className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      This assistant describes what your records show — it never
+                      diagnoses, prescribes, or speculates beyond your data.
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                messages.map((msg) =>
+                  msg.role === "user" ? (
+                    <div key={msg.id} className="flex justify-end">
+                      <div className="max-w-[85%] rounded-2xl rounded-br-sm border border-primary/15 bg-primary-soft px-4 py-2.5 text-[15px] leading-[26px] text-foreground whitespace-pre-wrap">
+                        {msg.content}
+                      </div>
+                    </div>
+                  ) : (
+                    <div key={msg.id} className="flex items-start gap-3">
+                      <div
+                        aria-hidden="true"
+                        className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-primary/20 bg-primary-soft text-primary"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-2.5">
+                        {msg.content === "..." ? (
+                          <div
+                            className="flex items-center gap-1.5 py-2"
+                            role="status"
+                            aria-label="Assistant is typing"
+                          >
+                            {[0, 1, 2].map((i) => (
+                              <span
+                                key={i}
+                                className="h-2 w-2 rounded-full bg-subtle-foreground animate-pulse"
+                                style={{ animationDelay: `${i * 180}ms` }}
+                              />
+                            ))}
+                            <span className="sr-only">Thinking...</span>
+                          </div>
+                        ) : (
+                          <MessageContent content={msg.content} />
+                        )}
+
+                        {msg.citations && msg.citations.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                            <span className="text-[11px] font-medium text-subtle-foreground">
+                              Sources:
+                            </span>
+                            {msg.citations.map((c, idx) => (
+                              <Link
+                                key={`${c.id}-${idx}`}
+                                href={
+                                  c.type === "metric"
+                                    ? `/metrics/${c.id}`
+                                    : `/records/${c.id}`
+                                }
+                                className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-border bg-surface px-2 py-0.5 text-xs font-medium text-muted-foreground no-underline transition-colors hover:border-primary/35 hover:bg-primary-soft hover:text-primary"
+                              >
+                                {c.type === "metric" ? (
+                                  <Activity
+                                    className="h-3 w-3"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <FileText
+                                    className="h-3 w-3"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span>{c.label}</span>
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                )
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+          </div>
+
+          {/* Jump to latest floating pill */}
+          {showJumpToLatest && messages.length > 0 && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-32 z-20 flex justify-center">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => scrollToLatest("smooth")}
+                className="pointer-events-auto rounded-full shadow-md"
+              >
+                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                Jump to latest
+              </Button>
+            </div>
+          )}
+
+          {/* Sticky Bottom Composer */}
+          <div className="shrink-0 border-t border-border bg-surface px-4 py-3 sm:px-6">
+            <div className="mx-auto w-full max-w-[760px] space-y-2">
+              <div
+                className={cn(
+                  "relative flex items-end gap-2 rounded-[var(--radius-xl)] border border-border-strong bg-surface p-2 shadow-sm transition-colors focus-within:border-primary",
+                  sending && "border-primary/40"
+                )}
+              >
+                {sending && (
+                  <BorderBeam
+                    size={140}
+                    duration={6}
+                    colorFrom="var(--primary)"
+                    colorTo="var(--ring)"
+                  />
+                )}
+                <Textarea
+                  ref={textareaRef}
+                  aria-label="Message HealthVault AI"
+                  placeholder="Ask about your health records..."
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      sendMessage();
+                    }
+                  }}
+                  rows={1}
+                  disabled={sending}
+                  className="min-h-[40px] max-h-[160px] flex-1 resize-none border-0 bg-transparent px-2 py-2 text-sm shadow-none focus-visible:ring-0"
+                />
+                <Button
+                  id="assistant-send"
+                  type="button"
+                  variant="primary"
+                  size="icon"
+                  aria-label="Send message"
+                  onClick={() => sendMessage()}
+                  disabled={sending || !input.trim()}
+                  className="shrink-0"
+                >
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-subtle-foreground">
+                <span>
+                  HealthVault AI can make mistakes and is not medical advice.
+                  Consult a doctor.
+                </span>
+                <span className="hidden sm:inline">
+                  Enter to send · Shift+Enter for new line
+                </span>
+              </div>
             </div>
           </div>
         </div>
