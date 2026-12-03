@@ -13,7 +13,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 4 — App shell (AppLayout)
 - [x] 5 — Login + Signup + AuthAside
 - [x] 6 — Dashboard part 1 (layout, greeting, KPIs, trends chart)
-- [ ] 7 — Dashboard part 2 (needs attention, meds, reminders, AI insight, recent records)
+- [x] 7 — Dashboard part 2 (needs attention, meds, reminders, AI insight, recent records)
 - [ ] 8 — Records
 - [ ] 9 — Timeline
 - [ ] 10 — Health Metrics + AddMetricModal
@@ -90,3 +90,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
   - `components/magicui/number-ticker.tsx` hardcodes `text-neutral-900`; overridden with `className="text-foreground tracking-tight"` in Dashboard KPIs (to clean up in Task 16).
   - Non-chart Dashboard widgets (`LegacyMetricCard`, recent docs, unverified banner, quick actions, reminders) keep their legacy classes until Task 7 replaces them.
   - `medicationsApi.list` count (`medCount`) is used directly as fetched without altering API logic (Hard Rule 1).
+- **Task 7 — Noticed:**
+  - `components/magicui/animated-list.tsx` reverses items in animated mode vs reduced-motion mode; passed `[...displayReminders].reverse()` in `UpcomingRemindersCard` (left `animated-list.tsx` for Task 16).
+  - `medicationsApi.list` exposes `frequency` and `status` without a daily dose-log endpoint, so `TodaysMedicationsCard` holds check state client-side (Hard Rule 1).
+  - Stripped leading `⚡`/`⚠️` emojis from `detectSuddenChange` strings inside `NeedsAttentionCard` per Hard Rule 7; `AddMetricModal` stays legacy until Task 10.

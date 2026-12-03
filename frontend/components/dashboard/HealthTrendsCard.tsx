@@ -17,7 +17,10 @@ import { format } from "date-fns";
 import { metricsApi } from "@/lib/api";
 import { getMetricZoneInfo } from "@/lib/healthRanges";
 import {
+  Alert,
+  AlertDescription,
   Badge,
+  Button,
   Card,
   CardContent,
   CardDescription,
@@ -29,6 +32,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui";
+import { AlertTriangle } from "lucide-react";
 
 export interface DashboardMetricItem {
   id: string;
@@ -76,9 +80,13 @@ function ChartTooltip({ active, payload, unit, metricName }: CustomTooltipProps)
 export function HealthTrendsCard({
   metrics,
   loading,
+  error,
+  onRetry,
 }: {
   metrics: DashboardMetricItem[];
   loading: boolean;
+  error?: string | null;
+  onRetry?: () => void;
 }) {
   const uniqueMetrics = useMemo(() => {
     const seen = new Set<string>();
@@ -210,7 +218,19 @@ export function HealthTrendsCard({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {loading ? (
+        {error ? (
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            <AlertDescription className="flex w-full items-center justify-between gap-2">
+              <span>{error}</span>
+              {onRetry && (
+                <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
+                  Retry
+                </Button>
+              )}
+            </AlertDescription>
+          </Alert>
+        ) : loading ? (
           <div className="space-y-3">
             <Skeleton className="h-9 w-72 max-w-full" />
             <Skeleton className="h-[220px] w-full" />
