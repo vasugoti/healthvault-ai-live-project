@@ -12,7 +12,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 3 — Add missing primitives + EmptyState, StatCard, PageHeader, RangeBar
 - [x] 4 — App shell (AppLayout)
 - [x] 5 — Login + Signup + AuthAside
-- [ ] 6 — Dashboard part 1 (layout, greeting, KPIs, trends chart)
+- [x] 6 — Dashboard part 1 (layout, greeting, KPIs, trends chart)
 - [ ] 7 — Dashboard part 2 (needs attention, meds, reminders, AI insight, recent records)
 - [ ] 8 — Records
 - [ ] 9 — Timeline
@@ -86,3 +86,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
   - `"Remember me"` checkbox on `/auth/login` is UI-only (`frontend/lib/auth-context.tsx` untouched per Hard Rule 1).
   - `AuthAside.tsx` uses a subtle `--primary` → `#0A0F1C` linear gradient for the deep brand panel; legacy `.auth-*`, `.form-group`, `.alert`, `.btn`, `.input`, `.label` classes removed from auth pages.
   - Unsandoxed `npx next build --webpack` passed (16/16) after sandbox `EPERM` on `.next/` `mkdir`.
+- **Task 6 — Noticed:**
+  - `components/magicui/number-ticker.tsx` hardcodes `text-neutral-900`; overridden with `className="text-foreground tracking-tight"` in Dashboard KPIs (to clean up in Task 16).
+  - Non-chart Dashboard widgets (`LegacyMetricCard`, recent docs, unverified banner, quick actions, reminders) keep their legacy classes until Task 7 replaces them.
+  - `medicationsApi.list` count (`medCount`) is used directly as fetched without altering API logic (Hard Rule 1).
