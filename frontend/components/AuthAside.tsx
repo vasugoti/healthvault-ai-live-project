@@ -79,7 +79,7 @@ export default function AuthAside({
   return (
     <aside
       aria-label="HealthVault AI overview"
-      className="hidden lg:flex lg:w-[45%] lg:shrink-0 lg:flex-col lg:justify-between bg-[linear-gradient(165deg,var(--primary)_0%,#0F172A_52%,#0A0F1C_100%)] p-10 xl:p-12 text-white"
+      className="hidden lg:flex lg:w-[45%] lg:shrink-0 lg:flex-col lg:justify-between bg-[linear-gradient(165deg,var(--primary)_0%,var(--auth-gradient-mid)_52%,var(--auth-gradient-end)_100%)] p-10 xl:p-12 text-white"
     >
       <BrandMark inverted />
 

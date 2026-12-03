@@ -23,7 +23,8 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 14 — Settings
 - [x] 15 — Help + 404 / error / loading
   - Rebuilt Help with searchable FAQ topic groups, added a dashboard link on the 404 page, a retry action on errors, and loading skeletons for five routes. TypeScript and production build passed.
-- [ ] 16 — Clean-up (legacy classes, emojis, hardcoded colors)
+- [x] 16 — Clean-up (legacy classes, emojis, hardcoded colors)
+  - Migrated remaining legacy classes and hex colors to shared primitives and tokens, removed unused global CSS, and verified the remaining emoji literals only filter alert text. TypeScript and production build passed.
 - [ ] 17 — Final check (FULL) + docs
 - [ ] 18 — (Optional) Landing page
 

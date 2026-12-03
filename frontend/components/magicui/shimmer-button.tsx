@@ -21,11 +21,11 @@ export interface ShimmerButtonProps extends ComponentPropsWithoutRef<"button"> {
 export const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonProps>(
   (
     {
-      shimmerColor = "#ffffff",
+      shimmerColor = "var(--primary-foreground)",
       shimmerSize = "0.05em",
       shimmerDuration = "3s",
       borderRadius = "12px",
-      background = "#2168D5",
+      background = "var(--primary)",
       className,
       children,
       disabled,
@@ -47,7 +47,7 @@ export const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonPr
           } as React.CSSProperties
         }
         className={cn(
-          "group relative z-0 flex cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap px-5 py-2.5 font-medium text-white shadow-sm transition-all duration-300 hover:shadow-md active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+          "group relative z-0 flex cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap px-5 py-2.5 font-medium text-primary-foreground shadow-sm transition-all duration-300 hover:shadow-md active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
           "rounded-[var(--border-radius)] bg-[var(--bg)]",
           className
         )}
@@ -65,10 +65,10 @@ export const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonPr
         </div>
 
         {/* Inner backdrop */}
-        <div className="absolute inset-[1.5px] -z-10 rounded-[calc(var(--border-radius)-1.5px)] bg-[var(--bg)] transition-colors group-hover:bg-[#164B93]" />
+        <div className="absolute inset-[1.5px] -z-10 rounded-[calc(var(--border-radius)-1.5px)] bg-[var(--bg)] transition-colors group-hover:bg-primary-hover" />
 
         {/* Content */}
-        <span className="relative z-10 flex items-center gap-2 text-sm font-semibold tracking-wide text-white">
+        <span className="relative z-10 flex items-center gap-2 text-sm font-semibold tracking-wide text-primary-foreground">
           {children}
         </span>
 

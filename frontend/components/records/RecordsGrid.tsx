@@ -156,7 +156,7 @@ export function RecordsGrid({
                     </Badge>
                   )}
                   {isFullyVerified ? (
-                    <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-verified-border)] bg-[var(--color-verified-bg)] px-2 py-0.5 text-xs font-medium text-[var(--color-verified-text)]">
+                    <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-success/25 bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
                       <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                       Verified
                     </span>

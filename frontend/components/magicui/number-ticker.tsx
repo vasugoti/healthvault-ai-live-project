@@ -138,7 +138,7 @@ export function NumberTicker({
   return (
     <span
       ref={ref}
-      className={cn("inline-block tabular-nums tracking-wider text-neutral-900 font-semibold", className)}
+      className={cn("inline-block tabular-nums tracking-wider text-foreground font-semibold", className)}
     >
       {formatted}
     </span>

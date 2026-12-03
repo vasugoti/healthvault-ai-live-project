@@ -48,7 +48,7 @@ export function MagicCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-[#E5EBF3] bg-white p-6 shadow-sm transition-shadow duration-200 hover:shadow-md",
+        "relative overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-sm transition-shadow duration-200 hover:shadow-md",
         className
       )}
       {...props}

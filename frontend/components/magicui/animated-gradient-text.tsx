@@ -18,14 +18,14 @@ export function AnimatedGradientText({
   children,
   className,
   speed = 6,
-  colorFrom = "#2168D5",
-  colorTo = "#4D96F3",
+  colorFrom = "var(--primary)",
+  colorTo = "var(--ring)",
 }: AnimatedGradientTextProps) {
   return (
     <div
       className={cn(
         "group relative mx-auto flex max-w-fit flex-row items-center justify-center rounded-full px-3.5 py-1 text-xs font-medium backdrop-blur-sm transition-all duration-300",
-        "border border-[#DAEAFE] bg-white/90 shadow-[0_1px_4px_rgba(33,104,213,0.06)] hover:shadow-[0_2px_8px_rgba(33,104,213,0.12)]",
+        "border border-primary/15 bg-surface/90 shadow-[0_1px_4px_rgba(33,104,213,0.06)] hover:shadow-[0_2px_8px_rgba(33,104,213,0.12)]",
         className
       )}
     >

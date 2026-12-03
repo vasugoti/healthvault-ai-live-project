@@ -1,3 +1,4 @@
+import colors from "tailwindcss/colors";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1D4ED8",
+  themeColor: colors.blue[700],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

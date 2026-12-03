@@ -25,8 +25,8 @@ export function BorderBeam({
   duration = 12,
   borderWidth = 1.5,
   anchor = 90,
-  colorFrom = "#2168D5",
-  colorTo = "#7FB8F9",
+  colorFrom = "var(--primary)",
+  colorTo = "var(--ring)",
   delay = 0,
   reverse = false,
 }: BorderBeamProps) {
