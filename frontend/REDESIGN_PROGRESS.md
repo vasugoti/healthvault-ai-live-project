@@ -11,7 +11,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 2 — Upgrade existing components/ui primitives
 - [x] 3 — Add missing primitives + EmptyState, StatCard, PageHeader, RangeBar
 - [x] 4 — App shell (AppLayout)
-- [ ] 5 — Login + Signup + AuthAside
+- [x] 5 — Login + Signup + AuthAside
 - [ ] 6 — Dashboard part 1 (layout, greeting, KPIs, trends chart)
 - [ ] 7 — Dashboard part 2 (needs attention, meds, reminders, AI insight, recent records)
 - [ ] 8 — Records
@@ -80,4 +80,9 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - **Task 4 — Noticed:**
   - Previous `AppLayout.tsx` included a topbar search input (`/records?q=...` + `hv-search` event) and a Reminders bell link; Spec §4 replaces the topbar right side with `ThemeToggle`, primary `Upload record` link button, and mobile account avatar.
   - Previous `PageEntranceAnimation.tsx` was an unused full-screen neon splash loader; replaced with a `BlurFade` wrapper (no-op when `children` is omitted).
+  - Unsandoxed `npx next build --webpack` passed (16/16) after sandbox `EPERM` on `.next/` `mkdir`.
+- **Task 5 — Noticed:**
+  - No forgot-password route or flow exists, so the `"Forgot password?"` link was omitted per Spec §5.1.
+  - `"Remember me"` checkbox on `/auth/login` is UI-only (`frontend/lib/auth-context.tsx` untouched per Hard Rule 1).
+  - `AuthAside.tsx` uses a subtle `--primary` → `#0A0F1C` linear gradient for the deep brand panel; legacy `.auth-*`, `.form-group`, `.alert`, `.btn`, `.input`, `.label` classes removed from auth pages.
   - Unsandoxed `npx next build --webpack` passed (16/16) after sandbox `EPERM` on `.next/` `mkdir`.

@@ -1,82 +1,119 @@
-import { ShieldCheck, FileSearch, LineChart, MessageSquareQuote, Sparkles } from "lucide-react";
+import React from "react";
+import Link from "next/link";
+import { Lock, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export function BrandMark({ dark = false }: { dark?: boolean }) {
+export function BrandMark({
+  inverted = false,
+  className,
+}: {
+  inverted?: boolean;
+  className?: string;
+}) {
   return (
-    <div className="brand">
-      <div
-        className="brand-mark"
-        style={dark
-          ? { background: "#fff", boxShadow: "0 4px 12px -4px rgba(255,255,255,0.3)" }
-          : undefined}
+    <Link
+      href="/"
+      className={cn(
+        "inline-flex items-center gap-2.5 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[var(--radius-md)]",
+        className
+      )}
+    >
+      <span
+        className={cn(
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)]",
+          inverted
+            ? "bg-white/15 text-white ring-1 ring-white/20"
+            : "bg-primary text-primary-foreground"
+        )}
       >
-        <ShieldCheck size={19} color={dark ? "#2168D5" : "white"} strokeWidth={2.3} />
-      </div>
-      <div>
-        <div className="brand-name" style={dark ? { color: "#fff" } : undefined}>
-          HealthVault <span style={{ color: dark ? "#7FB8F9" : "var(--primary)" }}>AI</span>
-        </div>
-        <div className="brand-tag" style={dark ? { color: "#7BAFD4" } : undefined}>
+        <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <span className="flex flex-col">
+        <span
+          className={cn(
+            "text-base font-semibold tracking-tight leading-tight",
+            inverted ? "text-white" : "text-foreground"
+          )}
+        >
+          HealthVault{" "}
+          <span className={inverted ? "text-white/80" : "text-primary"}>AI</span>
+        </span>
+        <span
+          className={cn(
+            "text-[11px] font-medium leading-tight",
+            inverted ? "text-white/70" : "text-subtle-foreground"
+          )}
+        >
           Personal Health Intelligence
-        </div>
-      </div>
-    </div>
+        </span>
+      </span>
+    </Link>
   );
 }
 
-const FEATURES = [
+const TRUST_POINTS = [
   {
-    icon: FileSearch,
-    title: "Structured extraction",
-    desc: "Turns any lab report format into clean, verifiable data points.",
+    icon: Lock,
+    title: "Encrypted storage",
+    description: "Your uploaded lab PDFs and prescriptions stay private to your account.",
   },
   {
-    icon: LineChart,
-    title: "Longitudinal trends",
-    desc: "Tracks every metric across all your reports over time.",
+    icon: UserCheck,
+    title: "You own your data",
+    description: "Review, verify, export, or delete your health records at any time.",
   },
   {
-    icon: MessageSquareQuote,
-    title: "Grounded AI answers",
-    desc: "AI responses cite your own records — never guesswork.",
+    icon: Sparkles,
+    title: "AI that explains, not diagnoses",
+    description: "Plain-language summaries grounded strictly in your own test results.",
   },
 ];
 
-export default function AuthAside({ title, subtitle }: { title: React.ReactNode; subtitle: string }) {
+export default function AuthAside({
+  title = "Your health records, organized and understood.",
+  subtitle = "Upload lab reports, track longitudinal trends, and ask questions grounded in your own medical history.",
+}: {
+  title?: React.ReactNode;
+  subtitle?: string;
+}) {
   return (
-    <aside className="auth-aside">
-      <BrandMark dark />
+    <aside
+      aria-label="HealthVault AI overview"
+      className="hidden lg:flex lg:w-[45%] lg:shrink-0 lg:flex-col lg:justify-between bg-[linear-gradient(165deg,var(--primary)_0%,#0F172A_52%,#0A0F1C_100%)] p-10 xl:p-12 text-white"
+    >
+      <BrandMark inverted />
 
-      <div className="animate-slide-up">
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
-          <span style={{
-            display: "inline-flex", alignItems: "center", gap: "0.35rem",
-            fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
-            padding: "0.2rem 0.6rem", borderRadius: "999px",
-            background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)",
-            color: "#A6C8E8",
-          }}>
-            <Sparkles size={11} /> AI-Powered
-          </span>
+      <div className="my-auto max-w-md space-y-8 py-8">
+        <div className="space-y-3">
+          <h1 className="text-3xl font-semibold leading-9 tracking-[-0.01em] text-white">
+            {title}
+          </h1>
+          <p className="text-sm leading-6 text-white/75">{subtitle}</p>
         </div>
-        <h1>{title}</h1>
-        <p>{subtitle}</p>
 
-        <div style={{ marginTop: "2rem", display: "flex", flexDirection: "column", gap: "1rem" }} className="stagger">
-          {FEATURES.map(({ icon: Icon, title: t, desc }) => (
-            <div key={t} className="auth-feature">
-              <span className="auth-feature-icon"><Icon size={17} /></span>
-              <div>
-                <strong>{t}</strong>
-                <span>{desc}</span>
+        <ul className="space-y-5 list-none p-0 m-0">
+          {TRUST_POINTS.map(({ icon: Icon, title: pointTitle, description }) => (
+            <li key={pointTitle} className="flex items-start gap-3.5">
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-white/10 ring-1 ring-white/15 text-white"
+              >
+                <Icon className="h-4 w-4" />
+              </span>
+              <div className="space-y-0.5">
+                <div className="text-sm font-medium text-white">{pointTitle}</div>
+                <p className="text-[13px] leading-5 text-white/70 m-0">
+                  {description}
+                </p>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
 
-      <div className="auth-note">
-        <strong>No diagnoses. Ever.</strong> HealthVault AI describes what your data shows — never what it means medically.
-      </div>
+      <p className="border-t border-white/15 pt-5 text-xs leading-5 text-white/65 m-0">
+        HealthVault AI describes what your records show and is not medical advice.
+      </p>
     </aside>
   );
 }
