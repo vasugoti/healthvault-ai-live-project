@@ -15,7 +15,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 6 — Dashboard part 1 (layout, greeting, KPIs, trends chart)
 - [x] 7 — Dashboard part 2 (needs attention, meds, reminders, AI insight, recent records)
 - [x] 8 — Records
-- [ ] 9 — Timeline
+- [x] 9 — Timeline
 - [ ] 10 — Health Metrics + AddMetricModal
 - [ ] 11 — Medications + AddMedicationModal + ScanMedicineModal
 - [ ] 12 — Reminders + AddReminderModal
@@ -97,4 +97,8 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - **Task 8 — Noticed:**
   - Mounted `<Toaster />` locally on `/records` and `/records/[id]/verify` because `layout.tsx` was outside Task 8's allowed files (move to root layout / `AppLayout.tsx` in Task 16 if desired).
   - `documentsApi.list()` now fetches all records without the `search` parameter so search/type filtering and sorting happen client-side; `window.alert()` calls were replaced with `sonner` toasts and a `Dialog` delete confirm.
+  - `npx next build --webpack` ran with `BypassSandbox: true` after sandbox `.next/` `mkdir` hit `EPERM`.
+- **Task 9 — Noticed:**
+  - `timelineApi.get({ page, page_size: 20 })` and `TimelineEvent` (`document_id`, `metric_id`, `event_type`) currently emit `document_*`, `metric_*`, and `account_created` events on `/timeline`; event-type chips (`Records`, `Metrics`, `Medications`, `Reminders`, `AI notes`, plus `Account` when present) and date-range filters run client-side on loaded events without changing API parameters (Hard Rule 1).
+  - Added visible `error` + retry `<Alert>` handling where the previous `/timeline` page silently swallowed `timelineApi.get` errors.
   - `npx next build --webpack` ran with `BypassSandbox: true` after sandbox `.next/` `mkdir` hit `EPERM`.
