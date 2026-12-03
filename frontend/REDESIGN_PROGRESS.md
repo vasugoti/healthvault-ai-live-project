@@ -10,7 +10,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 1 — Tokens, fonts, dark mode, theme toggle
 - [x] 2 — Upgrade existing components/ui primitives
 - [x] 3 — Add missing primitives + EmptyState, StatCard, PageHeader, RangeBar
-- [ ] 4 — App shell (AppLayout)
+- [x] 4 — App shell (AppLayout)
 - [ ] 5 — Login + Signup + AuthAside
 - [ ] 6 — Dashboard part 1 (layout, greeting, KPIs, trends chart)
 - [ ] 7 — Dashboard part 2 (needs attention, meds, reminders, AI insight, recent records)
@@ -76,4 +76,8 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
   - `npx shadcn@latest add` added `cn@^0.5.2`, `next-themes@^0.4.6`, `radix-ui@^1.8.1`, and `sonner@^2.0.8` to `package.json`, and generated `from "cn"` imports plus unmapped shadcn classes (`bg-card`, `bg-popover`, `bg-muted`, `border-input`, `text-destructive`); all 13 new files were aligned to `@/lib/utils`, v3 tokens, and `@/components/ThemeProvider` (`sonner.tsx`).
   - `accordion.tsx` still carries `animate-accordion-up/down` utility names from shadcn without `tailwindcss-animate`.
   - `frontend/lib/healthRanges.ts` embeds `⚡`/`⚠️` emojis in `detectSuddenChange` strings (untouched per Hard Rule 1).
+  - Unsandoxed `npx next build --webpack` passed (16/16) after sandbox `EPERM` on `.next/` `mkdir`.
+- **Task 4 — Noticed:**
+  - Previous `AppLayout.tsx` included a topbar search input (`/records?q=...` + `hv-search` event) and a Reminders bell link; Spec §4 replaces the topbar right side with `ThemeToggle`, primary `Upload record` link button, and mobile account avatar.
+  - Previous `PageEntranceAnimation.tsx` was an unused full-screen neon splash loader; replaced with a `BlurFade` wrapper (no-op when `children` is omitted).
   - Unsandoxed `npx next build --webpack` passed (16/16) after sandbox `EPERM` on `.next/` `mkdir`.
