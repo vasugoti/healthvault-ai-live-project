@@ -20,7 +20,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 11 — Medications + AddMedicationModal + ScanMedicineModal
 - [x] 12 — Reminders + AddReminderModal
 - [x] 13 — AI Assistant
-- [ ] 14 — Settings
+- [x] 14 — Settings
 - [ ] 15 — Help + 404 / error / loading
 - [ ] 16 — Clean-up (legacy classes, emojis, hardcoded colors)
 - [ ] 17 — Final check (FULL) + docs
@@ -117,4 +117,8 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - **Task 13 — Noticed:**
   - Previous `app/assistant/page.tsx` rendered assistant responses as plain text without a markdown library; added a zero-dependency React formatter (`MessageContent.tsx`) supporting paragraphs, lists, tables, inline code, and code blocks without adding packages or `dangerouslySetInnerHTML`.
   - `components/magicui/border-beam.tsx` uses `colorFrom`/`colorTo` defaults `#2168D5`/`#7FB8F9` unless overridden; passed `var(--primary)` and `var(--ring)` from `/assistant` (left `border-beam.tsx` for Task 16).
+  - `npx next build --webpack` ran with `BypassSandbox: true` after 3 sandbox `.next/` `mkdir` `EPERM` failures.
+- **Task 14 — Noticed:**
+  - `settingsApi` exposes `updateProfile`, `changePassword`, `getProfile`/`updateNotificationEmail`/`sendTestEmail`, `getDataSummary`, and `deleteAccount` (no data-export endpoint or per-type notification toggles); showed only existing settings plus `Appearance` wired to `useTheme()`, and omitted the legacy `Support` tab (already a dedicated `/help` route).
+  - Replaced `window.alert()` on account delete failure with `sonner` `toast` + local `<Toaster />` and moved account deletion confirmation into a `Dialog`.
   - `npx next build --webpack` ran with `BypassSandbox: true` after 3 sandbox `.next/` `mkdir` `EPERM` failures.
