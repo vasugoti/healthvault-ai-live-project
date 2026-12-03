@@ -4,135 +4,228 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
-/* ============================================================
-   HealthVault AI — Design System v2
-   Premium blue + white healthcare interface.
-   Tone: calm, precise, trustworthy, data-focused.
+@custom-variant dark (&:where(.dark, .dark *));
 
-   All legacy class names (.btn, .card, .input, .badge-*, .nav-item,
-   .table, .skeleton, .empty-state, …) are preserved so every page
-   keeps working — they're simply restyled here.
+@theme inline {
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+}
+
+/* ============================================================
+   HealthVault AI — Design System v3 ("Clinical Blue")
+   Calm, precise, trustworthy healthcare interface.
+   Legacy variable names and classes remain aliased for compatibility.
    ============================================================ */
 
 :root {
-  /* --- Core palette (HealthVault AI Premium) --- */
-  --primary:        #2168D5;
-  --primary-hover:  #164B93;
-  --primary-press:  #123D7A;
-  --navy:           #142D4E;
-  --secondary:      #EDF5FF;
-  --background:     #F6F8FC;
-  --surface:        #FFFFFF;
-  --border:         #E5EBF3;
-  --text:           #172B45;
-  --text-2:         #748399;
-  --success:        #159B78;
-  --warning:        #E5A13B;
-  --danger:         #D95757;
+  color-scheme: light;
 
-  /* --- Brand scale (derived from #2168D5) --- */
-  --color-brand-50:  #EDF5FF;
-  --color-brand-100: #DAEAFE;
-  --color-brand-200: #B3D4FC;
-  --color-brand-300: #7FB8F9;
-  --color-brand-400: #4D96F3;
-  --color-brand-500: #2168D5;
-  --color-brand-600: #164B93;
-  --color-brand-700: #123D7A;
-  --color-brand-800: #0E3062;
-  --color-brand-900: #142D4E;
+  /* --- Core v3 tokens (Light) --- */
+  --background:        #F6F8FB;
+  --surface:           #FFFFFF;
+  --surface-2:         #F1F4F9;
+  --border:            #E2E8F0;
+  --border-strong:     #CBD5E1;
+  --foreground:        #0F172A;
+  --muted-foreground:  #475569;
+  --subtle-foreground: #64748B;
+  --primary:           #1D4ED8;
+  --primary-hover:     #1E40AF;
+  --primary-soft:      #EFF4FF;
+  --primary-foreground:#FFFFFF;
+  --ring:              #3B82F6;
 
-  /* --- Neutral scale (blue-tinted greys) --- */
-  --color-neutral-0:   #FFFFFF;
-  --color-neutral-50:  #F5F9FF;
-  --color-neutral-100: #EDF2F9;
-  --color-neutral-150: #E5EBF3;
-  --color-neutral-200: #DDE5EF;
-  --color-neutral-300: #C4D0E0;
-  --color-neutral-400: #8A9BB4;
-  --color-neutral-500: #748399;
-  --color-neutral-600: #5A6C82;
-  --color-neutral-700: #3D5068;
-  --color-neutral-800: #243550;
-  --color-neutral-900: #172B45;
-  --color-neutral-950: #0D1E32;
-
-  /* --- Semantic status --- */
-  --color-verified-bg:     #E6F7F2;
-  --color-verified-border: #A8DFCB;
-  --color-verified-text:   #0C6244;
-  --color-verified-icon:   #159B78;
-
-  --color-unverified-bg:     #FDF5E7;
-  --color-unverified-border: #F5D79A;
-  --color-unverified-text:   #885412;
-  --color-unverified-icon:   #E5A13B;
-
-  --color-error-bg:     #FCECEA;
-  --color-error-border: #F0C0BC;
-  --color-error-text:   #9E2F2F;
-  --color-error-icon:   #D95757;
-
-  --color-success-bg:     #E6F7F2;
-  --color-success-border: #A8DFCB;
-  --color-success-text:   #0C6244;
-  --color-success-icon:   #159B78;
-
-  --color-info-bg:     #EDF5FF;
-  --color-info-border: #B3D4FC;
-  --color-info-text:   #164B93;
-  --color-info-icon:   #2168D5;
+  --success:           #15803D;
+  --success-soft:      #ECFDF3;
+  --warning:           #B45309;
+  --warning-soft:      #FFF7E6;
+  --danger:            #B91C1C;
+  --danger-soft:       #FEF2F2;
+  --info:              #0369A1;
+  --info-soft:         #F0F9FF;
 
   /* --- Charts --- */
-  --chart-1: #2168D5;
-  --chart-2: #159B78;
-  --chart-3: #E5A13B;
-  --chart-4: #4D96F3;
-  --chart-5: #D95757;
-  --chart-6: #142D4E;
+  --chart-1: #1D4ED8;
+  --chart-2: #0EA5A4;
+  --chart-3: #7C3AED;
+  --chart-4: #D97706;
+  --chart-5: #64748B;
+  --chart-6: var(--foreground);
 
   /* --- Radius --- */
   --radius-sm:  6px;
-  --radius-md:  10px;
-  --radius-lg:  14px;
-  --radius-xl:  18px;
-  --radius-2xl: 22px;
+  --radius-md:  8px;
+  --radius-lg:  12px;
+  --radius-xl:  14px;
+  --radius-2xl: 18px;
 
-  /* --- Surfaces --- */
-  --surface-page:    var(--background);
-  --surface-card:    var(--surface);
-  --surface-raised:  var(--surface);
-  --surface-overlay: rgba(255, 255, 255, 0.88);
+  /* --- Elevation --- */
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / .05);
+  --shadow-md: 0 4px 16px rgb(15 23 42 / .08);
 
+  /* --- Legacy aliases (backward compatibility) --- */
+  --primary-press:  #1E3A8A;
+  --navy:           #0F172A;
+  --secondary:      var(--primary-soft);
+  --text:           var(--foreground);
+  --text-2:         var(--muted-foreground);
+  --surface-page:   var(--background);
+  --surface-card:   var(--surface);
+  --surface-raised: var(--surface);
+  --surface-overlay:rgba(255, 255, 255, 0.88);
   --border-color:   var(--border);
-  --text-primary:   var(--text);
-  --text-secondary: var(--text-2);
-  --text-muted:     #8A9BB4;
+  --text-primary:   var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --text-muted:     var(--subtle-foreground);
 
-  /* --- Elevation (navy-tinted, refined) --- */
-  --shadow-xs: 0 1px 2px rgba(20, 45, 78, 0.05);
-  --shadow-sm: 0 1px 4px rgba(20, 45, 78, 0.07), 0 1px 2px rgba(20, 45, 78, 0.04);
-  --shadow-md: 0 6px 20px -4px rgba(20, 45, 78, 0.11), 0 2px 5px rgba(20, 45, 78, 0.05);
-  --shadow-lg: 0 16px 40px -8px rgba(20, 45, 78, 0.16), 0 4px 10px rgba(20, 45, 78, 0.05);
-  --shadow-xl: 0 32px 72px -16px rgba(20, 45, 78, 0.26), 0 10px 20px rgba(20, 45, 78, 0.07);
-  --ring:      0 0 0 3px rgba(33, 104, 213, 0.18);
-  --glow:      0 6px 20px -6px rgba(33, 104, 213, 0.58);
-  --glow-success: 0 6px 20px -6px rgba(21, 155, 120, 0.4);
+  --color-brand-50:  var(--primary-soft);
+  --color-brand-100: #DBEAFE;
+  --color-brand-200: #BFDBFE;
+  --color-brand-300: #93C5FD;
+  --color-brand-400: #60A5FA;
+  --color-brand-500: var(--primary);
+  --color-brand-600: var(--primary-hover);
+  --color-brand-700: var(--primary-press);
+  --color-brand-800: #1E3A8A;
+  --color-brand-900: #0F172A;
+
+  --color-neutral-0:   var(--surface);
+  --color-neutral-50:  var(--surface-2);
+  --color-neutral-100: var(--surface-2);
+  --color-neutral-150: var(--border);
+  --color-neutral-200: var(--border);
+  --color-neutral-300: var(--border-strong);
+  --color-neutral-400: var(--subtle-foreground);
+  --color-neutral-500: var(--muted-foreground);
+  --color-neutral-600: var(--muted-foreground);
+  --color-neutral-700: var(--foreground);
+  --color-neutral-800: var(--foreground);
+  --color-neutral-900: var(--foreground);
+  --color-neutral-950: var(--foreground);
+
+  --color-verified-bg:     var(--success-soft);
+  --color-verified-border: color-mix(in srgb, var(--success) 25%, transparent);
+  --color-verified-text:   var(--success);
+  --color-verified-icon:   var(--success);
+
+  --color-unverified-bg:     var(--warning-soft);
+  --color-unverified-border: color-mix(in srgb, var(--warning) 28%, transparent);
+  --color-unverified-text:   var(--warning);
+  --color-unverified-icon:   var(--warning);
+
+  --color-error-bg:     var(--danger-soft);
+  --color-error-border: color-mix(in srgb, var(--danger) 25%, transparent);
+  --color-error-text:   var(--danger);
+  --color-error-icon:   var(--danger);
+
+  --color-success-bg:     var(--success-soft);
+  --color-success-border: color-mix(in srgb, var(--success) 25%, transparent);
+  --color-success-text:   var(--success);
+  --color-success-icon:   var(--success);
+
+  --color-info-bg:     var(--info-soft);
+  --color-info-border: color-mix(in srgb, var(--info) 25%, transparent);
+  --color-info-text:   var(--info);
+  --color-info-icon:   var(--info);
+
+  --shadow-xs:     var(--shadow-sm);
+  --shadow-lg:     0 12px 28px -6px rgb(15 23 42 / 0.14), 0 4px 10px rgb(15 23 42 / 0.05);
+  --shadow-xl:     0 24px 48px -12px rgb(15 23 42 / 0.22), 0 8px 18px rgb(15 23 42 / 0.07);
+  --ring-shadow:   0 0 0 3px color-mix(in srgb, var(--ring) 22%, transparent);
+  --glow:          0 6px 20px -6px color-mix(in srgb, var(--primary) 55%, transparent);
+  --glow-success:  0 6px 20px -6px color-mix(in srgb, var(--success) 40%, transparent);
 
   /* --- Motion --- */
-  --ease-out:   cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out:   cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-std:   cubic-bezier(0.4, 0, 0.2, 1);
-  --dur-fast:   140ms;
+  --dur-fast:   150ms;
   --dur-base:   200ms;
-  --dur-slow:   320ms;
+  --dur-slow:   300ms;
 
   /* --- Layout --- */
   --sidebar-w: 256px;
   --topbar-h:  64px;
 
-  --font-sans:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, sans-serif;
-  --font-mono:    "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --font-sans:    var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono:    var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background:        #0A0F1C;
+  --surface:           #111827;
+  --surface-2:         #1A2234;
+  --border:            #243047;
+  --border-strong:     #334155;
+  --foreground:        #E6EAF2;
+  --muted-foreground:  #A3ACBD;
+  --subtle-foreground: #8591A6;
+  --primary:           #6B93FF;
+  --primary-hover:     #89A9FF;
+  --primary-soft:      #16234A;
+  --primary-foreground:#0A0F1C;
+  --ring:              #6B93FF;
+
+  --success:           #4ADE80;
+  --success-soft:      color-mix(in srgb, #4ADE80 12%, #111827);
+  --warning:           #FBBF24;
+  --warning-soft:      color-mix(in srgb, #FBBF24 12%, #111827);
+  --danger:            #F87171;
+  --danger-soft:       color-mix(in srgb, #F87171 12%, #111827);
+  --info:              #38BDF8;
+  --info-soft:         color-mix(in srgb, #38BDF8 12%, #111827);
+
+  --shadow-sm:     none;
+  --shadow-md:     none;
+  --shadow-xs:     none;
+  --shadow-lg:     0 12px 30px rgb(0 0 0 / 0.45);
+  --shadow-xl:     0 24px 50px rgb(0 0 0 / 0.6);
+
+  --primary-press: #537AE6;
+  --navy:          #1E293B;
+  --surface-overlay: rgba(17, 24, 39, 0.88);
+  --color-brand-100: #1E2F5C;
+  --color-brand-200: #283E7A;
+  --color-brand-800: #93B4FF;
+  --color-brand-900: #E6EAF2;
 }
 
 /* ============================================================
@@ -168,9 +261,11 @@ a { color: inherit; }
   border-radius: 6px;
 }
 
+.font-mono, .data-value, .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
 .font-mono, .data-value {
   font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ============================================================
@@ -495,7 +590,7 @@ a.list-row:hover, .list-row.clickable:hover { background: var(--color-neutral-50
 .btn svg { flex-shrink: 0; }
 .btn:hover:not(:disabled) { transform: translateY(-1px); }
 .btn:active:not(:disabled) { transform: translateY(0) scale(0.98); transition-duration: 60ms; }
-.btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.btn:focus-visible { outline: none; box-shadow: var(--ring-shadow); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .btn-primary {
@@ -600,7 +695,7 @@ a.list-row:hover, .list-row.clickable:hover { background: var(--color-neutral-50
 }
 .input::placeholder { color: #9AA8B8; }
 .input:hover:not(:disabled):not(:focus) { border-color: var(--color-neutral-300); }
-.input:focus { border-color: var(--primary); box-shadow: var(--ring); }
+.input:focus { border-color: var(--primary); box-shadow: var(--ring-shadow); }
 .input:disabled { background: var(--color-neutral-50); color: var(--text-muted); cursor: not-allowed; }
 textarea.input { resize: vertical; min-height: 88px; }
 select.input {
@@ -923,7 +1018,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
   outline: none;
   transition: border-color var(--dur-fast), box-shadow var(--dur-base), background var(--dur-fast);
 }
-.topbar-search input:focus { background: #fff; border-color: var(--primary); box-shadow: var(--ring); }
+.topbar-search input:focus { background: var(--surface); border-color: var(--primary); box-shadow: var(--ring-shadow); }
 .topbar-search > svg { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
 .kbd {
   position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);

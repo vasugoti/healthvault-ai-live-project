@@ -7,7 +7,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 
 ## Tasks
 - [x] 0 — Setup + page map
-- [ ] 1 — Tokens, fonts, dark mode, theme toggle
+- [x] 1 — Tokens, fonts, dark mode, theme toggle
 - [ ] 2 — Upgrade existing components/ui primitives
 - [ ] 3 — Add missing primitives + EmptyState, StatCard, PageHeader, RangeBar
 - [ ] 4 — App shell (AppLayout)
@@ -63,3 +63,8 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
   - `21st init --design-context --refresh` ran from repo root (monorepo `frontend/` subfolder), so `.21st/design.json` reports `"stack": []` and `"sources.tokens": []` even after adding `frontend/components.json`.
   - `frontend/lib/auth-context.tsx` had local `NEXT_PUBLIC_DEV_BYPASS_AUTH` changes that were stashed (`dev-auth-bypass (not for production)`) per user instruction.
   - Default `npm run build` (Turbopack) failed in sandbox spawning PostCSS worker for `globals.css`; `npx tsc --noEmit` and `npx next build --webpack` passed (16/16 pages).
+- **Task 1 — Noticed:**
+  - Spec §2 `--subtle-foreground` (`#64748B`) over `--background` (`#F6F8FB`) measures `4.47:1` (just under 4.5:1 AA body; `4.76:1` over `--surface`).
+  - Legacy `--ring` in `globals.css` was a `box-shadow` string while Spec §2 defines `--ring: #3B82F6`; internal `globals.css` focus rules were switched to `--ring-shadow`.
+  - Legacy `.welcome`, `.auth-aside`, `.ai-insight-panel`, `.btn-primary`, `.topbar`, and `.chat-bubble.user` still contain hardcoded hex gradients/`#fff` (addressed in Tasks 4–16).
+  - `next/font/google` (`Geist` + `Geist_Mono`) requires network access at build time, so `npx next build --webpack` ran outside the sandbox.
