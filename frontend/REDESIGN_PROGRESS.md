@@ -18,7 +18,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 9 — Timeline
 - [x] 10 — Health Metrics + AddMetricModal
 - [x] 11 — Medications + AddMedicationModal + ScanMedicineModal
-- [ ] 12 — Reminders + AddReminderModal
+- [x] 12 — Reminders + AddReminderModal
 - [ ] 13 — AI Assistant
 - [ ] 14 — Settings
 - [ ] 15 — Help + 404 / error / loading
@@ -109,4 +109,8 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - **Task 11 — Noticed:**
   - `medicationsApi.list` does not return daily dose-log taken/missed records, so `MedicationCard` renders `frequency` as schedule pills without fabricating taken/missed states (Hard Rule 6).
   - Switched `/medications` to load `medicationsApi.list()` once and filter `Active` / `Past` tabs and condition chips client-side; replaced `window.confirm()` / `window.alert()` with `Dialog` confirmations and `sonner` `toast` + local `<Toaster />`.
+  - `npx next build --webpack` ran with `BypassSandbox: true` after 3 sandbox `.next/` `mkdir` `EPERM` failures.
+- **Task 12 — Noticed:**
+  - `components/ui/switch.tsx` renders a visual track `div` next to a `sr-only` `<input>`, so clicking the track directly wouldn't toggle without a wrapping `<label>` (wrapped `<Switch>` in a `<label>` in `ReminderRow.tsx`; left `switch.tsx` for Task 16).
+  - `ReminderItem.next_due_date` is date-only (`YYYY-MM-DD`) in the API/modal (`AddReminderModal`), so `ReminderRow` displays the mono due date + relative overdue/today status; replaced `window.confirm()` / `window.alert()` on `/reminders` with a `Dialog` confirmation and `sonner` `toast` + local `<Toaster />`.
   - `npx next build --webpack` ran with `BypassSandbox: true` after 3 sandbox `.next/` `mkdir` `EPERM` failures.

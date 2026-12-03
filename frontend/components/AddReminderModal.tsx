@@ -1,7 +1,31 @@
 "use client";
-import { useState, useEffect } from "react";
+
+import { useEffect, useState } from "react";
+import {
+  AlertCircle,
+  Bell,
+  Calendar,
+  Clock,
+  Plus,
+  RefreshCw,
+} from "lucide-react";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Label,
+  Select,
+  Textarea,
+} from "@/components/ui";
 import { remindersApi } from "@/lib/api";
-import { Bell, Calendar, X, Plus, Clock, RefreshCw, AlertCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface ReminderItem {
   id: string;
@@ -27,12 +51,48 @@ interface AddReminderModalProps {
 }
 
 const COMMON_PRESETS = [
-  { title: "HbA1c Diabetes Report", category: "diabetes", type: "recurring", val: 3, unit: "months" },
-  { title: "Fasting Blood Sugar", category: "diabetes", type: "recurring", val: 2, unit: "months" },
-  { title: "Lipid Profile Panel", category: "lipid", type: "recurring", val: 6, unit: "months" },
-  { title: "Thyroid Profile (TSH)", category: "thyroid", type: "recurring", val: 6, unit: "months" },
-  { title: "Annual Health Checkup", category: "doctor_visit", type: "recurring", val: 1, unit: "years" },
-  { title: "Lab Blood Test Appointment", category: "blood_test", type: "one_time", val: 1, unit: "months" },
+  {
+    title: "HbA1c Diabetes Report",
+    category: "diabetes",
+    type: "recurring",
+    val: 3,
+    unit: "months",
+  },
+  {
+    title: "Fasting Blood Sugar",
+    category: "diabetes",
+    type: "recurring",
+    val: 2,
+    unit: "months",
+  },
+  {
+    title: "Lipid Profile Panel",
+    category: "lipid",
+    type: "recurring",
+    val: 6,
+    unit: "months",
+  },
+  {
+    title: "Thyroid Profile (TSH)",
+    category: "thyroid",
+    type: "recurring",
+    val: 6,
+    unit: "months",
+  },
+  {
+    title: "Annual Health Checkup",
+    category: "doctor_visit",
+    type: "recurring",
+    val: 1,
+    unit: "years",
+  },
+  {
+    title: "Lab Blood Test Appointment",
+    category: "blood_test",
+    type: "one_time",
+    val: 1,
+    unit: "months",
+  },
 ];
 
 export default function AddReminderModal({
@@ -60,7 +120,11 @@ export default function AddReminderModal({
       setReminderType(editReminder.reminder_type || "recurring");
       setFrequencyVal(editReminder.frequency_value ?? 2);
       setFrequencyUnit(editReminder.frequency_unit || "months");
-      setNextDueDate(editReminder.next_due_date ? editReminder.next_due_date.slice(0, 10) : "");
+      setNextDueDate(
+        editReminder.next_due_date
+          ? editReminder.next_due_date.slice(0, 10)
+          : ""
+      );
       setNotes(editReminder.notes || "");
       setNotifyBeforeDays(editReminder.notify_before_days ?? 1);
       setIsActive(editReminder.is_active ?? true);
@@ -70,7 +134,6 @@ export default function AddReminderModal({
       setReminderType("recurring");
       setFrequencyVal(2);
       setFrequencyUnit("months");
-      // Default to 2 months from today
       const defaultDate = new Date();
       defaultDate.setMonth(defaultDate.getMonth() + 2);
       setNextDueDate(defaultDate.toISOString().slice(0, 10));
@@ -81,9 +144,7 @@ export default function AddReminderModal({
     setError("");
   }, [editReminder, isOpen]);
 
-  if (!isOpen) return null;
-
-  const handleSelectPreset = (preset: typeof COMMON_PRESETS[0]) => {
+  const handleSelectPreset = (preset: (typeof COMMON_PRESETS)[0]) => {
     setTitle(preset.title);
     setCategory(preset.category);
     setReminderType(preset.type);
@@ -92,8 +153,10 @@ export default function AddReminderModal({
 
     const now = new Date();
     if (preset.unit === "days") now.setDate(now.getDate() + preset.val);
-    else if (preset.unit === "weeks") now.setDate(now.getDate() + preset.val * 7);
-    else if (preset.unit === "years") now.setFullYear(now.getFullYear() + preset.val);
+    else if (preset.unit === "weeks")
+      now.setDate(now.getDate() + preset.val * 7);
+    else if (preset.unit === "years")
+      now.setFullYear(now.getFullYear() + preset.val);
     else now.setMonth(now.getMonth() + preset.val);
 
     setNextDueDate(now.toISOString().slice(0, 10));
@@ -119,8 +182,10 @@ export default function AddReminderModal({
           title,
           category,
           reminder_type: reminderType,
-          frequency_value: reminderType === "recurring" ? frequencyVal : undefined,
-          frequency_unit: reminderType === "recurring" ? frequencyUnit : undefined,
+          frequency_value:
+            reminderType === "recurring" ? frequencyVal : undefined,
+          frequency_unit:
+            reminderType === "recurring" ? frequencyUnit : undefined,
           next_due_date: nextDueDate,
           notes,
           notify_before_days: notifyBeforeDays,
@@ -131,8 +196,10 @@ export default function AddReminderModal({
           title,
           category,
           reminder_type: reminderType,
-          frequency_value: reminderType === "recurring" ? frequencyVal : undefined,
-          frequency_unit: reminderType === "recurring" ? frequencyUnit : undefined,
+          frequency_value:
+            reminderType === "recurring" ? frequencyVal : undefined,
+          frequency_unit:
+            reminderType === "recurring" ? frequencyUnit : undefined,
           next_due_date: nextDueDate,
           notes,
           notify_before_days: notifyBeforeDays,
@@ -141,8 +208,10 @@ export default function AddReminderModal({
       }
       onSuccess();
       onClose();
-    } catch (err: any) {
-      const msg = err?.response?.data?.detail || "Failed to save reminder. Please try again.";
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data
+          ?.detail || "Failed to save reminder. Please try again.";
       setError(msg);
     } finally {
       setLoading(false);
@@ -150,348 +219,254 @@ export default function AddReminderModal({
   };
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true"
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: "rgba(18, 48, 74, 0.6)",
-        backdropFilter: "blur(4px)",
-        zIndex: 9999,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "1rem",
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !loading) onClose();
       }}
-      onClick={onClose}
     >
-      <div className="modal-panel"
-        style={{
-          background: "var(--surface-card, #ffffff)",
-          border: "1px solid var(--border-color, #E3EAF1)",
-          borderRadius: "16px",
-          width: "100%",
-          maxWidth: "580px",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
-          display: "flex",
-          flexDirection: "column",
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div
-          style={{
-            padding: "1.25rem 1.5rem",
-            borderBottom: "1px solid var(--border-color, #E3EAF1)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <div
-              style={{
-                width: "36px",
-                height: "36px",
-                borderRadius: "10px",
-                background: "linear-gradient(135deg, #2168D5, #164B93)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#ffffff",
-              }}
-            >
-              <Bell size={18} />
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[580px]">
+        <DialogHeader className="shrink-0 border-b border-border bg-surface-2/60 px-6 py-4">
+          <div className="flex items-center gap-3 pr-8">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft text-primary">
+              <Bell className="h-4 w-4" aria-hidden="true" />
             </div>
-            <div>
-              <h3 style={{ fontSize: "1.1rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>
+            <div className="min-w-0">
+              <DialogTitle className="text-base">
                 {editReminder ? "Edit Test Reminder" : "Schedule Test Reminder"}
-              </h3>
-              <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0 }}>
+              </DialogTitle>
+              <DialogDescription className="mt-0.5 text-xs">
                 Set up recurring health report tests or one-time date alerts
-              </p>
+              </DialogDescription>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              color: "var(--text-muted)",
-              padding: "0.25rem",
-              borderRadius: "6px",
-            }}
-          >
-            <X size={20} />
-          </button>
-        </div>
+        </DialogHeader>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} style={{ padding: "1.5rem" }}>
-          {error && (
-            <div
-              style={{
-                padding: "0.75rem 1rem",
-                borderRadius: "8px",
-                background: "#FCEEEE",
-                border: "1px solid #F3C7C7",
-                color: "#D95757",
-                fontSize: "0.85rem",
-                marginBottom: "1rem",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.5rem",
-              }}
-            >
-              <AlertCircle size={16} />
-              {error}
+        <form
+          onSubmit={handleSubmit}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+            {error && (
+              <Alert variant="danger">
+                <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
+            {!editReminder && (
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">
+                  Quick Test Presets
+                </Label>
+                <div className="flex flex-wrap gap-1.5">
+                  {COMMON_PRESETS.map((p) => {
+                    const active = title === p.title;
+                    return (
+                      <button
+                        key={p.title}
+                        type="button"
+                        onClick={() => handleSelectPreset(p)}
+                        className={cn(
+                          "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          active
+                            ? "border-primary/40 bg-primary-soft text-primary"
+                            : "border-border bg-surface text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                        )}
+                      >
+                        + {p.title}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="reminder-title">Reminder Title *</Label>
+              <Input
+                id="reminder-title"
+                type="text"
+                placeholder="e.g., Diabetes HbA1c Test, Lipid Panel Report"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+              />
             </div>
-          )}
 
-          {/* Quick Presets */}
-          {!editReminder && (
-            <div style={{ marginBottom: "1.25rem" }}>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: "0.5rem" }}>
-                Quick Test Presets
-              </label>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-                {COMMON_PRESETS.map((p, idx) => (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Reminder Schedule</Label>
+                <div className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] border border-border bg-surface-2 p-1">
                   <button
-                    key={idx}
                     type="button"
-                    onClick={() => handleSelectPreset(p)}
-                    style={{
-                      fontSize: "0.75rem",
-                      padding: "0.35rem 0.65rem",
-                      borderRadius: "20px",
-                      border: "1px solid var(--border-color, #CBD6E2)",
-                      background: title === p.title ? "var(--color-brand-50, #EDF5FF)" : "var(--color-neutral-50, #F5F9FF)",
-                      borderColor: title === p.title ? "var(--primary, #2168D5)" : "var(--border-color, #E5EBF3)",
-                      color: title === p.title ? "var(--color-brand-700, #164B93)" : "var(--text-primary)",
-                      cursor: "pointer",
-                      fontWeight: 500,
-                      transition: "all 0.15s ease",
-                    }}
+                    onClick={() => setReminderType("recurring")}
+                    className={cn(
+                      "inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border-0 py-1.5 text-xs font-medium transition-all cursor-pointer",
+                      reminderType === "recurring"
+                        ? "bg-surface text-primary shadow-sm"
+                        : "bg-transparent text-muted-foreground hover:text-foreground"
+                    )}
                   >
-                    + {p.title}
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Recurring
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setReminderType("one_time")}
+                    className={cn(
+                      "inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border-0 py-1.5 text-xs font-medium transition-all cursor-pointer",
+                      reminderType === "one_time"
+                        ? "bg-surface text-primary shadow-sm"
+                        : "bg-transparent text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                    One-time
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
 
-          {/* Title */}
-          <div style={{ marginBottom: "1.25rem" }}>
-            <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-              Reminder Title *
-            </label>
-            <input
-              type="text"
-              className="input"
-              placeholder="e.g., Diabetes HbA1c Test, Lipid Panel Report"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #CBD6E2)" }}
-              required
-            />
-          </div>
-
-          {/* Type Toggle & Category */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.25rem" }}>
-            <div>
-              <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-                Reminder Schedule
-              </label>
-              <div style={{ display: "flex", gap: "0.35rem", background: "var(--color-neutral-100, #EEF3F8)", padding: "0.25rem", borderRadius: "8px" }}>
-                <button
-                  type="button"
-                  onClick={() => setReminderType("recurring")}
-                  style={{
-                    flex: 1,
-                    padding: "0.4rem",
-                    borderRadius: "6px",
-                    border: "none",
-                    background: reminderType === "recurring" ? "#ffffff" : "transparent",
-                    boxShadow: reminderType === "recurring" ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
-                    fontWeight: reminderType === "recurring" ? 600 : 500,
-                    fontSize: "0.8rem",
-                    color: reminderType === "recurring" ? "var(--primary, #2168D5)" : "var(--text-secondary)",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "0.35rem",
-                  }}
+              <div className="space-y-1.5">
+                <Label htmlFor="reminder-category">Category</Label>
+                <Select
+                  id="reminder-category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
                 >
-                  <RefreshCw size={13} />
-                  Recurring
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReminderType("one_time")}
-                  style={{
-                    flex: 1,
-                    padding: "0.4rem",
-                    borderRadius: "6px",
-                    border: "none",
-                    background: reminderType === "one_time" ? "#ffffff" : "transparent",
-                    boxShadow: reminderType === "one_time" ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
-                    fontWeight: reminderType === "one_time" ? 600 : 500,
-                    fontSize: "0.8rem",
-                    color: reminderType === "one_time" ? "var(--primary, #2168D5)" : "var(--text-secondary)",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "0.35rem",
-                  }}
-                >
-                  <Calendar size={13} />
-                  One-time
-                </button>
+                  <option value="diabetes">Diabetes &amp; Glucose</option>
+                  <option value="blood_test">Blood &amp; CBC</option>
+                  <option value="lipid">Lipid &amp; Heart</option>
+                  <option value="thyroid">Thyroid Panel</option>
+                  <option value="doctor_visit">
+                    Doctor Visit &amp; Consultation
+                  </option>
+                  <option value="other">Other Health Test</option>
+                </Select>
               </div>
             </div>
 
-            <div>
-              <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-                Category
-              </label>
-              <select
-                className="input"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #CBD6E2)" }}
-              >
-                <option value="diabetes">Diabetes & Glucose</option>
-                <option value="blood_test">Blood & CBC</option>
-                <option value="lipid">Lipid & Heart</option>
-                <option value="thyroid">Thyroid Panel</option>
-                <option value="doctor_visit">Doctor Visit & Consultation</option>
-                <option value="other">Other Health Test</option>
-              </select>
-            </div>
-          </div>
+            {reminderType === "recurring" && (
+              <div className="space-y-2.5 rounded-[var(--radius-lg)] border border-primary/20 bg-primary-soft p-3.5">
+                <Label className="text-xs font-semibold text-primary">
+                  Repeat Frequency
+                </Label>
+                <div className="flex items-center gap-2.5">
+                  <span className="text-xs text-muted-foreground">Every</span>
+                  <div className="w-20">
+                    <Input
+                      type="number"
+                      min={1}
+                      max={99}
+                      aria-label="Repeat interval"
+                      value={frequencyVal}
+                      onChange={(e) =>
+                        setFrequencyVal(parseInt(e.target.value, 10) || 1)
+                      }
+                      className="text-center font-mono font-semibold"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <Select
+                      aria-label="Repeat unit"
+                      value={frequencyUnit}
+                      onChange={(e) => setFrequencyUnit(e.target.value)}
+                    >
+                      <option value="days">Days</option>
+                      <option value="weeks">Weeks</option>
+                      <option value="months">Months</option>
+                      <option value="years">Years</option>
+                    </Select>
+                  </div>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  When marked completed, the next due date automatically shifts
+                  forward by {frequencyVal} {frequencyUnit}.
+                </p>
+              </div>
+            )}
 
-          {/* Frequency (for Recurring) */}
-          {reminderType === "recurring" && (
-            <div style={{ marginBottom: "1.25rem", padding: "0.85rem 1rem", background: "var(--color-brand-50, #EDF5FF)", borderRadius: "10px", border: "1px solid var(--color-brand-100, #DAEAFE)" }}>
-              <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--color-brand-800, #164B93)", display: "block", marginBottom: "0.5rem" }}>
-                Repeat Frequency
-              </label>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                <span style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>Every</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={99}
-                  value={frequencyVal}
-                  onChange={(e) => setFrequencyVal(parseInt(e.target.value) || 1)}
-                  style={{ width: "70px", padding: "0.45rem 0.6rem", borderRadius: "6px", border: "1px solid var(--border-color, #CBD6E2)", textAlign: "center", fontWeight: 600 }}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="reminder-due-date">
+                  {reminderType === "recurring"
+                    ? "First / Next Due Date *"
+                    : "Target Test Date *"}
+                </Label>
+                <Input
+                  id="reminder-due-date"
+                  type="date"
+                  value={nextDueDate}
+                  onChange={(e) => setNextDueDate(e.target.value)}
+                  required
+                  className="font-mono"
                 />
-                <select
-                  value={frequencyUnit}
-                  onChange={(e) => setFrequencyUnit(e.target.value)}
-                  style={{ flex: 1, padding: "0.45rem 0.6rem", borderRadius: "6px", border: "1px solid var(--border-color, #CBD6E2)" }}
-                >
-                  <option value="days">Days</option>
-                  <option value="weeks">Weeks</option>
-                  <option value="months">Months</option>
-                  <option value="years">Years</option>
-                </select>
               </div>
-              <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.4rem", marginBottom: 0 }}>
-                When marked completed, the next due date automatically shifts forward by {frequencyVal} {frequencyUnit}.
-              </p>
+
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="reminder-notify"
+                  className="flex items-center gap-1.5"
+                >
+                  <Clock
+                    className="h-3.5 w-3.5 text-primary"
+                    aria-hidden="true"
+                  />
+                  When to Notify *
+                </Label>
+                <Select
+                  id="reminder-notify"
+                  value={notifyBeforeDays}
+                  onChange={(e) =>
+                    setNotifyBeforeDays(parseInt(e.target.value, 10) || 0)
+                  }
+                >
+                  <option value={1}>1 day before (Default)</option>
+                  <option value={0}>On the due date (Same day)</option>
+                  <option value={2}>2 days before</option>
+                  <option value={3}>3 days before</option>
+                  <option value={7}>1 week before (7 days)</option>
+                  <option value={14}>2 weeks before (14 days)</option>
+                </Select>
+              </div>
             </div>
-          )}
 
-          {/* Next Due Date */}
-          <div style={{ marginBottom: "1.25rem" }}>
-            <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-              {reminderType === "recurring" ? "First / Next Due Date *" : "Target Test Date *"}
-            </label>
-            <input
-              type="date"
-              className="input"
-              value={nextDueDate}
-              onChange={(e) => setNextDueDate(e.target.value)}
-              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #CBD6E2)" }}
-              required
-            />
+            <div className="space-y-1.5">
+              <Label htmlFor="reminder-notes">
+                Notes &amp; Fasting / Prep Instructions (Optional)
+              </Label>
+              <Textarea
+                id="reminder-notes"
+                rows={2}
+                placeholder="e.g. 10-hour fasting required, take report to Dr. Smith..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
           </div>
 
-          {/* When to Notify / Alert Lead Time */}
-          <div style={{ marginBottom: "1.25rem" }}>
-            <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.35rem" }}>
-              <Clock size={14} color="var(--color-brand-600)" /> When to Notify (Email Alert Timing) *
-            </label>
-            <select
-              className="input"
-              value={notifyBeforeDays}
-              onChange={(e) => setNotifyBeforeDays(parseInt(e.target.value) || 0)}
-              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #CBD6E2)" }}
-            >
-              <option value={1}>1 day before (Default)</option>
-              <option value={0}>On the due date (Same day)</option>
-              <option value={2}>2 days before</option>
-              <option value={3}>3 days before</option>
-              <option value={7}>1 week before (7 days)</option>
-              <option value={14}>2 weeks before (14 days)</option>
-            </select>
-            <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.35rem", marginBottom: 0 }}>
-              You will receive an email reminder {notifyBeforeDays === 0 ? "on the target test date." : `${notifyBeforeDays} day${notifyBeforeDays > 1 ? "s" : ""} prior to the target test date.`}
-            </p>
-          </div>
-
-          {/* Notes */}
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-              Notes & Fasting / Prep Instructions (Optional)
-            </label>
-            <textarea
-              className="input"
-              rows={2}
-              placeholder="e.g. 10-hour fasting required, take report to Dr. Smith..."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              style={{ width: "100%", padding: "0.6rem 0.8rem", borderRadius: "8px", border: "1px solid var(--border-color, #CBD6E2)", resize: "vertical" }}
-            />
-          </div>
-
-          {/* Footer Actions */}
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", borderTop: "1px solid var(--border-color, #E3EAF1)", paddingTop: "1rem" }}>
-            <button
+          <DialogFooter className="shrink-0 border-t border-border bg-surface px-6 py-4">
+            <Button
               type="button"
-              className="btn btn-secondary"
+              variant="secondary"
               onClick={onClose}
               disabled={loading}
             >
               Cancel
-            </button>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={loading}
-              style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}
-            >
-              {loading ? (
-                "Saving..."
-              ) : editReminder ? (
-                "Save Changes"
-              ) : (
-                <>
-                  <Plus size={16} /> Set Reminder
-                </>
+            </Button>
+            <Button type="submit" variant="primary" isLoading={loading}>
+              {!loading && !editReminder && (
+                <Plus className="h-4 w-4" aria-hidden="true" />
               )}
-            </button>
-          </div>
+              {loading
+                ? "Saving..."
+                : editReminder
+                  ? "Save Changes"
+                  : "Set Reminder"}
+            </Button>
+          </DialogFooter>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
