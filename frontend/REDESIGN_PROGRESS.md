@@ -16,7 +16,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 7 — Dashboard part 2 (needs attention, meds, reminders, AI insight, recent records)
 - [x] 8 — Records
 - [x] 9 — Timeline
-- [ ] 10 — Health Metrics + AddMetricModal
+- [x] 10 — Health Metrics + AddMetricModal
 - [ ] 11 — Medications + AddMedicationModal + ScanMedicineModal
 - [ ] 12 — Reminders + AddReminderModal
 - [ ] 13 — AI Assistant
@@ -102,3 +102,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
   - `timelineApi.get({ page, page_size: 20 })` and `TimelineEvent` (`document_id`, `metric_id`, `event_type`) currently emit `document_*`, `metric_*`, and `account_created` events on `/timeline`; event-type chips (`Records`, `Metrics`, `Medications`, `Reminders`, `AI notes`, plus `Account` when present) and date-range filters run client-side on loaded events without changing API parameters (Hard Rule 1).
   - Added visible `error` + retry `<Alert>` handling where the previous `/timeline` page silently swallowed `timelineApi.get` errors.
   - `npx next build --webpack` ran with `BypassSandbox: true` after sandbox `.next/` `mkdir` hit `EPERM`.
+- **Task 10 — Noticed:**
+  - Previous `/metrics` passed `category` directly to `metricsApi.list({ category })`, which hid all category tabs whenever a category was selected; switched to loading all metrics once and filtering category tabs client-side, plus enriching cards via `metricsApi.getSeries` (`Promise.allSettled`) for sparklines and `detectSuddenChange`.
+  - Replaced `window.confirm()` / `window.alert()` on `/metrics/[id]` with a `Dialog` confirmation and `sonner` `toast` + local `<Toaster />` (can be centralized in `layout.tsx` / `AppLayout.tsx` in Task 16), and replaced `🚨`/`⚠️`/`⚡` emojis in detail alerts/`AddMetricModal` + stripped emojis from `detectSuddenChange` output per Hard Rule 7 (`healthRanges.ts` left untouched).
+  - First sandbox `npx next build --webpack` hit transient `.next/` `mkdir` `EPERM`; retry in sandbox passed (16/16 routes).
