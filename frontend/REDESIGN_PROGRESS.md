@@ -17,7 +17,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 8 — Records
 - [x] 9 — Timeline
 - [x] 10 — Health Metrics + AddMetricModal
-- [ ] 11 — Medications + AddMedicationModal + ScanMedicineModal
+- [x] 11 — Medications + AddMedicationModal + ScanMedicineModal
 - [ ] 12 — Reminders + AddReminderModal
 - [ ] 13 — AI Assistant
 - [ ] 14 — Settings
@@ -106,3 +106,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
   - Previous `/metrics` passed `category` directly to `metricsApi.list({ category })`, which hid all category tabs whenever a category was selected; switched to loading all metrics once and filtering category tabs client-side, plus enriching cards via `metricsApi.getSeries` (`Promise.allSettled`) for sparklines and `detectSuddenChange`.
   - Replaced `window.confirm()` / `window.alert()` on `/metrics/[id]` with a `Dialog` confirmation and `sonner` `toast` + local `<Toaster />` (can be centralized in `layout.tsx` / `AppLayout.tsx` in Task 16), and replaced `🚨`/`⚠️`/`⚡` emojis in detail alerts/`AddMetricModal` + stripped emojis from `detectSuddenChange` output per Hard Rule 7 (`healthRanges.ts` left untouched).
   - First sandbox `npx next build --webpack` hit transient `.next/` `mkdir` `EPERM`; retry in sandbox passed (16/16 routes).
+- **Task 11 — Noticed:**
+  - `medicationsApi.list` does not return daily dose-log taken/missed records, so `MedicationCard` renders `frequency` as schedule pills without fabricating taken/missed states (Hard Rule 6).
+  - Switched `/medications` to load `medicationsApi.list()` once and filter `Active` / `Past` tabs and condition chips client-side; replaced `window.confirm()` / `window.alert()` with `Dialog` confirmations and `sonner` `toast` + local `<Toaster />`.
+  - `npx next build --webpack` ran with `BypassSandbox: true` after 3 sandbox `.next/` `mkdir` `EPERM` failures.

@@ -1,118 +1,123 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
-import AppLayout from "@/components/AppLayout";
+import { AlertCircle, Camera, Pill, Plus } from "lucide-react";
+import { toast } from "sonner";
 import AddMedicationModal from "@/components/AddMedicationModal";
+import AppLayout from "@/components/AppLayout";
 import ScanMedicineModal from "@/components/ScanMedicineModal";
-import { medicationsApi } from "@/lib/api";
+import { MedicationCard } from "@/components/medications/MedicationCard";
 import {
-  Pill,
-  Plus,
-  CheckCircle,
-  Clock,
-  Edit2,
-  Trash2,
-  User,
-  Camera,
-  Sparkles,
-  FlaskConical,
-  Building2,
-  PackageCheck,
-} from "lucide-react";
-import { format } from "date-fns";
+  CONDITION_CATEGORIES,
+  type MedicationItem,
+} from "@/components/medications/types";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  PageHeader,
+  Skeleton,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  Toaster,
+} from "@/components/ui";
+import { medicationsApi } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import { cn } from "@/lib/utils";
 
-interface Medication {
-  id: string;
-  name: string;
-  category: string;
-  dosage: string;
-  frequency: string;
-  status: string;
-  started_at: string | null;
-  ended_at: string | null;
-  prescribing_doctor: string | null;
-  generic_name?: string | null;
-  manufacturer?: string | null;
-  packaging_info?: string | null;
-  notes: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-const CATEGORY_LABELS: Record<string, string> = {
-  all: "All Conditions",
-  diabetes: "Diabetes",
-  lipid: "Cholesterol",
-  vital: "Blood Pressure",
-  thyroid: "Thyroid",
-  vitamin: "Vitamins",
-  kidney: "Kidney",
-  other: "Other",
-};
-
-const CATEGORY_COLORS: Record<string, { bg: string; border: string; text: string }> = {
-  diabetes: { bg: "#FDF5E8", border: "#F5D9A8", text: "#8A5A12" },
-  lipid: { bg: "#EDF2F8", border: "#D3DEEA", text: "#2C4466" },
-  vital: { bg: "#E6F7F2", border: "#A8DFCB", text: "#0C6244" },
-  thyroid: { bg: "#EDF5FF", border: "#B3D4FC", text: "#164B93" },
-  vitamin: { bg: "#F0F7EA", border: "#D4E8C4", text: "#3F6127" },
-  kidney: { bg: "#FCEEEE", border: "#F3C7C7", text: "#A33A3A" },
-  other: { bg: "#EEF3F8", border: "#E3EAF1", text: "#556477" },
-};
+type StatusTab = "active" | "past";
 
 export default function MedicationsPage() {
   const { user, isLoading } = useAuth();
   const router = useRouter();
-  const [medications, setMedications] = useState<Medication[]>([]);
+
+  const [medications, setMedications] = useState<MedicationItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [statusTab, setStatusTab] = useState<StatusTab>("active");
   const [activeCategory, setActiveCategory] = useState<string>("all");
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isScanModalOpen, setIsScanModalOpen] = useState(false);
-  const [editingMedication, setEditingMedication] = useState<Medication | null>(null);
+  const [editingMedication, setEditingMedication] =
+    useState<MedicationItem | null>(null);
+
+  const [statusConfirmMed, setStatusConfirmMed] =
+    useState<MedicationItem | null>(null);
+  const [deleteConfirmMed, setDeleteConfirmMed] =
+    useState<MedicationItem | null>(null);
+  const [actionBusy, setActionBusy] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !user) router.replace("/auth/login");
   }, [user, isLoading, router]);
 
   const loadMedications = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      const res = await medicationsApi.list({ category: activeCategory === "all" ? undefined : activeCategory });
+      const res = await medicationsApi.list();
       setMedications(res.data || []);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setError("We couldn't load your medications right now. Please try again.");
     } finally {
       setLoading(false);
     }
-  }, [activeCategory]);
+  }, []);
 
   useEffect(() => {
-    if (user) loadMedications();
+    if (user) {
+      loadMedications();
+    }
   }, [user, loadMedications]);
 
-  const handleToggleStatus = async (med: Medication) => {
-    const newStatus = med.status === "active" ? "discontinued" : "active";
-    const actionLabel = newStatus === "discontinued" ? "discontinue" : "reactivate";
-    if (!confirm(`Are you sure you want to ${actionLabel} ${med.name}?`)) return;
+  const handleConfirmToggleStatus = async () => {
+    if (!statusConfirmMed) return;
+    const newStatus =
+      statusConfirmMed.status === "active" ? "discontinued" : "active";
+    setActionBusy(true);
     try {
-      await medicationsApi.update(med.id, { status: newStatus });
+      await medicationsApi.update(statusConfirmMed.id, { status: newStatus });
+      toast.success(
+        newStatus === "discontinued"
+          ? `${statusConfirmMed.name} moved to Past.`
+          : `${statusConfirmMed.name} reactivated.`
+      );
+      setStatusConfirmMed(null);
       loadMedications();
     } catch {
-      alert("Failed to update medication status");
+      toast.error("Failed to update medication status.");
+    } finally {
+      setActionBusy(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to remove this medication entry?")) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteConfirmMed) return;
+    setActionBusy(true);
     try {
-      await medicationsApi.delete(id);
+      await medicationsApi.delete(deleteConfirmMed.id);
+      toast.success(`${deleteConfirmMed.name} removed.`);
+      setDeleteConfirmMed(null);
       loadMedications();
     } catch {
-      alert("Failed to delete medication entry");
+      toast.error("Failed to delete medication entry.");
+    } finally {
+      setActionBusy(false);
     }
   };
 
-  const handleOpenEdit = (med: Medication) => {
+  const handleOpenEdit = (med: MedicationItem) => {
     setEditingMedication(med);
     setIsModalOpen(true);
   };
@@ -122,157 +127,227 @@ export default function MedicationsPage() {
     setIsModalOpen(true);
   };
 
-  if (isLoading || !user) return null;
+  const categoryFiltered = useMemo(() => {
+    if (activeCategory === "all") return medications;
+    return medications.filter((m) => m.category === activeCategory);
+  }, [medications, activeCategory]);
 
-  const activeMeds = medications.filter((m) => m.status === "active");
-  const discontinuedMeds = medications.filter((m) => m.status === "discontinued");
+  const activeMeds = useMemo(
+    () => categoryFiltered.filter((m) => m.status === "active"),
+    [categoryFiltered]
+  );
+
+  const pastMeds = useMemo(
+    () => categoryFiltered.filter((m) => m.status !== "active"),
+    [categoryFiltered]
+  );
+
+  const visibleMeds = statusTab === "active" ? activeMeds : pastMeds;
+
+  if (isLoading || !user) return null;
 
   return (
     <AppLayout>
-      <div className="page" style={{ maxWidth: "1100px" }}>
-        {/* Header */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.75rem", flexWrap: "wrap", gap: "1rem" }}>
-          <div>
-            <h1 className="text-h2" style={{ marginBottom: "0.25rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <Pill size={24} color="var(--color-brand-600)" /> Medications & Prescriptions
-            </h1>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem", margin: 0 }}>
-              Track daily medicines, active chemical formulas, and exact packet details for seamless refills.
-            </p>
-          </div>
-          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-            <button
-              className="btn"
-              onClick={() => setIsScanModalOpen(true)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "0.5rem",
-                backgroundColor: "#E8F6F1",
-                color: "#0E6B50",
-                border: "1px solid #B5E3D4",
-                fontWeight: 600,
-              }}
-            >
-              <Camera size={16} color="#128A67" /> Scan Medicine Packet <Sparkles size={14} color="#159B78" />
-            </button>
-            <button className="btn btn-primary" onClick={handleOpenNew} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <Plus size={16} /> Add Medication
-            </button>
-          </div>
-        </div>
-
-        {/* Condition Filter Tabs */}
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1.75rem" }}>
-          {Object.entries(CATEGORY_LABELS).map(([catKey, label]) => {
-            const isActive = activeCategory === catKey;
-            return (
-              <button
-                key={catKey}
-                onClick={() => setActiveCategory(catKey)}
-                style={{
-                  padding: "0.45rem 0.9rem", borderRadius: "20px", fontSize: "0.8rem", fontWeight: 600,
-                  border: isActive ? "1px solid var(--color-brand-600)" : "1px solid var(--border-color)",
-                  backgroundColor: isActive ? "var(--color-brand-50)" : "#ffffff",
-                  color: isActive ? "var(--color-brand-700)" : "var(--text-secondary)",
-                  cursor: "pointer", transition: "all 0.15s ease",
-                }}
+      <div className="mx-auto max-w-6xl space-y-6">
+        <PageHeader
+          title="Medications"
+          description="Track active prescriptions, dosages, chemical formulas, and refill details."
+          actions={
+            <>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setIsScanModalOpen(true)}
               >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+                <Camera className="h-4 w-4" aria-hidden="true" />
+                Scan medicine
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={handleOpenNew}
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add medication
+              </Button>
+            </>
+          }
+        />
 
         {loading ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "1rem" }}>
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="skeleton" style={{ height: "160px", borderRadius: "16px" }} />
-            ))}
-          </div>
-        ) : medications.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-state-icon"><Pill size={28} /></div>
-            <div className="empty-state-title">No medications logged</div>
-            <p className="empty-state-desc">
-              Scan your medicine box/strip image or manually track your active prescriptions and supplements.
-            </p>
-            <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", marginTop: "1rem" }}>
-              <button
-                className="btn"
-                onClick={() => setIsScanModalOpen(true)}
-                style={{
-                  backgroundColor: "#E8F6F1",
-                  color: "#0E6B50",
-                  border: "1px solid #B5E3D4",
-                  fontWeight: 600,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.4rem",
-                }}
-              >
-                <Camera size={16} /> Scan Medicine Box
-              </button>
-              <button className="btn btn-primary" onClick={handleOpenNew}>
-                + Add Manually
-              </button>
+          <div
+            className="space-y-5"
+            aria-busy="true"
+            aria-label="Loading medications"
+          >
+            <Skeleton className="h-10 w-56 rounded-[var(--radius-lg)]" />
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="rounded-[var(--radius-lg)] border border-border bg-surface p-5 space-y-4"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="h-9 w-9 rounded-[var(--radius-md)]" />
+                      <div className="space-y-1.5">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-3 w-20" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-5 w-16 rounded-[var(--radius-sm)]" />
+                  </div>
+                  <Skeleton className="h-6 w-40" />
+                  <Skeleton className="h-4 w-28" />
+                </div>
+              ))}
             </div>
           </div>
-        ) : (
-          <div>
-            {/* Active Medications Section */}
-            {activeMeds.length > 0 && (
-              <div style={{ marginBottom: "2.5rem" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
-                  <span style={{
-                    width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#159B78"
-                  }} />
-                  <h2 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>
-                    Active Medications ({activeMeds.length})
-                  </h2>
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(330px, 1fr))", gap: "1.25rem" }}>
-                  {activeMeds.map((med) => (
-                    <MedicationCard
-                      key={med.id}
-                      med={med}
-                      onEdit={() => handleOpenEdit(med)}
-                      onToggleStatus={() => handleToggleStatus(med)}
-                      onDelete={() => handleDelete(med.id)}
-                    />
-                  ))}
-                </div>
+        ) : error ? (
+          <Alert variant="danger">
+            <AlertCircle className="h-4 w-4" aria-hidden="true" />
+            <AlertTitle>Unable to load medications</AlertTitle>
+            <AlertDescription className="space-y-3">
+              <p>{error}</p>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={loadMedications}
+              >
+                Try again
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : medications.length === 0 ? (
+          <EmptyState
+            size="lg"
+            icon={<Pill className="h-5 w-5" />}
+            title="No medications logged"
+            description="Scan your medicine box or strip image, or manually add your active prescriptions and supplements."
+            action={
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setIsScanModalOpen(true)}
+                >
+                  <Camera className="h-4 w-4" aria-hidden="true" />
+                  Scan medicine
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={handleOpenNew}
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Add medication
+                </Button>
               </div>
-            )}
+            }
+          />
+        ) : (
+          <div className="space-y-5">
+            {/* Active / Past Tabs + Condition Filter Chips */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <Tabs
+                defaultValue="active"
+                value={statusTab}
+                onValueChange={(v) => setStatusTab(v as StatusTab)}
+                className="w-fit"
+              >
+                <TabsList>
+                  <TabsTrigger value="active">
+                    Active ({activeMeds.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="past">
+                    Past ({pastMeds.length})
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
 
-            {/* Discontinued Medications Section */}
-            {discontinuedMeds.length > 0 && (
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
-                  <span style={{
-                    width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#8492A6"
-                  }} />
-                  <h2 style={{ fontSize: "1rem", fontWeight: 700, margin: 0, color: "var(--text-secondary)" }}>
-                    Discontinued / Past Medications ({discontinuedMeds.length})
-                  </h2>
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(330px, 1fr))", gap: "1.25rem" }}>
-                  {discontinuedMeds.map((med) => (
-                    <MedicationCard
-                      key={med.id}
-                      med={med}
-                      onEdit={() => handleOpenEdit(med)}
-                      onToggleStatus={() => handleToggleStatus(med)}
-                      onDelete={() => handleDelete(med.id)}
-                    />
-                  ))}
-                </div>
+              <div
+                role="group"
+                aria-label="Filter by condition"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                {CONDITION_CATEGORIES.map((cat) => {
+                  const active = activeCategory === cat.value;
+                  return (
+                    <button
+                      key={cat.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setActiveCategory(cat.value)}
+                      className={cn(
+                        "rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        active
+                          ? "border-primary/30 bg-primary-soft text-primary"
+                          : "border-border bg-surface text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                      )}
+                    >
+                      {cat.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {visibleMeds.length === 0 ? (
+              <EmptyState
+                size="md"
+                icon={<Pill className="h-5 w-5" />}
+                title={
+                  statusTab === "active"
+                    ? "No active medications"
+                    : "No past medications"
+                }
+                description={
+                  activeCategory !== "all"
+                    ? "No medications match the selected condition filter in this tab."
+                    : statusTab === "active"
+                      ? "Add a medication or scan a medicine packet to start tracking."
+                      : "Discontinued medications will appear here."
+                }
+                action={
+                  activeCategory !== "all" ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setActiveCategory("all")}
+                    >
+                      Show all conditions
+                    </Button>
+                  ) : statusTab === "active" ? (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={handleOpenNew}
+                    >
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      Add medication
+                    </Button>
+                  ) : undefined
+                }
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {visibleMeds.map((med) => (
+                  <MedicationCard
+                    key={med.id}
+                    medication={med}
+                    onEdit={() => handleOpenEdit(med)}
+                    onToggleStatus={() => setStatusConfirmMed(med)}
+                    onDelete={() => setDeleteConfirmMed(med)}
+                  />
+                ))}
               </div>
             )}
           </div>
         )}
 
-        {/* Add/Edit Modal */}
         <AddMedicationModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
@@ -281,151 +356,92 @@ export default function MedicationsPage() {
           onOpenScan={() => setIsScanModalOpen(true)}
         />
 
-        {/* AI Scan & Confirmation Modal */}
         <ScanMedicineModal
           isOpen={isScanModalOpen}
           onClose={() => setIsScanModalOpen(false)}
           onSuccess={loadMedications}
         />
+
+        {/* Status change confirmation Dialog */}
+        <Dialog
+          open={Boolean(statusConfirmMed)}
+          onOpenChange={(open) => {
+            if (!open && !actionBusy) setStatusConfirmMed(null);
+          }}
+        >
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {statusConfirmMed?.status === "active"
+                  ? "Mark medication as past?"
+                  : "Reactivate medication?"}
+              </DialogTitle>
+              <DialogDescription>
+                {statusConfirmMed &&
+                  (statusConfirmMed.status === "active"
+                    ? `${statusConfirmMed.name} will be moved to the Past tab.`
+                    : `${statusConfirmMed.name} will be moved back to Active medications.`)}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setStatusConfirmMed(null)}
+                disabled={actionBusy}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={handleConfirmToggleStatus}
+                isLoading={actionBusy}
+              >
+                Confirm
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete confirmation Dialog */}
+        <Dialog
+          open={Boolean(deleteConfirmMed)}
+          onOpenChange={(open) => {
+            if (!open && !actionBusy) setDeleteConfirmMed(null);
+          }}
+        >
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Delete medication?</DialogTitle>
+              <DialogDescription>
+                {deleteConfirmMed &&
+                  `This will permanently remove ${deleteConfirmMed.name} from your medication list.`}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setDeleteConfirmMed(null)}
+                disabled={actionBusy}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={handleConfirmDelete}
+                isLoading={actionBusy}
+              >
+                {actionBusy ? "Deleting..." : "Delete"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Toaster position="bottom-right" />
       </div>
     </AppLayout>
   );
 }
-
-function MedicationCard({
-  med,
-  onEdit,
-  onToggleStatus,
-  onDelete,
-}: {
-  med: Medication;
-  onEdit: () => void;
-  onToggleStatus: () => void;
-  onDelete: () => void;
-}) {
-  const catStyle = CATEGORY_COLORS[med.category] || CATEGORY_COLORS.other;
-  const isDiscontinued = med.status === "discontinued";
-
-  return (
-    <div className="card" style={{
-      padding: "1.25rem", borderRadius: "14px",
-      borderLeft: `4px solid ${isDiscontinued ? "#8492A6" : catStyle.text}`,
-      opacity: isDiscontinued ? 0.75 : 1, transition: "all 0.2s ease"
-    }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.6rem" }}>
-        <div>
-          <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>
-            {med.name}
-          </h3>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginTop: "0.25rem", flexWrap: "wrap" }}>
-            <span style={{
-              fontSize: "0.7rem", fontWeight: 700, padding: "0.15rem 0.55rem", borderRadius: "12px",
-              backgroundColor: catStyle.bg, border: `1px solid ${catStyle.border}`, color: catStyle.text,
-              textTransform: "capitalize"
-            }}>
-              {med.category}
-            </span>
-            <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-secondary)" }}>
-              {med.dosage}
-            </span>
-          </div>
-        </div>
-
-        <button
-          onClick={onToggleStatus}
-          title={isDiscontinued ? "Reactivate medication" : "Mark as discontinued"}
-          style={{
-            fontSize: "0.7rem", fontWeight: 700, padding: "0.2rem 0.55rem", borderRadius: "12px",
-            backgroundColor: isDiscontinued ? "#EDF2F9" : "#E6F7F2",
-            color: isDiscontinued ? "#748399" : "#0C6244",
-            border: `1px solid ${isDiscontinued ? "#C4D0E0" : "#A8DFCB"}`,
-            cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "0.3rem"
-          }}
-        >
-          {isDiscontinued ? "Stopped" : "Active"}
-        </button>
-      </div>
-
-      {/* Generic Active Composition */}
-      {med.generic_name && (
-        <div style={{
-          fontSize: "0.76rem", color: "#164B93", backgroundColor: "#EDF5FF",
-          padding: "0.3rem 0.55rem", borderRadius: "6px", marginBottom: "0.6rem",
-          display: "flex", alignItems: "center", gap: "0.35rem"
-        }}>
-          <FlaskConical size={12} color="#2168D5" />
-          <span>Composition: <strong>{med.generic_name}</strong></span>
-        </div>
-      )}
-
-      <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
-        <Clock size={13} color="var(--primary)" />
-        <span>Schedule: <strong>{med.frequency}</strong></span>
-      </div>
-
-      {/* Manufacturer & Packaging Details for Refills */}
-      {(med.manufacturer || med.packaging_info) && (
-        <div style={{
-          fontSize: "0.75rem", color: "var(--text-secondary)", marginBottom: "0.5rem",
-          display: "flex", gap: "0.75rem", flexWrap: "wrap"
-        }}>
-          {med.manufacturer && (
-            <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-              <Building2 size={12} color="#748399" /> Mfr: <strong>{med.manufacturer}</strong>
-            </span>
-          )}
-          {med.packaging_info && (
-            <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-              <PackageCheck size={12} color="#748399" /> Pack: <strong>{med.packaging_info}</strong>
-            </span>
-          )}
-        </div>
-      )}
-
-      {med.prescribing_doctor && (
-        <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
-          <User size={12} />
-          <span>Doctor: {med.prescribing_doctor}</span>
-        </div>
-      )}
-
-      {med.notes && (
-        <div style={{
-          fontSize: "0.75rem", color: "var(--text-secondary)", background: "var(--color-neutral-50)",
-          padding: "0.4rem 0.6rem", borderRadius: "6px", marginBottom: "0.75rem", borderLeft: "2px solid var(--border-color)"
-        }}>
-          {med.notes}
-        </div>
-      )}
-
-      <div style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        borderTop: "1px solid var(--border-color)", paddingTop: "0.6rem", marginTop: "0.5rem"
-      }}>
-        <span style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>
-          {med.started_at ? `Started ${format(new Date(med.started_at), "MMM d, yyyy")}` : "Date unknown"}
-        </span>
-
-        <div style={{ display: "flex", gap: "0.35rem" }}>
-          <button
-            title="Edit medication"
-            className="btn btn-ghost btn-sm"
-            style={{ padding: "0.25rem 0.4rem" }}
-            onClick={onEdit}
-          >
-            <Edit2 size={13} color="var(--color-brand-600)" />
-          </button>
-          <button
-            title="Delete medication"
-            className="btn btn-ghost btn-sm"
-            style={{ padding: "0.25rem 0.4rem" }}
-            onClick={onDelete}
-          >
-            <Trash2 size={13} color="#D95757" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-

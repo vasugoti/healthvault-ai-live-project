@@ -1,23 +1,31 @@
 "use client";
-import { useState, useEffect } from "react";
-import { medicationsApi } from "@/lib/api";
-import { Pill, Calendar, X, Edit2, Plus, UserCheck, Camera, Sparkles } from "lucide-react";
 
-interface MedicationItem {
-  id: string;
-  name: string;
-  category: string;
-  dosage: string;
-  frequency: string;
-  status: string;
-  started_at: string | null;
-  ended_at: string | null;
-  prescribing_doctor: string | null;
-  generic_name?: string | null;
-  manufacturer?: string | null;
-  packaging_info?: string | null;
-  notes: string | null;
-}
+import { useEffect, useState } from "react";
+import {
+  AlertCircle,
+  Camera,
+  Edit2,
+  Pill,
+  Sparkles,
+} from "lucide-react";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Label,
+  Select,
+  Separator,
+} from "@/components/ui";
+import { medicationsApi } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import type { MedicationItem } from "./medications/types";
 
 interface AddMedicationModalProps {
   isOpen: boolean;
@@ -28,17 +36,83 @@ interface AddMedicationModalProps {
 }
 
 const COMMON_MEDICATIONS = [
-  { name: "Metformin", category: "diabetes", dosage: "500 mg", frequency: "Twice Daily (After Meals)", generic_name: "Metformin Hydrochloride" },
-  { name: "Glimepiride", category: "diabetes", dosage: "1 mg", frequency: "Once Daily (Before Breakfast)", generic_name: "Glimepiride" },
-  { name: "Januvia (Sitagliptin)", category: "diabetes", dosage: "100 mg", frequency: "Once Daily", generic_name: "Sitagliptin Phosphate" },
-  { name: "Atorvastatin", category: "lipid", dosage: "10 mg", frequency: "Once Daily (At Bedtime)", generic_name: "Atorvastatin Calcium" },
-  { name: "Rosuvastatin", category: "lipid", dosage: "10 mg", frequency: "Once Daily", generic_name: "Rosuvastatin Calcium" },
-  { name: "Amlodipine", category: "vital", dosage: "5 mg", frequency: "Once Daily (Morning)", generic_name: "Amlodipine Besylate" },
-  { name: "Telmisartan", category: "vital", dosage: "40 mg", frequency: "Once Daily", generic_name: "Telmisartan" },
-  { name: "Levothyroxine", category: "thyroid", dosage: "50 mcg", frequency: "Once Daily (Empty Stomach)", generic_name: "Levothyroxine Sodium" },
-  { name: "Vitamin D3", category: "vitamin", dosage: "60,000 IU", frequency: "Once Weekly", generic_name: "Cholecalciferol" },
-  { name: "Vitamin B12", category: "vitamin", dosage: "1,500 mcg", frequency: "Once Daily", generic_name: "Methylcobalamin" },
+  {
+    name: "Metformin",
+    category: "diabetes",
+    dosage: "500 mg",
+    frequency: "Twice Daily (After Meals)",
+    generic_name: "Metformin Hydrochloride",
+  },
+  {
+    name: "Glimepiride",
+    category: "diabetes",
+    dosage: "1 mg",
+    frequency: "Once Daily (Before Breakfast)",
+    generic_name: "Glimepiride",
+  },
+  {
+    name: "Januvia (Sitagliptin)",
+    category: "diabetes",
+    dosage: "100 mg",
+    frequency: "Once Daily",
+    generic_name: "Sitagliptin Phosphate",
+  },
+  {
+    name: "Atorvastatin",
+    category: "lipid",
+    dosage: "10 mg",
+    frequency: "Once Daily (At Bedtime)",
+    generic_name: "Atorvastatin Calcium",
+  },
+  {
+    name: "Rosuvastatin",
+    category: "lipid",
+    dosage: "10 mg",
+    frequency: "Once Daily",
+    generic_name: "Rosuvastatin Calcium",
+  },
+  {
+    name: "Amlodipine",
+    category: "vital",
+    dosage: "5 mg",
+    frequency: "Once Daily (Morning)",
+    generic_name: "Amlodipine Besylate",
+  },
+  {
+    name: "Telmisartan",
+    category: "vital",
+    dosage: "40 mg",
+    frequency: "Once Daily",
+    generic_name: "Telmisartan",
+  },
+  {
+    name: "Levothyroxine",
+    category: "thyroid",
+    dosage: "50 mcg",
+    frequency: "Once Daily (Empty Stomach)",
+    generic_name: "Levothyroxine Sodium",
+  },
+  {
+    name: "Vitamin D3",
+    category: "vitamin",
+    dosage: "60,000 IU",
+    frequency: "Once Weekly",
+    generic_name: "Cholecalciferol",
+  },
+  {
+    name: "Vitamin B12",
+    category: "vitamin",
+    dosage: "1,500 mcg",
+    frequency: "Once Daily",
+    generic_name: "Methylcobalamin",
+  },
 ];
+
+interface FieldErrors {
+  name?: string;
+  dosage?: string;
+  startedDate?: string;
+}
 
 export default function AddMedicationModal({
   isOpen,
@@ -60,6 +134,7 @@ export default function AddMedicationModal({
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   useEffect(() => {
     if (editMedication) {
@@ -92,38 +167,53 @@ export default function AddMedicationModal({
       setNotes("");
     }
     setError("");
+    setFieldErrors({});
   }, [editMedication, isOpen]);
 
-  if (!isOpen) return null;
-
-  const handleSelectPreset = (item: typeof COMMON_MEDICATIONS[0]) => {
+  const handleSelectPreset = (item: (typeof COMMON_MEDICATIONS)[0]) => {
     setName(item.name);
     setGenericName(item.generic_name || "");
     setCategory(item.category);
     setDosage(item.dosage);
     setFrequency(item.frequency);
+    setFieldErrors((prev) => ({ ...prev, name: undefined, dosage: undefined }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const nextFieldErrors: FieldErrors = {};
     if (!name.trim()) {
-      setError("Please enter medicine name.");
-      return;
+      nextFieldErrors.name = "Please enter medicine name.";
     }
     if (!dosage.trim()) {
-      setError("Please enter dosage (e.g. 500 mg).");
-      return;
+      nextFieldErrors.dosage = "Please enter dosage (e.g. 500 mg).";
     }
-
     if (startedDate) {
       const selected = new Date(startedDate);
       const now = new Date();
       if (selected > now && selected.toDateString() !== now.toDateString()) {
-        setError("Medication start date cannot be in the future.");
-        return;
+        nextFieldErrors.startedDate =
+          "Medication start date cannot be in the future.";
       }
     }
 
+    if (
+      nextFieldErrors.name ||
+      nextFieldErrors.dosage ||
+      nextFieldErrors.startedDate
+    ) {
+      setFieldErrors(nextFieldErrors);
+      setError(
+        nextFieldErrors.name ||
+          nextFieldErrors.dosage ||
+          nextFieldErrors.startedDate ||
+          ""
+      );
+      return;
+    }
+
+    setFieldErrors({});
     setLoading(true);
     setError("");
 
@@ -138,7 +228,9 @@ export default function AddMedicationModal({
           dosage: dosage.trim(),
           frequency: frequency.trim(),
           status,
-          started_at: startedDate ? new Date(startedDate).toISOString() : undefined,
+          started_at: startedDate
+            ? new Date(startedDate).toISOString()
+            : undefined,
           prescribing_doctor: doctor.trim() || undefined,
           notes: notes.trim() || undefined,
         });
@@ -152,324 +244,379 @@ export default function AddMedicationModal({
           dosage: dosage.trim(),
           frequency: frequency.trim(),
           status,
-          started_at: startedDate ? new Date(startedDate).toISOString() : new Date().toISOString(),
+          started_at: startedDate
+            ? new Date(startedDate).toISOString()
+            : new Date().toISOString(),
           prescribing_doctor: doctor.trim() || undefined,
           notes: notes.trim() || undefined,
         });
       }
       onSuccess();
       onClose();
-    } catch (err: any) {
-      setError(err?.response?.data?.detail || "Failed to save medication entry.");
+    } catch (err: unknown) {
+      const detail = (
+        err as { response?: { data?: { detail?: string } } }
+      )?.response?.data?.detail;
+      setError(detail || "Failed to save medication entry.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" style={{
-      position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: "rgba(18, 48, 74, 0.6)", backdropFilter: "blur(4px)",
-      zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center",
-      padding: "1rem",
-    }}>
-      <div className="card modal-panel" style={{
-        width: "100%", maxWidth: "540px", backgroundColor: "#ffffff",
-        borderRadius: "16px", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)",
-        overflow: "hidden", border: "1px solid var(--border-color)",
-      }}>
-        {/* Header */}
-        <div style={{
-          padding: "1.25rem 1.5rem", borderBottom: "1px solid var(--border-color)",
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          background: "var(--color-neutral-50)",
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <div style={{
-              width: "32px", height: "32px", borderRadius: "8px",
-              background: "var(--color-brand-100)", color: "var(--color-brand-600)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}>
-              {editMedication ? <Edit2 size={18} /> : <Pill size={18} />}
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !loading) onClose();
+      }}
+    >
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[560px]">
+        <DialogHeader className="shrink-0 border-b border-border bg-surface-2/60 px-6 py-4">
+          <div className="flex items-center gap-3 pr-8">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft text-primary">
+              {editMedication ? (
+                <Edit2 className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Pill className="h-4 w-4" aria-hidden="true" />
+              )}
             </div>
-            <div>
-              <h3 style={{ fontSize: "1.1rem", fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
+            <div className="min-w-0">
+              <DialogTitle className="text-base">
                 {editMedication ? "Edit Medication" : "Add Medication"}
-              </h3>
-              <p style={{ fontSize: "0.75rem", color: "var(--text-secondary)", margin: 0 }}>
-                {editMedication ? "Update medicine details or schedule" : "Log a prescription or supplement by condition"}
-              </p>
+              </DialogTitle>
+              <DialogDescription className="mt-0.5 text-xs">
+                {editMedication
+                  ? "Update medicine details or schedule"
+                  : "Log a prescription or supplement by condition"}
+              </DialogDescription>
             </div>
           </div>
-          <button onClick={onClose} className="btn btn-ghost btn-sm" style={{ padding: "0.35rem" }}>
-            <X size={18} />
-          </button>
-        </div>
+        </DialogHeader>
 
-        <form onSubmit={handleSubmit} style={{ padding: "1.5rem" }}>
-          {error && (
-            <div style={{
-              padding: "0.75rem", borderRadius: "8px", backgroundColor: "#FCEEEE",
-              border: "1px solid #F3C7C7", color: "#A33A3A", fontSize: "0.85rem",
-              marginBottom: "1rem",
-            }}>
-              {error}
-            </div>
-          )}
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+            {error && (
+              <Alert variant="danger">
+                <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
 
-          {/* AI Scan Banner */}
-          {!editMedication && onOpenScan && (
-            <div style={{
-              padding: "0.85rem 1rem", borderRadius: "12px",
-              background: "linear-gradient(135deg, #E6F7F2, #EDF5FF)",
-              border: "1px solid #A8DFCB", marginBottom: "1.25rem",
-              display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem"
-            }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-                <Camera size={20} color="#0C6244" />
-                <div>
-                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0C6244", display: "flex", alignItems: "center", gap: "0.3rem" }}>
-                    Have a medicine box or strip? <Sparkles size={14} color="#159B78" />
-                  </div>
-                  <div style={{ fontSize: "0.75rem", color: "#0C6244" }}>
-                    Scan image to auto-extract brand, formula, manufacturer & schedule
+            {/* AI Scan Banner */}
+            {!editMedication && onOpenScan && (
+              <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-primary/20 bg-primary-soft p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-2.5">
+                  <Camera
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                      <span>Have a medicine box or strip?</span>
+                      <Sparkles
+                        className="h-3.5 w-3.5 text-primary"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Scan an image to auto-extract brand, formula, manufacturer
+                      &amp; schedule.
+                    </p>
                   </div>
                 </div>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() => {
+                    onClose();
+                    onOpenScan();
+                  }}
+                >
+                  Scan Image
+                </Button>
               </div>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => {
-                  onClose();
-                  onOpenScan();
-                }}
-                style={{
-                  backgroundColor: "#159B78", color: "#ffffff", border: "none",
-                  fontSize: "0.78rem", fontWeight: 600, padding: "0.35rem 0.75rem", borderRadius: "8px"
-                }}
-              >
-                Scan Image
-              </button>
-            </div>
-          )}
+            )}
 
-          {/* Quick Presets */}
-          {!editMedication && (
-            <div style={{ marginBottom: "1.25rem" }}>
-              <label style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: "0.4rem" }}>
-                Quick Presets
-              </label>
-              <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", maxHeight: "80px", overflowY: "auto" }}>
-                {COMMON_MEDICATIONS.map((item) => (
-                  <button
-                    key={item.name}
-                    type="button"
-                    onClick={() => handleSelectPreset(item)}
-                    style={{
-                      fontSize: "0.75rem", padding: "0.25rem 0.6rem", borderRadius: "20px",
-                      border: name === item.name ? "1px solid var(--color-brand-500)" : "1px solid var(--border-color)",
-                      background: name === item.name ? "var(--color-brand-50)" : "#FFFFFF",
-                      color: name === item.name ? "var(--color-brand-700)" : "var(--text-secondary)",
-                      cursor: "pointer", transition: "all 0.15s ease",
+            {/* Section 1: Medicine */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Medicine
+                </h4>
+              </div>
+
+              {!editMedication && (
+                <div className="space-y-2">
+                  <Label className="text-xs text-muted-foreground">
+                    Quick Presets
+                  </Label>
+                  <div className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto">
+                    {COMMON_MEDICATIONS.map((item) => {
+                      const active = name === item.name;
+                      return (
+                        <button
+                          key={item.name}
+                          type="button"
+                          onClick={() => handleSelectPreset(item)}
+                          className={cn(
+                            "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            active
+                              ? "border-primary/40 bg-primary-soft text-primary"
+                              : "border-border bg-surface text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                          )}
+                        >
+                          + {item.name} ({item.dosage})
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="med-name">Medicine Name *</Label>
+                  <Input
+                    id="med-name"
+                    type="text"
+                    placeholder="e.g. Metformin, Atorvastatin, Augmentin"
+                    value={name}
+                    isError={Boolean(fieldErrors.name)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (fieldErrors.name) {
+                        setFieldErrors((p) => ({ ...p, name: undefined }));
+                      }
                     }}
+                    required
+                    autoFocus
+                  />
+                  {fieldErrors.name && (
+                    <p className="text-xs text-danger">{fieldErrors.name}</p>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="med-category">Condition Category</Label>
+                  <Select
+                    id="med-category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
                   >
-                    + {item.name} ({item.dosage})
-                  </button>
-                ))}
+                    <option value="diabetes">Diabetes</option>
+                    <option value="lipid">Cholesterol</option>
+                    <option value="vital">Blood Pressure</option>
+                    <option value="thyroid">Thyroid</option>
+                    <option value="vitamin">Vitamin</option>
+                    <option value="kidney">Kidney</option>
+                    <option value="other">Other</option>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="med-generic"
+                  className="text-xs text-muted-foreground"
+                >
+                  Active Chemical Formula / Generic Name (Optional)
+                </Label>
+                <Input
+                  id="med-generic"
+                  type="text"
+                  placeholder="e.g. Amoxicillin 500mg + Potassium Clavulanate 125mg"
+                  value={genericName}
+                  onChange={(e) => setGenericName(e.target.value)}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="med-manufacturer"
+                    className="text-xs text-muted-foreground"
+                  >
+                    Manufacturer / Brand
+                  </Label>
+                  <Input
+                    id="med-manufacturer"
+                    type="text"
+                    placeholder="e.g. GlaxoSmithKline, Sun Pharma"
+                    value={manufacturer}
+                    onChange={(e) => setManufacturer(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="med-packaging"
+                    className="text-xs text-muted-foreground"
+                  >
+                    Packaging / Pack Size
+                  </Label>
+                  <Input
+                    id="med-packaging"
+                    type="text"
+                    placeholder="e.g. Strip of 10 Tablets, 100ml Bottle"
+                    value={packagingInfo}
+                    onChange={(e) => setPackagingInfo(e.target.value)}
+                  />
+                </div>
               </div>
             </div>
-          )}
 
-          {/* Name & Category */}
-          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
-            <div>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-                Medicine Name *
-              </label>
-              <input
-                type="text"
-                className="input"
-                placeholder="e.g. Metformin, Atorvastatin, Augmentin"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                autoFocus
-                style={{ width: "100%" }}
-              />
-            </div>
-            <div>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-                Condition Category
-              </label>
-              <select
-                className="input"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                style={{ width: "100%" }}
-              >
-                <option value="diabetes">Diabetes</option>
-                <option value="lipid">Cholesterol</option>
-                <option value="vital">Blood Pressure</option>
-                <option value="thyroid">Thyroid</option>
-                <option value="vitamin">Vitamin</option>
-                <option value="kidney">Kidney</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-          </div>
+            <Separator />
 
-          {/* Active Chemical Composition / Generic Name */}
-          <div style={{ marginBottom: "1rem" }}>
-            <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: "0.35rem" }}>
-              Active Chemical Formula / Generic Name (Optional)
-            </label>
-            <input
-              type="text"
-              className="input"
-              placeholder="e.g. Amoxicillin 500mg + Potassium Clavulanate 125mg"
-              value={genericName}
-              onChange={(e) => setGenericName(e.target.value)}
-              style={{ width: "100%" }}
-            />
-          </div>
+            {/* Section 2: Dosage & schedule */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Dosage &amp; schedule
+              </h4>
 
-          {/* Manufacturer & Packaging Details */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
-            <div>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: "0.35rem" }}>
-                Manufacturer / Brand
-              </label>
-              <input
-                type="text"
-                className="input"
-                placeholder="e.g. GlaxoSmithKline, Sun Pharma"
-                value={manufacturer}
-                onChange={(e) => setManufacturer(e.target.value)}
-                style={{ width: "100%" }}
-              />
-            </div>
-            <div>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: "0.35rem" }}>
-                Packaging / Pack Size
-              </label>
-              <input
-                type="text"
-                className="input"
-                placeholder="e.g. Strip of 10 Tablets, 100ml Bottle"
-                value={packagingInfo}
-                onChange={(e) => setPackagingInfo(e.target.value)}
-                style={{ width: "100%" }}
-              />
-            </div>
-          </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="med-dosage">Dosage *</Label>
+                  <Input
+                    id="med-dosage"
+                    type="text"
+                    placeholder="e.g. 500 mg, 10 mg"
+                    value={dosage}
+                    isError={Boolean(fieldErrors.dosage)}
+                    onChange={(e) => {
+                      setDosage(e.target.value);
+                      if (fieldErrors.dosage) {
+                        setFieldErrors((p) => ({ ...p, dosage: undefined }));
+                      }
+                    }}
+                    required
+                  />
+                  {fieldErrors.dosage && (
+                    <p className="text-xs text-danger">{fieldErrors.dosage}</p>
+                  )}
+                </div>
 
-          {/* Dosage & Frequency */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
-            <div>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-                Dosage *
-              </label>
-              <input
-                type="text"
-                className="input"
-                placeholder="e.g. 500 mg, 10 mg"
-                value={dosage}
-                onChange={(e) => setDosage(e.target.value)}
-                required
-                style={{ width: "100%" }}
-              />
-            </div>
-            <div>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-                Frequency / Schedule
-              </label>
-              <select
-                className="input"
-                value={frequency}
-                onChange={(e) => setFrequency(e.target.value)}
-                style={{ width: "100%" }}
-              >
-                <option value="Once Daily">Once Daily (Morning)</option>
-                <option value="Once Daily (Night)">Once Daily (At Bedtime)</option>
-                <option value="Twice Daily (After Meals)">Twice Daily (After Meals)</option>
-                <option value="Three Times Daily">Three Times Daily</option>
-                <option value="Once Weekly">Once Weekly</option>
-                <option value="As Needed (PRN)">As Needed</option>
-              </select>
-            </div>
-          </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="med-frequency">Frequency / Schedule</Label>
+                  <Select
+                    id="med-frequency"
+                    value={frequency}
+                    onChange={(e) => setFrequency(e.target.value)}
+                  >
+                    <option value="Once Daily">Once Daily (Morning)</option>
+                    <option value="Once Daily (Night)">
+                      Once Daily (At Bedtime)
+                    </option>
+                    <option value="Twice Daily (After Meals)">
+                      Twice Daily (After Meals)
+                    </option>
+                    <option value="Three Times Daily">Three Times Daily</option>
+                    <option value="Once Weekly">Once Weekly</option>
+                    <option value="As Needed (PRN)">As Needed</option>
+                  </Select>
+                </div>
+              </div>
 
-          {/* Status & Start Date */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
-            <div>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-                Status
-              </label>
-              <select
-                className="input"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                style={{ width: "100%" }}
-              >
-                <option value="active">Active (Taking Currently)</option>
-                <option value="discontinued">Discontinued (Stopped)</option>
-              </select>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="med-status">Status</Label>
+                  <Select
+                    id="med-status"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                  >
+                    <option value="active">Active (Taking Currently)</option>
+                    <option value="discontinued">Discontinued (Stopped)</option>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="med-started-date">Start Date</Label>
+                  <Input
+                    id="med-started-date"
+                    type="date"
+                    value={startedDate}
+                    isError={Boolean(fieldErrors.startedDate)}
+                    onChange={(e) => {
+                      setStartedDate(e.target.value);
+                      if (fieldErrors.startedDate) {
+                        setFieldErrors((p) => ({
+                          ...p,
+                          startedDate: undefined,
+                        }));
+                      }
+                    }}
+                    className="font-mono"
+                  />
+                  {fieldErrors.startedDate && (
+                    <p className="text-xs text-danger">
+                      {fieldErrors.startedDate}
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
-            <div>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-                Start Date
-              </label>
-              <input
-                type="date"
-                className="input"
-                value={startedDate}
-                onChange={(e) => setStartedDate(e.target.value)}
-                style={{ width: "100%" }}
-              />
+
+            <Separator />
+
+            {/* Section 3: Notes */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Notes
+              </h4>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="med-doctor">
+                  Prescribing Doctor (Optional)
+                </Label>
+                <Input
+                  id="med-doctor"
+                  type="text"
+                  placeholder="e.g. Dr. A. Sharma (Endocrinologist)"
+                  value={doctor}
+                  onChange={(e) => setDoctor(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="med-notes">
+                  Notes / Instructions (Optional)
+                </Label>
+                <Input
+                  id="med-notes"
+                  type="text"
+                  placeholder="e.g. Take with food / Do not crush"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </div>
             </div>
           </div>
 
-          {/* Prescribing Doctor */}
-          <div style={{ marginBottom: "1rem" }}>
-            <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-              Prescribing Doctor (Optional)
-            </label>
-            <input
-              type="text"
-              className="input"
-              placeholder="e.g. Dr. A. Sharma (Endocrinologist)"
-              value={doctor}
-              onChange={(e) => setDoctor(e.target.value)}
-              style={{ width: "100%" }}
-            />
-          </div>
-
-          {/* Notes */}
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-primary)", display: "block", marginBottom: "0.35rem" }}>
-              Notes / Instructions (Optional)
-            </label>
-            <input
-              type="text"
-              className="input"
-              placeholder="e.g. Take with food / Do not crush"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              style={{ width: "100%" }}
-            />
-          </div>
-
-          {/* Footer buttons */}
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", borderTop: "1px solid var(--border-color)", paddingTop: "1rem" }}>
-            <button type="button" onClick={onClose} className="btn btn-secondary" disabled={loading}>
+          {/* Sticky Footer */}
+          <DialogFooter className="shrink-0 border-t border-border bg-surface px-6 py-4">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={onClose}
+              disabled={loading}
+            >
               Cancel
-            </button>
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? "Saving..." : editMedication ? "Save Changes" : "Add Medication"}
-            </button>
-          </div>
+            </Button>
+            <Button type="submit" variant="primary" isLoading={loading}>
+              {loading
+                ? "Saving..."
+                : editMedication
+                  ? "Save Changes"
+                  : "Add Medication"}
+            </Button>
+          </DialogFooter>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

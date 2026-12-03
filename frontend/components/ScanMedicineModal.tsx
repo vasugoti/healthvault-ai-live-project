@@ -1,20 +1,38 @@
 "use client";
-import React, { useState, useRef } from "react";
-import { medicationsApi } from "@/lib/api";
+
+import React, { useRef, useState } from "react";
 import {
-  Camera,
-  UploadCloud,
-  X,
-  CheckCircle2,
   AlertCircle,
-  Sparkles,
-  RefreshCw,
-  Info,
-  ShieldCheck,
-  PackageCheck,
   Building2,
+  Camera,
+  CheckCircle2,
   FlaskConical,
+  Info,
+  PackageCheck,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  UploadCloud,
 } from "lucide-react";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Label,
+  Select,
+  Spinner,
+} from "@/components/ui";
+import { medicationsApi } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 interface ScanMedicineModalProps {
   isOpen: boolean;
@@ -40,15 +58,15 @@ export default function ScanMedicineModal({
   onClose,
   onSuccess,
 }: ScanMedicineModalProps) {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [, setSelectedFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [step, setStep] = useState<"upload" | "review">("upload");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Extracted/editable fields for confirmation
   const [name, setName] = useState("");
   const [genericName, setGenericName] = useState("");
   const [manufacturer, setManufacturer] = useState("");
@@ -60,12 +78,11 @@ export default function ScanMedicineModal({
   const [notes, setNotes] = useState("");
   const [confidenceScore, setConfidenceScore] = useState(0.9);
 
-  if (!isOpen) return null;
-
   const handleReset = () => {
     setSelectedFile(null);
     setImagePreview(null);
     setIsScanning(false);
+    setIsDragging(false);
     setStep("upload");
     setError("");
     setName("");
@@ -82,22 +99,6 @@ export default function ScanMedicineModal({
   const handleClose = () => {
     handleReset();
     onClose();
-  };
-
-  const handleFileChange = (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image file (PNG, JPG, WEBP).");
-      return;
-    }
-    setError("");
-    setSelectedFile(file);
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      setImagePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-    processImage(file);
   };
 
   const processImage = async (file: File) => {
@@ -119,17 +120,37 @@ export default function ScanMedicineModal({
       setConfidenceScore(data.confidence_score || 0.95);
 
       setStep("review");
-    } catch (err: any) {
-      const detail = err?.response?.data?.detail;
+    } catch (err: unknown) {
+      const detail = (
+        err as { response?: { data?: { detail?: unknown } } }
+      )?.response?.data?.detail;
       const errorMsg = Array.isArray(detail)
-        ? detail.map((d: any) => d?.msg || JSON.stringify(d)).join("; ")
-        : typeof detail === "string"
         ? detail
-        : "Failed to process medicine image. Please try again or fill manually.";
+            .map((d: { msg?: string }) => d?.msg || JSON.stringify(d))
+            .join("; ")
+        : typeof detail === "string"
+          ? detail
+          : "Failed to process medicine image. Please try again or fill manually.";
       setError(errorMsg);
     } finally {
       setIsScanning(false);
     }
+  };
+
+  const handleFileChange = (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file (PNG, JPG, WEBP).");
+      return;
+    }
+    setError("");
+    setSelectedFile(file);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setImagePreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+    processImage(file);
   };
 
   const handleConfirmSave = async (e: React.FormEvent) => {
@@ -162,484 +183,281 @@ export default function ScanMedicineModal({
       });
       onSuccess();
       handleClose();
-    } catch (err: any) {
-      setError(err?.response?.data?.detail || "Failed to save medication.");
+    } catch (err: unknown) {
+      const detail = (
+        err as { response?: { data?: { detail?: string } } }
+      )?.response?.data?.detail;
+      setError(detail || "Failed to save medication.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true"
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: "rgba(18, 48, 74, 0.65)",
-        backdropFilter: "blur(5px)",
-        zIndex: 1100,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "1rem",
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isScanning && !isSubmitting) handleClose();
       }}
     >
-      <div
-        className="card modal-panel"
-        style={{
-          width: "100%",
-          maxWidth: step === "review" ? "880px" : "560px",
-          backgroundColor: "#ffffff",
-          borderRadius: "20px",
-          boxShadow:
-            "0 25px 50px -12px rgba(0,0,0,0.25), 0 0 15px rgba(22, 163, 122, 0.1)",
-          overflow: "hidden",
-          border: "1px solid var(--border-color)",
-          transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-          maxHeight: "92vh",
-          display: "flex",
-          flexDirection: "column",
-        }}
+      <DialogContent
+        className={cn(
+          "flex max-h-[92vh] flex-col gap-0 overflow-hidden p-0 transition-all duration-200",
+          step === "review" ? "sm:max-w-[860px]" : "sm:max-w-[540px]"
+        )}
       >
-        {/* Modal Header */}
-        <div
-          style={{
-            padding: "1.25rem 1.75rem",
-            borderBottom: "1px solid var(--border-color)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            background:
-              "linear-gradient(135deg, var(--color-brand-50), #F5F8FC)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <div
-              style={{
-                width: "40px",
-                height: "40px",
-                borderRadius: "12px",
-                background: "linear-gradient(135deg, #159B78, #128A67)",
-                color: "#ffffff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                boxShadow: "0 4px 10px rgba(22, 163, 122, 0.25)",
-              }}
-            >
-              <Camera size={22} />
+        <DialogHeader className="shrink-0 border-b border-border bg-surface-2/60 px-6 py-4">
+          <div className="flex items-center gap-3 pr-8">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary-soft text-primary">
+              <Camera className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div>
-              <h3
-                style={{
-                  fontSize: "1.15rem",
-                  fontWeight: 700,
-                  margin: 0,
-                  color: "var(--text-primary)",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.4rem",
-                }}
-              >
-                Scan Medicine Packet <Sparkles size={16} color="#159B78" />
-              </h3>
-              <p
-                style={{
-                  fontSize: "0.78rem",
-                  color: "var(--text-secondary)",
-                  margin: 0,
-                }}
-              >
+            <div className="min-w-0">
+              <DialogTitle className="flex items-center gap-1.5 text-base">
+                <span>Scan Medicine Packet</span>
+                <Sparkles
+                  className="h-4 w-4 text-primary"
+                  aria-hidden="true"
+                />
+              </DialogTitle>
+              <DialogDescription className="mt-0.5 text-xs">
                 {step === "upload"
                   ? "Upload a photo of your medicine box, strip, or bottle to extract exact refill details."
-                  : "Review & confirm AI-extracted medicine packet information before saving."}
-              </p>
+                  : "Review and confirm AI-extracted medicine packet information before saving."}
+              </DialogDescription>
             </div>
           </div>
-          <button
-            onClick={handleClose}
-            className="btn btn-ghost btn-sm"
-            style={{ padding: "0.4rem" }}
-          >
-            <X size={20} />
-          </button>
-        </div>
+        </DialogHeader>
 
-        {/* Modal Body */}
-        <div style={{ padding: "1.5rem", overflowY: "auto", flex: 1 }}>
-          {error && (
-            <div
-              style={{
-                padding: "0.85rem",
-                borderRadius: "10px",
-                backgroundColor: "#FCEEEE",
-                border: "1px solid #F3C7C7",
-                color: "#A33A3A",
-                fontSize: "0.85rem",
-                marginBottom: "1.25rem",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.5rem",
-              }}
-            >
-              <AlertCircle size={18} style={{ flexShrink: 0 }} />
-              <div>{error}</div>
-            </div>
-          )}
+        {step === "upload" ? (
+          <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+            {error && (
+              <Alert variant="danger">
+                <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
 
-          {/* STEP 1: UPLOAD & PROCESSING */}
-          {step === "upload" && (
-            <div>
-              {isScanning ? (
-                <div
-                  style={{
-                    padding: "3.5rem 2rem",
-                    textAlign: "center",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "1rem",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "64px",
-                      height: "64px",
-                      borderRadius: "50%",
-                      border: "4px solid var(--color-brand-100)",
-                      borderTopColor: "var(--color-brand-600)",
-                      animation: "spin 1s linear infinite",
-                    }}
-                  />
-                  <div>
-                    <h4
-                      style={{
-                        fontSize: "1.1rem",
-                        fontWeight: 700,
-                        margin: "0 0 0.4rem 0",
-                        color: "var(--text-primary)",
-                      }}
-                    >
-                      AI Vision Analyzing Medicine Packaging...
-                    </h4>
-                    <p
-                      style={{
-                        fontSize: "0.85rem",
-                        color: "var(--text-secondary)",
-                        margin: 0,
-                        maxWidth: "400px",
-                      }}
-                    >
-                      Extracting brand name, active chemical formula,
-                      manufacturer, strength, dosage form, and packaging details...
-                    </p>
-                  </div>
+            {isScanning ? (
+              <div className="flex flex-col items-center justify-center gap-4 py-12 text-center">
+                <Spinner size="lg" />
+                <div className="space-y-1 max-w-sm">
+                  <h4 className="text-base font-semibold text-foreground">
+                    Reading label…
+                  </h4>
+                  <p className="text-xs leading-5 text-muted-foreground">
+                    Extracting brand name, active chemical formula,
+                    manufacturer, strength, dosage form, and packaging details.
+                  </p>
                 </div>
-              ) : (
-                <div>
-                  <div
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
+              </div>
+            ) : (
+              <>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                        handleFileChange(e.dataTransfer.files[0]);
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    if (e.dataTransfer.files?.[0]) {
+                      handleFileChange(e.dataTransfer.files[0]);
+                    }
+                  }}
+                  onClick={() => fileInputRef.current?.click()}
+                  className={cn(
+                    "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[var(--radius-lg)] border-2 border-dashed px-6 py-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    isDragging
+                      ? "border-primary bg-primary-soft"
+                      : "border-border-strong bg-surface-2/40 hover:border-primary/50 hover:bg-primary-soft/50"
+                  )}
+                >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files?.[0]) {
+                        handleFileChange(e.target.files[0]);
                       }
                     }}
-                    onClick={() => fileInputRef.current?.click()}
-                    style={{
-                      border: "2px dashed var(--color-brand-300)",
-                      borderRadius: "16px",
-                      padding: "2.75rem 2rem",
-                      textAlign: "center",
-                      backgroundColor: "var(--color-brand-50)",
-                      cursor: "pointer",
-                      transition: "all 0.2s ease",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      gap: "0.85rem",
-                    }}
-                  >
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      style={{ display: "none" }}
-                      onChange={(e) => {
-                        if (e.target.files && e.target.files[0]) {
-                          handleFileChange(e.target.files[0]);
-                        }
-                      }}
-                    />
-                    <div
-                      style={{
-                        width: "60px",
-                        height: "60px",
-                        borderRadius: "16px",
-                        backgroundColor: "#ffffff",
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        color: "var(--color-brand-600)",
-                      }}
-                    >
-                      <UploadCloud size={30} />
-                    </div>
-                    <div>
-                      <h4
-                        style={{
-                          fontSize: "1.05rem",
-                          fontWeight: 700,
-                          margin: "0 0 0.3rem 0",
-                          color: "var(--text-primary)",
-                        }}
-                      >
-                        Upload or Drag & Drop Medicine Packet Image
-                      </h4>
-                      <p
-                        style={{
-                          fontSize: "0.82rem",
-                          color: "var(--text-secondary)",
-                          margin: 0,
-                        }}
-                      >
-                        Supports medicine boxes, blister strips, bottles, or lab tags (PNG, JPG, WEBP)
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      style={{ marginTop: "0.5rem" }}
-                    >
-                      Choose Photo / File
-                    </button>
+                  />
+                  <div className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-lg)] border border-border bg-surface text-primary shadow-sm">
+                    <UploadCloud className="h-6 w-6" aria-hidden="true" />
                   </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold text-foreground">
+                      Upload or drag &amp; drop medicine packet image
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Supports medicine boxes, blister strips, bottles, or lab
+                      tags (PNG, JPG, WEBP)
+                    </p>
+                  </div>
+                  <Button type="button" variant="primary" size="sm">
+                    Choose Photo / File
+                  </Button>
+                </div>
 
-                  {/* Guidance Box */}
-                  <div
-                    style={{
-                      marginTop: "1.25rem",
-                      padding: "1rem 1.25rem",
-                      borderRadius: "12px",
-                      backgroundColor: "#F5F8FC",
-                      border: "1px solid var(--border-color)",
-                      fontSize: "0.8rem",
-                      color: "var(--text-secondary)",
-                      display: "flex",
-                      gap: "0.75rem",
-                    }}
-                  >
-                    <Info size={20} color="var(--color-brand-600)" style={{ flexShrink: 0 }} />
-                    <div>
-                      <strong style={{ color: "var(--text-primary)" }}>
-                        Tips for accurate extraction:
-                      </strong>
-                      <ul style={{ margin: "0.3rem 0 0 1.2rem", padding: 0 }}>
-                        <li>Ensure medicine brand name & composition text are clear & readable.</li>
-                        <li>Photograph the front label or composition details on the box or strip.</li>
-                        <li>You will be asked to confirm and edit all details before saving.</li>
-                      </ul>
-                    </div>
+                <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-border bg-surface-2/60 p-4 text-xs text-muted-foreground">
+                  <Info
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <div className="space-y-1">
+                    <p className="font-semibold text-foreground">
+                      Tips for accurate extraction
+                    </p>
+                    <ul className="list-disc space-y-0.5 pl-4">
+                      <li>
+                        Ensure medicine brand name &amp; composition text are
+                        clear and readable.
+                      </li>
+                      <li>
+                        Photograph the front label or composition details on the
+                        box or strip.
+                      </li>
+                      <li>
+                        You will be asked to confirm and edit all details before
+                        saving.
+                      </li>
+                    </ul>
                   </div>
                 </div>
+              </>
+            )}
+          </div>
+        ) : (
+          <form
+            onSubmit={handleConfirmSave}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+              {error && (
+                <Alert variant="danger">
+                  <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
               )}
-            </div>
-          )}
 
-          {/* STEP 2: CONFIRMATION & REVIEW */}
-          {step === "review" && (
-            <form onSubmit={handleConfirmSave}>
-              {/* AI Confidence Notice */}
-              <div
-                style={{
-                  padding: "0.75rem 1rem",
-                  borderRadius: "12px",
-                  backgroundColor: "#E8F6F1",
-                  border: "1px solid #B5E3D4",
-                  color: "#0E6B50",
-                  fontSize: "0.82rem",
-                  marginBottom: "1.25rem",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                  <ShieldCheck size={18} color="#159B78" />
-                  <span>
-                    <strong>AI Classification Complete</strong> — Please review and confirm the details below.
-                  </span>
+              <Alert variant="success">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                  <div>
+                    <AlertTitle className="text-xs font-semibold">
+                      AI Classification Complete
+                    </AlertTitle>
+                    <AlertDescription className="text-xs">
+                      Please review and confirm the extracted details below.
+                    </AlertDescription>
+                  </div>
+                  <Badge variant="success" className="font-mono">
+                    {(confidenceScore * 100).toFixed(0)}% Confidence
+                  </Badge>
                 </div>
-                <span
-                  style={{
-                    fontSize: "0.72rem",
-                    fontWeight: 700,
-                    backgroundColor: "#D3EFE6",
-                    padding: "0.2rem 0.5rem",
-                    borderRadius: "10px",
-                  }}
-                >
-                  {(confidenceScore * 100).toFixed(0)}% Confidence
-                </span>
-              </div>
+              </Alert>
 
-              {/* Two Column Layout */}
-              <div className="stack-mobile"
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1.5fr",
-                  gap: "1.5rem",
-                }}
-              >
-                {/* Image Preview Side */}
-                <div>
-                  <div
-                    style={{
-                      position: "relative",
-                      borderRadius: "14px",
-                      overflow: "hidden",
-                      border: "1px solid var(--border-color)",
-                      backgroundColor: "#000000",
-                      maxHeight: "340px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-[260px_1fr]">
+                {/* Left: Preview */}
+                <div className="space-y-2.5">
+                  <div className="flex max-h-[320px] min-h-[180px] items-center justify-center overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-2">
                     {imagePreview ? (
                       <img
                         src={imagePreview}
                         alt="Medicine packet scan"
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          maxHeight: "340px",
-                          objectFit: "contain",
-                        }}
+                        className="max-h-[320px] w-full object-contain"
                       />
                     ) : (
-                      <div style={{ padding: "2rem", color: "#ffffff" }}>
+                      <span className="p-6 text-xs text-subtle-foreground">
                         No Image Preview
-                      </div>
+                      </span>
                     )}
                   </div>
-
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={handleReset}
-                    className="btn btn-secondary btn-sm"
-                    style={{
-                      width: "100%",
-                      marginTop: "0.75rem",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: "0.4rem",
-                    }}
+                    className="w-full"
                   >
-                    <RefreshCw size={14} /> Scan Different Image
-                  </button>
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Scan Different Image
+                  </Button>
                 </div>
 
-                {/* Editable Fields Form */}
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
-                  {/* Medicine Brand Name */}
-                  <div>
-                    <label
-                      style={{
-                        fontSize: "0.8rem",
-                        fontWeight: 700,
-                        color: "var(--text-primary)",
-                        display: "block",
-                        marginBottom: "0.3rem",
-                      }}
-                    >
-                      Brand / Medicine Name *
-                    </label>
-                    <input
+                {/* Right: Editable Fields */}
+                <div className="space-y-3.5">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="scan-name">Brand / Medicine Name *</Label>
+                    <Input
+                      id="scan-name"
                       type="text"
-                      className="input"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Augmentin 625 Duo, Metformin 500"
                       required
-                      style={{ width: "100%", fontWeight: 600 }}
+                      className="font-semibold"
                     />
                   </div>
 
-                  {/* Generic Composition */}
-                  <div>
-                    <label
-                      style={{
-                        fontSize: "0.78rem",
-                        fontWeight: 600,
-                        color: "var(--text-secondary)",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.3rem",
-                        marginBottom: "0.3rem",
-                      }}
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="scan-generic"
+                      className="flex items-center gap-1.5 text-xs text-muted-foreground"
                     >
-                      <FlaskConical size={14} color="var(--color-brand-600)" />
+                      <FlaskConical
+                        className="h-3.5 w-3.5 text-primary"
+                        aria-hidden="true"
+                      />
                       Active Chemical Composition / Formula
-                    </label>
-                    <input
+                    </Label>
+                    <Input
+                      id="scan-generic"
                       type="text"
-                      className="input"
                       value={genericName}
                       onChange={(e) => setGenericName(e.target.value)}
                       placeholder="e.g. Amoxicillin 500mg + Potassium Clavulanate 125mg"
-                      style={{ width: "100%" }}
                     />
                   </div>
 
-                  {/* Manufacturer & Category */}
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
-                    <div>
-                      <label
-                        style={{
-                          fontSize: "0.78rem",
-                          fontWeight: 600,
-                          color: "var(--text-secondary)",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "0.3rem",
-                          marginBottom: "0.3rem",
-                        }}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="scan-manufacturer"
+                        className="flex items-center gap-1.5 text-xs text-muted-foreground"
                       >
-                        <Building2 size={13} />
+                        <Building2 className="h-3 w-3" aria-hidden="true" />
                         Manufacturer / Pharma
-                      </label>
-                      <input
+                      </Label>
+                      <Input
+                        id="scan-manufacturer"
                         type="text"
-                        className="input"
                         value={manufacturer}
                         onChange={(e) => setManufacturer(e.target.value)}
                         placeholder="e.g. GlaxoSmithKline"
-                        style={{ width: "100%" }}
                       />
                     </div>
-                    <div>
-                      <label
-                        style={{
-                          fontSize: "0.78rem",
-                          fontWeight: 600,
-                          color: "var(--text-secondary)",
-                          display: "block",
-                          marginBottom: "0.3rem",
-                        }}
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="scan-category"
+                        className="text-xs text-muted-foreground"
                       >
                         Condition Category
-                      </label>
-                      <select
-                        className="input"
+                      </Label>
+                      <Select
+                        id="scan-category"
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        style={{ width: "100%" }}
                       >
                         <option value="diabetes">Diabetes</option>
                         <option value="lipid">Cholesterol</option>
@@ -648,175 +466,125 @@ export default function ScanMedicineModal({
                         <option value="vitamin">Vitamin</option>
                         <option value="kidney">Kidney</option>
                         <option value="other">Other / Antibiotic</option>
-                      </select>
+                      </Select>
                     </div>
                   </div>
 
-                  {/* Dosage & Frequency */}
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
-                    <div>
-                      <label
-                        style={{
-                          fontSize: "0.78rem",
-                          fontWeight: 600,
-                          color: "var(--text-primary)",
-                          display: "block",
-                          marginBottom: "0.3rem",
-                        }}
-                      >
-                        Dosage / Form *
-                      </label>
-                      <input
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="scan-dosage">Dosage / Form *</Label>
+                      <Input
+                        id="scan-dosage"
                         type="text"
-                        className="input"
                         value={dosage}
                         onChange={(e) => setDosage(e.target.value)}
                         placeholder="e.g. 625 mg Tablet"
                         required
-                        style={{ width: "100%" }}
                       />
                     </div>
-                    <div>
-                      <label
-                        style={{
-                          fontSize: "0.78rem",
-                          fontWeight: 600,
-                          color: "var(--text-primary)",
-                          display: "block",
-                          marginBottom: "0.3rem",
-                        }}
-                      >
+                    <div className="space-y-1.5">
+                      <Label htmlFor="scan-frequency">
                         Frequency / Schedule
-                      </label>
-                      <select
-                        className="input"
+                      </Label>
+                      <Select
+                        id="scan-frequency"
                         value={frequency}
                         onChange={(e) => setFrequency(e.target.value)}
-                        style={{ width: "100%" }}
                       >
                         <option value="Once Daily">Once Daily (Morning)</option>
-                        <option value="Once Daily (Night)">Once Daily (At Bedtime)</option>
-                        <option value="Twice Daily (After Meals)">Twice Daily (After Meals)</option>
-                        <option value="Three Times Daily">Three Times Daily</option>
+                        <option value="Once Daily (Night)">
+                          Once Daily (At Bedtime)
+                        </option>
+                        <option value="Twice Daily (After Meals)">
+                          Twice Daily (After Meals)
+                        </option>
+                        <option value="Three Times Daily">
+                          Three Times Daily
+                        </option>
                         <option value="Once Weekly">Once Weekly</option>
                         <option value="As Needed (PRN)">As Needed</option>
-                      </select>
+                      </Select>
                     </div>
                   </div>
 
-                  {/* Packaging Info & Prescribing Doctor */}
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
-                    <div>
-                      <label
-                        style={{
-                          fontSize: "0.78rem",
-                          fontWeight: 600,
-                          color: "var(--text-secondary)",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "0.3rem",
-                          marginBottom: "0.3rem",
-                        }}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="scan-packaging"
+                        className="flex items-center gap-1.5 text-xs text-muted-foreground"
                       >
-                        <PackageCheck size={13} />
+                        <PackageCheck className="h-3 w-3" aria-hidden="true" />
                         Packaging Details
-                      </label>
-                      <input
+                      </Label>
+                      <Input
+                        id="scan-packaging"
                         type="text"
-                        className="input"
                         value={packagingInfo}
                         onChange={(e) => setPackagingInfo(e.target.value)}
                         placeholder="e.g. Strip of 10 Tablets"
-                        style={{ width: "100%" }}
                       />
                     </div>
-                    <div>
-                      <label
-                        style={{
-                          fontSize: "0.78rem",
-                          fontWeight: 600,
-                          color: "var(--text-secondary)",
-                          display: "block",
-                          marginBottom: "0.3rem",
-                        }}
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="scan-doctor"
+                        className="text-xs text-muted-foreground"
                       >
                         Doctor / Clinic
-                      </label>
-                      <input
+                      </Label>
+                      <Input
+                        id="scan-doctor"
                         type="text"
-                        className="input"
                         value={doctor}
                         onChange={(e) => setDoctor(e.target.value)}
                         placeholder="e.g. Dr. A. Sharma"
-                        style={{ width: "100%" }}
                       />
                     </div>
                   </div>
 
-                  {/* Special Instructions & Notes */}
-                  <div>
-                    <label
-                      style={{
-                        fontSize: "0.78rem",
-                        fontWeight: 600,
-                        color: "var(--text-secondary)",
-                        display: "block",
-                        marginBottom: "0.3rem",
-                      }}
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="scan-notes"
+                      className="text-xs text-muted-foreground"
                     >
-                      Instructions & Precautions
-                    </label>
-                    <input
+                      Instructions &amp; Precautions
+                    </Label>
+                    <Input
+                      id="scan-notes"
                       type="text"
-                      className="input"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="e.g. Take with water after meal. Store below 25°C."
-                      style={{ width: "100%" }}
                     />
                   </div>
                 </div>
               </div>
+            </div>
 
-              {/* Action Buttons */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "0.75rem",
-                  borderTop: "1px solid var(--border-color)",
-                  paddingTop: "1.25rem",
-                  marginTop: "1.25rem",
-                }}
+            <DialogFooter className="shrink-0 border-t border-border bg-surface px-6 py-4">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleReset}
+                disabled={isSubmitting}
               >
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="btn btn-secondary"
-                  disabled={isSubmitting}
-                >
-                  Cancel / Re-scan
-                </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={isSubmitting}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.5rem",
-                    backgroundColor: "#159B78",
-                    borderColor: "#128A67",
-                  }}
-                >
-                  <CheckCircle2 size={18} />
-                  {isSubmitting ? "Saving Medication..." : "Confirm & Save Medication"}
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-      </div>
-    </div>
+                Cancel / Re-scan
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                isLoading={isSubmitting}
+              >
+                {!isSubmitting && (
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                )}
+                {isSubmitting
+                  ? "Saving Medication..."
+                  : "Confirm & Save Medication"}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
