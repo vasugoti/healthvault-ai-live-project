@@ -50,8 +50,9 @@ export function TabsList({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      role="tablist"
       className={cn(
-        "inline-flex items-center gap-1 rounded-xl bg-[var(--color-neutral-100)] p-1 border border-[var(--border)]",
+        "inline-flex items-center gap-1 rounded-[var(--radius-lg)] border border-border bg-surface-2 p-1",
         className
       )}
       {...props}
@@ -84,10 +85,10 @@ export function TabsTrigger({
       aria-selected={isActive}
       onClick={() => ctx.setActiveTab(value)}
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 select-none cursor-pointer",
+        "inline-flex items-center justify-center whitespace-nowrap rounded-[var(--radius-md)] border-0 px-3 py-1.5 text-xs font-medium transition-all duration-150 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         isActive
-          ? "bg-[var(--surface)] text-[var(--primary)] shadow-xs"
-          : "text-[var(--text-2)] hover:text-[var(--text)]",
+          ? "bg-surface text-primary shadow-sm"
+          : "bg-transparent text-muted-foreground hover:text-foreground",
         className
       )}
       {...props}
@@ -116,7 +117,7 @@ export function TabsContent({
   return (
     <div
       role="tabpanel"
-      className={cn("mt-4 animate-in fade-in-50 duration-150 focus-visible:outline-none", className)}
+      className={cn("mt-4 focus-visible:outline-none", className)}
       {...props}
     >
       {children}

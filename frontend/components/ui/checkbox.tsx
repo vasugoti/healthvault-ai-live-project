@@ -23,7 +23,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
             checked={checked}
             disabled={disabled}
             className={cn(
-              "peer h-4 w-4 appearance-none rounded border border-[var(--border)] bg-[var(--surface)] shadow-xs transition-all duration-150 checked:bg-[var(--primary)] checked:border-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
+              "peer h-4 w-4 appearance-none rounded-[4px] border border-border-strong bg-surface shadow-sm transition-all duration-150 checked:border-primary checked:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
               className
             )}
             {...props}
@@ -31,15 +31,15 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           <Check
             size={12}
             strokeWidth={3}
-            className="pointer-events-none absolute text-white opacity-0 transition-opacity peer-checked:opacity-100"
+            className="pointer-events-none absolute text-primary-foreground opacity-0 transition-opacity peer-checked:opacity-100"
             aria-hidden="true"
           />
         </div>
         {(label || description) && (
           <label htmlFor={inputId} className="cursor-pointer select-none text-sm">
-            {label && <div className="font-medium text-[var(--text)]">{label}</div>}
+            {label && <div className="font-medium text-foreground">{label}</div>}
             {description && (
-              <div className="text-xs text-[var(--text-2)]">{description}</div>
+              <div className="text-xs text-muted-foreground">{description}</div>
             )}
           </label>
         )}

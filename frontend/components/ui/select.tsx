@@ -13,8 +13,8 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         <select
           ref={ref}
           className={cn(
-            "flex h-9 w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 pe-8 py-1 text-sm text-[var(--text)] shadow-xs transition-colors focus-visible:outline-none focus-visible:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[rgba(33,104,213,0.18)] disabled:cursor-not-allowed disabled:bg-[var(--color-neutral-50)] disabled:opacity-60 cursor-pointer",
-            isError && "border-[var(--danger)] focus-visible:ring-[rgba(217,87,87,0.18)]",
+            "flex h-9 w-full appearance-none rounded-[var(--radius-md)] border border-border-strong bg-surface px-3 pe-8 py-1 text-sm text-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:bg-surface-2 disabled:opacity-60 cursor-pointer",
+            isError && "border-danger focus-visible:border-danger focus-visible:ring-danger/25",
             className
           )}
           {...props}
@@ -23,7 +23,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         </select>
         <ChevronDown
           size={14}
-          className="pointer-events-none absolute inset-y-0 end-0 my-auto me-3 text-[var(--text-muted)]"
+          className="pointer-events-none absolute inset-y-0 end-0 my-auto me-3 text-subtle-foreground"
           aria-hidden="true"
         />
       </div>

@@ -8,7 +8,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 ## Tasks
 - [x] 0 — Setup + page map
 - [x] 1 — Tokens, fonts, dark mode, theme toggle
-- [ ] 2 — Upgrade existing components/ui primitives
+- [x] 2 — Upgrade existing components/ui primitives
 - [ ] 3 — Add missing primitives + EmptyState, StatCard, PageHeader, RangeBar
 - [ ] 4 — App shell (AppLayout)
 - [ ] 5 — Login + Signup + AuthAside
@@ -68,3 +68,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
   - Legacy `--ring` in `globals.css` was a `box-shadow` string while Spec §2 defines `--ring: #3B82F6`; internal `globals.css` focus rules were switched to `--ring-shadow`.
   - Legacy `.welcome`, `.auth-aside`, `.ai-insight-panel`, `.btn-primary`, `.topbar`, and `.chat-bubble.user` still contain hardcoded hex gradients/`#fff` (addressed in Tasks 4–16).
   - `next/font/google` (`Geist` + `Geist_Mono`) requires network access at build time, so `npx next build --webpack` ran outside the sandbox.
+- **Task 2 — Noticed:**
+  - `dropdown-menu.tsx` and `tabs.tsx` previously used `animate-in` / `fade-in-*` / `zoom-in-*` classes without `tailwindcss-animate` installed; removed those inert classes.
+  - All 13 `components/ui/*` primitives remain native/Tailwind (no Radix packages added yet) and remain unused by `app/*` pages until Tasks 4–15.
+  - Sandbox `npx next build --webpack` failed with `EPERM` on `mkdir` inside `.next/` (from Task 1's unsandboxed build); unsandboxed `npx next build --webpack` passed (16/16).

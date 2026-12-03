@@ -65,7 +65,10 @@ export function DropdownMenuTrigger({
       type="button"
       onClick={() => ctx.setIsOpen((o) => !o)}
       aria-expanded={ctx.isOpen}
-      className={cn("inline-flex items-center cursor-pointer", className)}
+      className={cn(
+        "inline-flex items-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        className
+      )}
       {...props}
     >
       {children}
@@ -88,7 +91,7 @@ export function DropdownMenuContent({
     <div
       role="menu"
       className={cn(
-        "absolute z-50 mt-2 min-w-[200px] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 focus:outline-none",
+        "absolute z-50 mt-2 min-w-[200px] rounded-[var(--radius-lg)] border border-border bg-surface p-1.5 shadow-md focus:outline-none",
         align === "right" ? "right-0" : "left-0",
         className
       )}
@@ -121,10 +124,10 @@ export function DropdownMenuItem({
       type="button"
       onClick={handleClick}
       className={cn(
-        "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors text-left cursor-pointer",
+        "flex w-full items-center gap-2 rounded-[var(--radius-md)] px-3 py-2 text-xs font-medium transition-colors text-left cursor-pointer border-0 bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         variant === "destructive"
-          ? "text-[var(--color-error-text)] hover:bg-[var(--color-error-bg)]"
-          : "text-[var(--text)] hover:bg-[var(--color-neutral-50)] hover:text-[var(--primary)]",
+          ? "text-danger hover:bg-danger-soft"
+          : "text-foreground hover:bg-surface-2 hover:text-primary",
         className
       )}
       {...props}
@@ -135,7 +138,7 @@ export function DropdownMenuItem({
 }
 
 export function DropdownMenuSeparator({ className }: { className?: string }) {
-  return <div className={cn("my-1 h-px bg-[var(--color-neutral-100)]", className)} />;
+  return <div className={cn("my-1 h-px bg-border", className)} />;
 }
 
 export function DropdownMenuLabel({
@@ -148,7 +151,7 @@ export function DropdownMenuLabel({
   return (
     <div
       className={cn(
-        "px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]",
+        "px-3 py-1.5 text-xs font-medium text-subtle-foreground",
         className
       )}
     >

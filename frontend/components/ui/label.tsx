@@ -11,13 +11,13 @@ const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
       <label
         ref={ref}
         className={cn(
-          "block text-xs font-semibold uppercase tracking-wider text-[var(--color-neutral-700)] select-none",
+          "block text-[13px] font-medium leading-5 text-foreground select-none",
           className
         )}
         {...props}
       >
         {children}
-        {isRequired && <span className="ms-1 text-[var(--danger)]">*</span>}
+        {isRequired && <span className="ms-1 text-danger" aria-hidden="true">*</span>}
       </label>
     );
   }

@@ -4,35 +4,38 @@ import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none active:scale-[0.98]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-md)] text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer active:scale-[0.98]",
   {
     variants: {
       variant: {
+        primary:
+          "bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover",
         default:
-          "bg-[var(--primary)] text-white shadow-sm hover:bg-[var(--primary-hover)] active:bg-[var(--primary-press)]",
+          "bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover",
         secondary:
-          "bg-[var(--surface)] text-[var(--text)] border border-[var(--border)] shadow-xs hover:bg-[var(--color-neutral-50)] hover:border-[var(--color-neutral-300)]",
+          "bg-surface text-foreground border border-border shadow-sm hover:bg-surface-2 hover:border-border-strong",
         outline:
-          "border border-[var(--border)] bg-transparent text-[var(--text)] hover:bg-[var(--secondary)] hover:text-[var(--primary)] hover:border-[var(--color-brand-200)]",
+          "border border-border bg-transparent text-foreground hover:bg-primary-soft hover:text-primary hover:border-primary/30",
         ghost:
-          "bg-transparent text-[var(--text-2)] hover:bg-[var(--color-neutral-100)] hover:text-[var(--text)]",
+          "bg-transparent text-muted-foreground hover:bg-surface-2 hover:text-foreground",
         soft:
-          "bg-[var(--secondary)] text-[var(--primary)] hover:bg-[var(--color-brand-100)]",
+          "bg-primary-soft text-primary hover:bg-primary/15",
         destructive:
-          "bg-[var(--color-error-bg)] text-[var(--color-error-text)] border border-[var(--color-error-border)] hover:bg-[#F9E1E1]",
+          "bg-danger-soft text-danger border border-danger/25 hover:bg-danger/15",
         link:
-          "text-[var(--primary)] underline-offset-4 hover:underline p-0 h-auto font-semibold",
+          "text-primary underline-offset-4 hover:underline p-0 h-auto font-semibold",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-11 rounded-xl px-6 text-base font-semibold",
-        icon: "h-9 w-9 p-0 rounded-lg",
+        sm: "h-8 rounded-[var(--radius-sm)] px-3 text-xs",
+        md: "h-9 px-4 py-2 text-sm",
+        default: "h-9 px-4 py-2 text-sm",
+        lg: "h-11 rounded-[var(--radius-md)] px-6 text-sm font-semibold",
+        icon: "h-9 w-9 p-0 rounded-[var(--radius-md)]",
       },
     },
     defaultVariants: {
-      variant: "default",
-      size: "default",
+      variant: "primary",
+      size: "md",
     },
   }
 );
@@ -52,7 +55,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || isLoading}
         {...props}
       >
-        {isLoading && <Loader2 className="h-4 w-4 animate-spin text-current" />}
+        {isLoading && <Loader2 className="h-4 w-4 animate-spin text-current" aria-hidden="true" />}
         {children}
       </button>
     );
