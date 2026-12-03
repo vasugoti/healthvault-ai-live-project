@@ -9,7 +9,7 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 0 — Setup + page map
 - [x] 1 — Tokens, fonts, dark mode, theme toggle
 - [x] 2 — Upgrade existing components/ui primitives
-- [ ] 3 — Add missing primitives + EmptyState, StatCard, PageHeader, RangeBar
+- [x] 3 — Add missing primitives + EmptyState, StatCard, PageHeader, RangeBar
 - [ ] 4 — App shell (AppLayout)
 - [ ] 5 — Login + Signup + AuthAside
 - [ ] 6 — Dashboard part 1 (layout, greeting, KPIs, trends chart)
@@ -72,3 +72,8 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
   - `dropdown-menu.tsx` and `tabs.tsx` previously used `animate-in` / `fade-in-*` / `zoom-in-*` classes without `tailwindcss-animate` installed; removed those inert classes.
   - All 13 `components/ui/*` primitives remain native/Tailwind (no Radix packages added yet) and remain unused by `app/*` pages until Tasks 4–15.
   - Sandbox `npx next build --webpack` failed with `EPERM` on `mkdir` inside `.next/` (from Task 1's unsandboxed build); unsandboxed `npx next build --webpack` passed (16/16).
+- **Task 3 — Noticed:**
+  - `npx shadcn@latest add` added `cn@^0.5.2`, `next-themes@^0.4.6`, `radix-ui@^1.8.1`, and `sonner@^2.0.8` to `package.json`, and generated `from "cn"` imports plus unmapped shadcn classes (`bg-card`, `bg-popover`, `bg-muted`, `border-input`, `text-destructive`); all 13 new files were aligned to `@/lib/utils`, v3 tokens, and `@/components/ThemeProvider` (`sonner.tsx`).
+  - `accordion.tsx` still carries `animate-accordion-up/down` utility names from shadcn without `tailwindcss-animate`.
+  - `frontend/lib/healthRanges.ts` embeds `⚡`/`⚠️` emojis in `detectSuddenChange` strings (untouched per Hard Rule 1).
+  - Unsandoxed `npx next build --webpack` passed (16/16) after sandbox `EPERM` on `.next/` `mkdir`.
