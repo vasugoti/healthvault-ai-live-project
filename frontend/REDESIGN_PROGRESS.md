@@ -1,0 +1,65 @@
+# HealthVault AI — Redesign v3 progress
+
+> Put this file at `frontend/REDESIGN_PROGRESS.md`. The agent updates it after every task.
+> This file is the project's memory: a new account or new chat reads it and continues from the first unticked task.
+
+Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "Clinical Blue"
+
+## Tasks
+- [x] 0 — Setup + page map
+- [ ] 1 — Tokens, fonts, dark mode, theme toggle
+- [ ] 2 — Upgrade existing components/ui primitives
+- [ ] 3 — Add missing primitives + EmptyState, StatCard, PageHeader, RangeBar
+- [ ] 4 — App shell (AppLayout)
+- [ ] 5 — Login + Signup + AuthAside
+- [ ] 6 — Dashboard part 1 (layout, greeting, KPIs, trends chart)
+- [ ] 7 — Dashboard part 2 (needs attention, meds, reminders, AI insight, recent records)
+- [ ] 8 — Records
+- [ ] 9 — Timeline
+- [ ] 10 — Health Metrics + AddMetricModal
+- [ ] 11 — Medications + AddMedicationModal + ScanMedicineModal
+- [ ] 12 — Reminders + AddReminderModal
+- [ ] 13 — AI Assistant
+- [ ] 14 — Settings
+- [ ] 15 — Help + 404 / error / loading
+- [ ] 16 — Clean-up (legacy classes, emojis, hardcoded colors)
+- [ ] 17 — Final check (FULL) + docs
+- [ ] 18 — (Optional) Landing page
+
+## Page map (filled in by task 0; later tasks read this instead of scanning the repo)
+| Route | File | API / lib functions used | Legacy classes used |
+|---|---|---|---|
+| `/` | `frontend/app/page.tsx` | `useAuth` | `label`, `spinner` |
+| `/auth/login` | `frontend/app/auth/login/page.tsx` | `useAuth` | `alert`, `btn`, `card`, `form-group`, `input`, `label` |
+| `/auth/signup` | `frontend/app/auth/signup/page.tsx` | `useAuth` | `alert`, `badge`, `btn`, `card`, `form-group`, `input`, `label` |
+| `/dashboard` | `frontend/app/dashboard/page.tsx` | `useAuth`, `documentsApi.list`, `metricsApi.list/series/unverified`, `remindersApi.list/complete`, `medicationsApi.list` | `alert`, `badge`, `btn`, `card`, `empty-state`, `icon-tile`, `label`, `list-row`, `quick-action`, `quick-actions`, `skeleton`, `stat-card`, `stat-foot`, `stat-label`, `stat-value`, `welcome` |
+| `/records` | `frontend/app/records/page.tsx` | `useAuth`, `documentsApi.list/get/upload/delete` | `alert`, `badge`, `btn`, `card`, `empty-state`, `input`, `label`, `pipeline-connector`, `pipeline-stage`, `pipeline-stages`, `skeleton`, `table`, `table-container` |
+| `/records/[id]` | `frontend/app/records/[id]/page.tsx` | `useAuth`, `documentsApi.get/getUrl`, `metricsApi.list` | `badge`, `btn`, `card`, `empty-state`, `provenance-link`, `skeleton` |
+| `/records/[id]/verify` | `frontend/app/records/[id]/verify/page.tsx` | `useAuth`, `metricsApi.unverified/verify` | `alert`, `btn`, `card`, `empty-state`, `input`, `label`, `provenance-link`, `skeleton` |
+| `/metrics` | `frontend/app/metrics/page.tsx` | `useAuth`, `metricsApi.list/unverified`, `getMetricZoneInfo` | `btn`, `card`, `empty-state`, `label`, `skeleton`, `tabs` |
+| `/metrics/[id]` | `frontend/app/metrics/[id]/page.tsx` | `useAuth`, `metricsApi.getSeries/delete`, `getMetricZoneInfo`, `detectSuddenChange` | `alert`, `btn`, `card`, `label`, `skeleton`, `table` |
+| `/timeline` | `frontend/app/timeline/page.tsx` | `useAuth`, `timelineApi.get` | `btn`, `empty-state`, `provenance-link`, `skeleton` |
+| `/medications` | `frontend/app/medications/page.tsx` | `useAuth`, `medicationsApi.list/update/delete` | `alert`, `btn`, `card`, `empty-state`, `label`, `skeleton` |
+| `/reminders` | `frontend/app/reminders/page.tsx` | `useAuth`, `remindersApi.list/update/complete/delete`, `settingsApi.getProfile/updateNotificationEmail/sendTestEmail` | `alert`, `badge`, `btn`, `card`, `input`, `label`, `tab` |
+| `/assistant` | `frontend/app/assistant/page.tsx` | `useAuth`, `assistantApi.chat/listConversations/getMessages/deleteConversation` | `btn`, `card`, `input`, `label` |
+| `/settings` | `frontend/app/settings/page.tsx` | `useAuth`, `settingsApi.updateProfile/changePassword/getDataSummary/deleteAccount` | `alert`, `btn`, `card`, `form-group`, `input`, `label`, `skeleton`, `tab`, `table`, `table-container` |
+| `/help` | `frontend/app/help/page.tsx` | `feedbackApi.list/submit` | `btn`, `card`, `form-group`, `input`, `label` |
+| `/search` | `frontend/app/search/page.tsx` | `useAuth`, `searchApi.search` | `badge`, `card`, `input` |
+
+### `frontend/components` files
+- Shell/Auth/Modals (7): `AppLayout.tsx`, `AuthAside.tsx`, `PageEntranceAnimation.tsx`, `AddMedicationModal.tsx`, `AddMetricModal.tsx`, `AddReminderModal.tsx`, `ScanMedicineModal.tsx`
+- `components/ui/` (13 + `index.ts`): `badge.tsx`, `button.tsx`, `card.tsx`, `checkbox.tsx`, `dropdown-menu.tsx`, `input.tsx`, `label.tsx`, `select.tsx`, `skeleton.tsx`, `spinner.tsx`, `switch.tsx`, `tabs.tsx`, `tooltip.tsx`, `index.ts` (all Native/Tailwind, 0 Radix)
+- `components/magicui/` (7 + `index.ts`): `animated-gradient-text.tsx`, `animated-list.tsx`, `blur-fade.tsx`, `border-beam.tsx`, `magic-card.tsx`, `number-ticker.tsx`, `shimmer-button.tsx`, `index.ts`
+
+## Setup facts (filled in by task 0)
+- lucide-react installed: Yes (`^1.31.0`)
+- Radix used by components/ui: No (0 `@radix-ui` packages in `package.json`; all 13 `components/ui/*.tsx` are Native/Tailwind)
+- next-themes installed: No
+- frontend/lib tracked by git: Yes (`api.ts`, `auth-context.tsx`, `healthRanges.ts`, `utils.ts`; no `lib/` rule in `.gitignore`)
+
+## Notes per task
+- **Task 0 — Noticed:**
+  - `app/search/page.tsx` exists on disk even though `REDESIGN_V3_SPEC.md` §5 does not cover `/search` (and `REDESIGN.md` mentioned `/search` was non-existent). Also `app/records/[id]/verify/page.tsx` exists and is not separately detailed in spec §5.3; spec §5.11 `not-found.tsx`, `error.tsx`, and `loading.tsx` files do not exist yet.
+  - `21st init --design-context --refresh` ran from repo root (monorepo `frontend/` subfolder), so `.21st/design.json` reports `"stack": []` and `"sources.tokens": []` even after adding `frontend/components.json`.
+  - `frontend/lib/auth-context.tsx` had local `NEXT_PUBLIC_DEV_BYPASS_AUTH` changes that were stashed (`dev-auth-bypass (not for production)`) per user instruction.
+  - Default `npm run build` (Turbopack) failed in sandbox spawning PostCSS worker for `globals.css`; `npx tsc --noEmit` and `npx next build --webpack` passed (16/16 pages).
