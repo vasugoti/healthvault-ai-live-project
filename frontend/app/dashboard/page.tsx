@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Activity, Bell, FileText, Pill, Plus, Upload } from "lucide-react";
-import { format, parseISO, isBefore, isToday } from "date-fns";
+import { parseISO, isToday } from "date-fns";
 import { useAuth } from "@/lib/auth-context";
 import { documentsApi, metricsApi, remindersApi, medicationsApi } from "@/lib/api";
 import AppLayout from "@/components/AppLayout";
@@ -28,24 +28,33 @@ import {
   type DashboardDocumentItem,
 } from "@/components/dashboard/RecentRecordsCard";
 import {
-  BlurFade,
+  Card,
   Button,
   buttonVariants,
-  NumberTicker,
   Skeleton,
-  StatCard,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
-function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return "morning";
-  if (h < 18) return "afternoon";
-  return "evening";
+import { RecordTypesCard } from "@/components/dashboard/RecordTypesCard";
+
+async function loadRecords() {
+  const pageSize = 100;
+  const first = await documentsApi.list({ page: 1, page_size: pageSize });
+  const { total, pages } = first.data;
+  const records: DashboardDocumentItem[] = [...first.data.items];
+  for (let page = 2; page <= pages; page++) {
+    const response = await documentsApi.list({page, page_size: pageSize});
+    records.push(...response.data.items);
+  }
+  if (new Set(records.map(r => r.id)).size !== total || records.length !== total) {
+    throw new Error("Record collection changed during loading.");
+  }
+  return records.sort((a,b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 }
 
 interface WidgetErrors {
   metrics?: string | null;
+  unverified?: string;
   docs?: string | null;
   reminders?: string | null;
   medications?: string | null;
@@ -62,7 +71,7 @@ export default function DashboardPage() {
   const [docsTotal, setDocsTotal] = useState(0);
   const [reminders, setReminders] = useState<DashboardReminderItem[]>([]);
   const [medications, setMedications] = useState<DashboardMedicationItem[]>([]);
-  const [medsAvailable, setMedsAvailable] = useState(false);
+  const requestNumber = useRef(0);
   const [errors, setErrors] = useState<WidgetErrors>({});
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -72,18 +81,16 @@ export default function DashboardPage() {
     if (!isLoading && !user) router.replace("/auth/login");
   }, [user, isLoading, router]);
 
-  const loadDashboard = useCallback(async () => {
-    setErrors({});
-    try {
-      const [metricsRes, unverifiedRes, docsRes, remindersRes, medsRes] =
-        await Promise.allSettled([
-          metricsApi.list({ page_size: 8 }),
-          metricsApi.unverified(),
-          documentsApi.list({ page_size: 5 }),
-          remindersApi.list({ is_active: true }),
-          medicationsApi.list({ category: undefined }),
-        ]);
-
+  const loadDashboard = useCallback((signal?: AbortSignal) => {
+    const request = ++requestNumber.current;
+    return Promise.allSettled([
+      metricsApi.list({ page_size: 8 }),
+      metricsApi.unverified(),
+      loadRecords(),
+      remindersApi.list({ is_active: true }),
+      medicationsApi.list(),
+    ]).then(([metricsRes, unverifiedRes, docsRes, remindersRes, medsRes]) => {
+      if (signal?.aborted || request !== requestNumber.current) return;
       const nextErrors: WidgetErrors = {};
 
       if (metricsRes.status === "fulfilled") {
@@ -96,12 +103,14 @@ export default function DashboardPage() {
 
       if (unverifiedRes.status === "fulfilled") {
         setUnverifiedCount(unverifiedRes.value.data.total || 0);
+      } else {
+        nextErrors.unverified = "Unable to check unverified readings.";
       }
 
       if (docsRes.status === "fulfilled") {
-        const items = docsRes.value.data.items || [];
+        const items = docsRes.value;
         setRecentDocs(items);
-        setDocsTotal(docsRes.value.data.total ?? items.length);
+        setDocsTotal(items.length);
       } else {
         nextErrors.docs = "Unable to load recent records.";
       }
@@ -117,18 +126,25 @@ export default function DashboardPage() {
         const data = medsRes.value.data;
         const list = Array.isArray(data) ? data : data?.items || [];
         setMedications(list);
-        setMedsAvailable(true);
       } else {
         nextErrors.medications = "Unable to load medications.";
       }
 
       setErrors(nextErrors);
-    } catch (e) {
-      console.error("Dashboard load error:", e);
-    } finally {
-      setLoading(false);
-    }
+    }).catch(() => {
+      if (!signal?.aborted && request === requestNumber.current) {
+        const message = "Unable to load dashboard data.";
+        setErrors({docs: message, metrics: message, medications: message, reminders: message});
+      }
+    }).finally(() => {
+      if (!signal?.aborted && request === requestNumber.current) setLoading(false);
+    });
   }, []);
+
+  const refreshDashboard = () => {
+    setLoading(true);
+    return loadDashboard();
+  };
 
   const handleCompleteReminder = async (id: string) => {
     setCompleting(id);
@@ -143,7 +159,10 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    if (user) loadDashboard();
+    if (!user) return;
+    const controller = new AbortController();
+    void loadDashboard(controller.signal);
+    return () => controller.abort();
   }, [user, loadDashboard]);
 
   if (isLoading || !user) return null;
@@ -152,228 +171,45 @@ export default function DashboardPage() {
     (a, b) =>
       new Date(a.next_due_date).getTime() - new Date(b.next_due_date).getTime()
   );
-  const dueTodayOrOverdueCount = reminders.filter((r) => {
-    const due = parseISO(r.next_due_date);
-    return isToday(due) || isBefore(due, new Date());
-  }).length;
-  const overdueCount = reminders.filter((r) =>
-    isBefore(parseISO(r.next_due_date), new Date())
-  ).length;
-  const activeMedCount = medications.filter(
-    (m) => !m.status || m.status.toLowerCase() === "active"
-  ).length;
-  const firstName = user.full_name?.split(" ")[0] || "there";
-
+  const summary = [
+    {label: "Total records", value: docsTotal, icon: FileText, href: "/records", error: errors.docs},
+    {label: "Metrics tracked", value: metricsTotal, icon: Activity, href: "/metrics", error: errors.metrics},
+    {label: "Active medications", value: medications.filter(m => !m.status || m.status.toLowerCase() === "active").length, icon: Pill, href: "/medications", error: errors.medications},
+    {label: "Reminders today", value: reminders.filter(r => r.is_active && isToday(parseISO(r.next_due_date))).length, icon: Bell, href: "/reminders", error: errors.reminders},
+  ];
   return (
     <AppLayout>
-      <div className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-6 lg:px-6">
-        {/* Greeting row */}
-        <BlurFade duration={0.2} delay={0} yOffset={6} blur="4px" inView={false}>
-          <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-1">
-              <p className="m-0 text-xs font-medium text-subtle-foreground">
-                {format(new Date(), "d MMM yyyy")}
-              </p>
-              <h1 className="m-0 text-[30px] font-semibold leading-9 tracking-[-0.01em] text-foreground">
-                Good {getGreeting()}, {firstName}
-              </h1>
-              <p className="m-0 text-sm text-muted-foreground">
-                {loading
-                  ? "Loading your health overview…"
-                  : unverifiedCount > 0
-                    ? `${unverifiedCount} extracted value${unverifiedCount > 1 ? "s" : ""} waiting for verification.`
-                    : "Your health records are up to date."}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="md"
-                onClick={() => setIsModalOpen(true)}
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Log metric</span>
-              </Button>
-              <Link
-                href="/records"
-                id="dashboard-upload-cta"
-                className={cn(
-                  buttonVariants({ variant: "primary", size: "md" }),
-                  "no-underline"
-                )}
-              >
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                <span>Upload report</span>
-              </Link>
-            </div>
-          </header>
-        </BlurFade>
-
-        {/* KPI Row */}
-        <BlurFade duration={0.2} delay={0.05} yOffset={6} blur="4px" inView={false}>
-          <section
-            aria-label="Key health statistics"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
-          >
-            <Link href="/records" className="no-underline">
-              <StatCard
-                variant="interactive"
-                label="Total records"
-                icon={<FileText className="h-4 w-4" />}
-                value={
-                  loading ? (
-                    <Skeleton className="h-8 w-16" />
-                  ) : (
-                    <NumberTicker
-                      value={docsTotal}
-                      className="tracking-tight text-foreground"
-                    />
-                  )
-                }
-                footnote={
-                  unverifiedCount > 0
-                    ? `${unverifiedCount} needing verification`
-                    : "Uploaded reports & scans"
-                }
-              />
-            </Link>
-
-            <Link href="/metrics" className="no-underline">
-              <StatCard
-                variant="interactive"
-                label="Metrics tracked"
-                icon={<Activity className="h-4 w-4" />}
-                value={
-                  loading ? (
-                    <Skeleton className="h-8 w-16" />
-                  ) : (
-                    <NumberTicker
-                      value={metricsTotal}
-                      className="tracking-tight text-foreground"
-                    />
-                  )
-                }
-                footnote="Values across all reports"
-              />
-            </Link>
-
-            {(loading || medsAvailable) && (
-              <Link href="/medications" className="no-underline">
-                <StatCard
-                  variant="interactive"
-                  label="Active medications"
-                  icon={<Pill className="h-4 w-4" />}
-                  value={
-                    loading ? (
-                      <Skeleton className="h-8 w-16" />
-                    ) : (
-                      <NumberTicker
-                        value={activeMedCount}
-                        className="tracking-tight text-foreground"
-                      />
-                    )
-                  }
-                  footnote="Currently on file"
-                />
-              </Link>
-            )}
-
-            <Link href="/reminders" className="no-underline">
-              <StatCard
-                variant="interactive"
-                label="Reminders due today"
-                icon={<Bell className="h-4 w-4" />}
-                delta={overdueCount > 0 ? `${overdueCount} overdue` : undefined}
-                deltaTone={overdueCount > 0 ? "danger" : "neutral"}
-                value={
-                  loading ? (
-                    <Skeleton className="h-8 w-16" />
-                  ) : (
-                    <NumberTicker
-                      value={dueTodayOrOverdueCount}
-                      className="tracking-tight text-foreground"
-                    />
-                  )
-                }
-                footnote={`${reminders.length} active total`}
-              />
-            </Link>
-          </section>
-        </BlurFade>
-
-        {/* Main 12-column grid (mobile order: Needs attention -> Trends -> Medications -> Reminders -> Records) */}
-        <BlurFade duration={0.2} delay={0.1} yOffset={6} blur="4px" inView={false}>
-          <div className="flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:items-start">
-            {/* Left 8 cols */}
-            <div className="contents lg:col-span-8 lg:flex lg:flex-col lg:gap-6">
-              <div className="order-2 lg:order-none">
-                <HealthTrendsCard
-                  metrics={metrics}
-                  loading={loading}
-                  error={errors.metrics}
-                  onRetry={loadDashboard}
-                />
-              </div>
-
-              <div className="order-5 lg:order-none">
-                <RecentRecordsCard
-                  records={recentDocs}
-                  loading={loading}
-                  error={errors.docs}
-                  onRetry={loadDashboard}
-                />
-              </div>
-            </div>
-
-            {/* Right 4 cols */}
-            <div className="contents lg:col-span-4 lg:flex lg:flex-col lg:gap-6">
-              <div className="order-1 lg:order-none">
-                <NeedsAttentionCard
-                  metrics={metrics}
-                  unverifiedCount={unverifiedCount}
-                  loading={loading}
-                  error={errors.metrics}
-                  onRetry={loadDashboard}
-                />
-              </div>
-
-              <div className="order-3 lg:order-none">
-                <TodaysMedicationsCard
-                  medications={medications}
-                  loading={loading}
-                  error={errors.medications}
-                  onRetry={loadDashboard}
-                />
-              </div>
-
-              <div className="order-4 lg:order-none">
-                <UpcomingRemindersCard
-                  reminders={sortedReminders}
-                  loading={loading}
-                  error={errors.reminders}
-                  completingId={completing}
-                  onComplete={handleCompleteReminder}
-                  onRetry={loadDashboard}
-                />
-              </div>
-
-              <div className="order-6 lg:order-none">
-                <AiInsightCard
-                  metricsTotal={metricsTotal}
-                  docsTotal={docsTotal}
-                  unverifiedCount={unverifiedCount}
-                />
-              </div>
-            </div>
+      <div className="hv-dashboard">
+        <header className="hv-heading">
+          <h1>Your health overview</h1>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setIsModalOpen(true)}><Plus size={16}/>Log metric</Button>
+            <Link href="/records#upload-report" className={cn(buttonVariants({variant:"primary"}), "no-underline")}><Upload size={16}/>Upload report</Link>
           </div>
-        </BlurFade>
-
+        </header>
+        <section className="hv-summary" aria-label="Health summary">
+          {summary.map(({label,value,icon: Icon,href,error}) => <Card key={label} className="hv-stat">
+            <div className="hv-icon"><Icon size={20}/></div>
+            <div><Link href={href}>{label}</Link>
+              {loading ? <Skeleton className="h-7 w-12"/> : error ? <Button size="sm" variant="secondary" onClick={refreshDashboard} aria-label={"Retry " + label}>Retry</Button> : <strong>{value}</strong>}
+            </div>
+          </Card>)}
+        </section>
+        <section className="hv-charts" aria-label="Charts">
+          <HealthTrendsCard metrics={metrics} loading={loading} error={errors.metrics} onRetry={refreshDashboard}/>
+          <RecordTypesCard records={recentDocs} loading={loading} error={errors.docs} onRetry={refreshDashboard}/>
+        </section>
+        <RecentRecordsCard records={recentDocs} loading={loading} error={errors.docs} onRetry={refreshDashboard}/>
+        <section className="hv-more" aria-label="Care overview">
+          <NeedsAttentionCard metrics={metrics} unverifiedCount={unverifiedCount} loading={loading} error={errors.metrics || errors.unverified} onRetry={refreshDashboard}/>
+          <TodaysMedicationsCard medications={medications} loading={loading} error={errors.medications} onRetry={refreshDashboard}/>
+          <UpcomingRemindersCard reminders={sortedReminders} loading={loading} error={errors.reminders} completingId={completing} onComplete={handleCompleteReminder} onRetry={refreshDashboard}/>
+          {!loading && !errors.docs && !errors.metrics && !errors.unverified && <AiInsightCard metricsTotal={metricsTotal} docsTotal={docsTotal} unverifiedCount={unverifiedCount}/>}
+        </section>
         <AddMetricModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
-          onSuccess={loadDashboard}
+          onSuccess={refreshDashboard}
         />
       </div>
     </AppLayout>

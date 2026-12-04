@@ -61,20 +61,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-surface text-foreground">
+    <div className="hv-auth-layout">
       <AuthAside
         title="Your health records, organized and understood."
         subtitle="Upload your lab reports and medical documents. HealthVault AI extracts, tracks, and explains your health data — grounded in your own records."
       />
 
-      <main className="flex flex-1 items-center justify-center bg-surface px-6 py-10">
+      <main className="hv-auth-form">
         <div className="w-full max-w-[400px]">
           <div className="mb-8 lg:hidden">
             <BrandMark />
           </div>
 
           <div className="mb-6 space-y-1.5">
-            <h1 className="text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground">
+            <h1 className="hv-page-title">
               Welcome back
             </h1>
             <p className="text-sm text-muted-foreground">

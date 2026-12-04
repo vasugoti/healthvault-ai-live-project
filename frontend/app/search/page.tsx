@@ -7,6 +7,7 @@ import { searchApi } from "@/lib/api";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { Input } from "@/components/ui/input";
 import { Search, FileText, Activity, ArrowRight, Loader2, Calendar, Folder } from "lucide-react";
 
@@ -69,16 +70,8 @@ export default function SearchPage() {
 
   return (
     <AppLayout>
-      <div style={{ maxWidth: "1000px", margin: "0 auto", padding: "1.5rem 1rem" }}>
-        {/* Header */}
-        <div style={{ marginBottom: "1.5rem" }}>
-          <h1 style={{ fontSize: "1.75rem", fontWeight: 700, color: "var(--foreground)", marginBottom: "0.5rem" }}>
-            Search HealthVault
-          </h1>
-          <p style={{ fontSize: "0.9rem", color: "var(--muted-foreground)" }}>
-            Search across your uploaded documents, lab results, and extracted health metrics.
-          </p>
-        </div>
+      <div className="hv-reading-column">
+        <PageHeader title="Search HealthVault" description="Search across your uploaded documents, lab results, and extracted health metrics." />
 
         {/* Search Bar */}
         <div style={{ position: "relative", marginBottom: "2rem" }}>
@@ -107,11 +100,11 @@ export default function SearchPage() {
               </div>
 
               {documents.length === 0 ? (
-                <div style={{ padding: "1.5rem", background: "var(--surface)", borderRadius: "12px", border: "1px solid var(--border)", color: "var(--subtle-foreground)", fontSize: "0.9rem" }}>
+                <div style={{ padding: "1.5rem", background: "var(--surface)", borderRadius: "var(--radius-lg)", border: "1px solid var(--border)", color: "var(--subtle-foreground)", fontSize: "0.9rem" }}>
                   No documents found matching &ldquo;{query}&rdquo;.
                 </div>
               ) : (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: "1rem" }}>
                   {documents.map((doc) => (
                     <Link
                       key={doc.id}
@@ -123,7 +116,7 @@ export default function SearchPage() {
                           <div style={{
                             padding: "0.5rem",
                             borderRadius: "8px",
-                            background: "rgba(37,99,235,0.08)",
+                            background: "var(--primary-soft)",
                             color: "var(--primary-hover)",
                           }}>
                             <FileText size={20} />
@@ -168,11 +161,11 @@ export default function SearchPage() {
               </div>
 
               {metrics.length === 0 ? (
-                <div style={{ padding: "1.5rem", background: "var(--surface)", borderRadius: "12px", border: "1px solid var(--border)", color: "var(--subtle-foreground)", fontSize: "0.9rem" }}>
+                <div style={{ padding: "1.5rem", background: "var(--surface)", borderRadius: "var(--radius-lg)", border: "1px solid var(--border)", color: "var(--subtle-foreground)", fontSize: "0.9rem" }}>
                   No metrics found matching &ldquo;{query}&rdquo;.
                 </div>
               ) : (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: "1rem" }}>
                   {metrics.map((m) => (
                     <Link
                       key={m.id}

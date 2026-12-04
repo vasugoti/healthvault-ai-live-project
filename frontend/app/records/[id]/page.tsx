@@ -133,7 +133,7 @@ export default function RecordDetailPage() {
 
   return (
     <AppLayout>
-      <div className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-6 lg:px-6">
+      <div className="space-y-5">
         {loading ? (
           <div className="space-y-6">
             <Skeleton className="h-12 w-72 max-w-full" />

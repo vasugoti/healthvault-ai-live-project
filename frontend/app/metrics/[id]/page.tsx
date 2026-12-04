@@ -169,7 +169,7 @@ export default function MetricDetailPage() {
     return (
       <AppLayout>
         <div
-          className="mx-auto max-w-5xl space-y-6"
+          className="space-y-5"
           aria-busy="true"
           aria-label="Loading metric details"
         >
@@ -195,7 +195,7 @@ export default function MetricDetailPage() {
   if (error) {
     return (
       <AppLayout>
-        <div className="mx-auto max-w-5xl space-y-6">
+        <div className="space-y-5">
           <Link
             href="/metrics"
             className={buttonVariants({ variant: "ghost", size: "sm" })}
@@ -226,7 +226,7 @@ export default function MetricDetailPage() {
   if (!data) {
     return (
       <AppLayout>
-        <div className="mx-auto max-w-5xl space-y-6">
+        <div className="space-y-5">
           <EmptyState
             icon={<Activity className="h-5 w-5" />}
             title="Metric not found"
@@ -301,7 +301,7 @@ export default function MetricDetailPage() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-5xl space-y-6">
+      <div className="space-y-5">
         <div className="space-y-3">
           <Link
             href="/metrics"

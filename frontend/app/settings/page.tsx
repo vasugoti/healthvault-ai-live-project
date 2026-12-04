@@ -63,7 +63,7 @@ export default function SettingsPage() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-5xl space-y-6">
+      <div className="space-y-5">
         <PageHeader
           title="Settings"
           description="Manage your profile, security, notification email, appearance, and data privacy."

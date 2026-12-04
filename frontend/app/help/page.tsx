@@ -145,11 +145,11 @@ export default function HelpPage() {
 
   return (
     <AppLayout>
-      <div className="mx-auto grid max-w-4xl gap-6 px-4 py-6 sm:px-6 lg:py-8">
-        <header className="rounded-[var(--radius-lg)] border border-border bg-primary-soft p-5 sm:p-8">
+      <div className="hv-reading-column grid gap-5">
+        <header className="rounded-[var(--radius-lg)] border border-solid border-border bg-surface p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <LifeBuoy className="size-7 shrink-0 text-primary" aria-hidden="true" />
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Help &amp; Support</h1>
+            <h1 className="hv-page-title">Help &amp; Support</h1>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">Find answers, contact support, or share feedback.</p>
           {activeTab === "faqs" && (

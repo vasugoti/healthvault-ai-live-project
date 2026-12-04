@@ -304,7 +304,7 @@ export default function RemindersPage() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-5xl space-y-6">
+      <div className="space-y-5">
         <PageHeader
           title="Reminders"
           description="Schedule routine lab tests, blood sugar checks, and follow-up doctor visits."

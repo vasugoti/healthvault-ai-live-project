@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function Loading() {
   return (
     <AppLayout>
-      <div role="status" className="mx-auto max-w-6xl space-y-6 px-4 py-6 lg:px-6">
+      <div role="status" className="space-y-5">
         <span className="sr-only">Loading medications…</span>
         <div aria-hidden="true" className="space-y-6 motion-reduce:[&_*]:animate-none">
           <Skeleton className="h-8 w-48 max-w-full" />

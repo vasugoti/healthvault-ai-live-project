@@ -2,12 +2,11 @@
 
 import React from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CheckCircle2, Clock, FileText, Upload } from "lucide-react";
+import { AlertTriangle, ArrowRight, FileText, Upload } from "lucide-react";
 import { format } from "date-fns";
 import {
   Alert,
   AlertDescription,
-  Badge,
   Button,
   buttonVariants,
   Card,
@@ -16,13 +15,8 @@ import {
   CardTitle,
   EmptyState,
   Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
 } from "@/components/ui";
+import { recordType } from "./RecordTypesCard";
 import { cn } from "@/lib/utils";
 
 export interface DashboardDocumentItem {
@@ -34,28 +28,6 @@ export interface DashboardDocumentItem {
   extracted_values_count: number;
   verified_values_count: number;
   created_at: string;
-}
-
-function RecordStatusBadge({ status }: { status: string }) {
-  if (status === "ready") {
-    return (
-      <Badge variant="success" icon={<CheckCircle2 className="h-3 w-3" />}>
-        Ready
-      </Badge>
-    );
-  }
-  if (status === "failed") {
-    return (
-      <Badge variant="danger" icon={<AlertTriangle className="h-3 w-3" />}>
-        Failed
-      </Badge>
-    );
-  }
-  return (
-    <Badge variant="neutral" icon={<Clock className="h-3 w-3" />}>
-      {status}
-    </Badge>
-  );
 }
 
 export function RecentRecordsCard({
@@ -70,7 +42,7 @@ export function RecentRecordsCard({
   onRetry: () => void;
 }) {
   return (
-    <Card>
+    <Card className="hv-recent">
       <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
         <CardTitle className="flex items-center gap-2 text-base">
           <FileText className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -85,7 +57,7 @@ export function RecentRecordsCard({
         </Link>
       </CardHeader>
 
-      <CardContent className="p-0">
+      <CardContent className="p-0 sm:p-0">
         {error ? (
           <div className="p-5">
             <Alert variant="destructive">
@@ -126,45 +98,17 @@ export function RecentRecordsCard({
             />
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="pl-5">Record</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead className="pr-5 text-right">Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {records.slice(0, 5).map((doc) => {
-                const displayDate = doc.report_date
-                  ? format(new Date(doc.report_date), "d MMM yyyy")
-                  : format(new Date(doc.created_at), "d MMM yyyy");
-
-                return (
-                  <TableRow key={doc.id}>
-                    <TableCell className="max-w-[220px] pl-5 font-medium">
-                      <Link
-                        href={`/records/${doc.id}`}
-                        className="block truncate text-foreground hover:text-primary hover:underline no-underline"
-                      >
-                        {doc.original_filename}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground capitalize">
-                      {(doc.document_type || "Document").replace(/_/g, " ")}
-                    </TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">
-                      {displayDate}
-                    </TableCell>
-                    <TableCell className="pr-5 text-right">
-                      <RecordStatusBadge status={doc.processing_status} />
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+          <table className="hv-records">
+            <thead><tr><th>Record name</th><th>Type</th><th>Added</th></tr></thead>
+            <tbody>{records.slice(0, 5).map(doc => {
+              const type = recordType(doc.document_type);
+              return <tr key={doc.id}>
+                <td><Link href={`/records/${doc.id}`}><FileText size={16} aria-hidden="true"/>{doc.original_filename}</Link></td>
+                <td><span className="hv-type-badge" data-type={type}>{type}</span></td>
+                <td>{format(new Date(doc.created_at), "d MMM yyyy")}</td>
+              </tr>;
+            })}</tbody>
+          </table>
         )}
       </CardContent>
     </Card>

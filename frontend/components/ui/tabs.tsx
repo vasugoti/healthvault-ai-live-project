@@ -52,7 +52,7 @@ export function TabsList({
     <div
       role="tablist"
       className={cn(
-        "inline-flex items-center gap-1 rounded-[var(--radius-lg)] border border-border bg-surface-2 p-1",
+        "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-solid border-border bg-surface p-1",
         className
       )}
       {...props}
@@ -85,9 +85,9 @@ export function TabsTrigger({
       aria-selected={isActive}
       onClick={() => ctx.setActiveTab(value)}
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-[var(--radius-md)] border-0 px-3 py-1.5 text-xs font-medium transition-all duration-150 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex items-center justify-center whitespace-nowrap rounded-full border-0 px-3 py-1.5 text-xs font-medium transition-all duration-150 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         isActive
-          ? "bg-surface text-primary shadow-sm"
+          ? "bg-primary text-primary-foreground shadow-sm"
           : "bg-transparent text-muted-foreground hover:text-foreground",
         className
       )}

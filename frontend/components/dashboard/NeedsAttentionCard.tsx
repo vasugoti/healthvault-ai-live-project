@@ -50,11 +50,13 @@ export function NeedsAttentionCard({
   onRetry: () => void;
 }) {
   const [seriesMap, setSeriesMap] = useState<Record<string, DashboardMetricItem[]>>({});
+  const [seriesFailed, setSeriesFailed] = useState(false);
   const [seriesChecking, setSeriesChecking] = useState(false);
 
   useEffect(() => {
     if (metrics.length === 0) {
       setSeriesMap({});
+      setSeriesFailed(false);
       return;
     }
     let cancelled = false;
@@ -75,6 +77,7 @@ export function NeedsAttentionCard({
             next[r.value.id] = r.value.measurements;
           }
         }
+        setSeriesFailed(results.some(r => r.status === "rejected"));
         setSeriesMap(next);
       })
       .finally(() => {
@@ -148,11 +151,11 @@ export function NeedsAttentionCard({
           </Link>
         )}
 
-        {error ? (
+        {error || seriesFailed ? (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" aria-hidden="true" />
             <AlertDescription className="flex w-full items-center justify-between gap-2">
-              <span>{error}</span>
+              <span>{error || "Unable to check reading history."}</span>
               <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
                 Retry
               </Button>
@@ -167,8 +170,8 @@ export function NeedsAttentionCard({
           <EmptyState
             size="sm"
             icon={<CheckCircle2 className="h-5 w-5 text-success" />}
-            title="Everything looks steady"
-            description="No out-of-range values or sudden metric shifts detected."
+            title={metrics.length ? "Everything looks steady" : "No readings to review yet."}
+            description={metrics.length ? "No out-of-range values or sudden metric shifts detected." : "Log a metric or upload a report to get started."}
           />
         ) : (
           <div className="space-y-3">

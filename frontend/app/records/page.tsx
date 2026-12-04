@@ -343,7 +343,7 @@ export default function RecordsPage() {
     <AppLayout>
       <Toaster position="bottom-right" />
 
-      <div className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-6 lg:px-6">
+      <div className="space-y-5">
         <BlurFade duration={0.2} delay={0} yOffset={6} blur="4px" inView={false}>
           <PageHeader
             title="Health records"
@@ -363,6 +363,7 @@ export default function RecordsPage() {
         </BlurFade>
 
         <BlurFade duration={0.2} delay={0.04} yOffset={6} blur="4px" inView={false}>
+          <div id="upload-report">
           <UploadDropzone
             dragOver={dragOver}
             onDragOver={(e) => {
@@ -379,6 +380,7 @@ export default function RecordsPage() {
             fileInputRef={fileInputRef}
             uploads={uploads}
           />
+          </div>
         </BlurFade>
 
         {/* Toolbar */}

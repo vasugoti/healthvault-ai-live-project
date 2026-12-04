@@ -26,6 +26,8 @@ Branch: `redesign/v3` · Spec: `frontend/REDESIGN_V3_SPEC.md` · Direction: A "C
 - [x] 16 — Clean-up (legacy classes, emojis, hardcoded colors)
   - Migrated remaining legacy classes and hex colors to shared primitives and tokens, removed unused global CSS, and verified the remaining emoji literals only filter alert text. TypeScript and production build passed.
 - [ ] 17 — Final check (FULL) + docs
+  - In progress. Added v3 docs, corrected shared CSS contrast and enlarged the password toggle. TypeScript and build passed. Public routes checked at 1440px and 390px in both themes. Login Lighthouse scored 99 performance, 100 accessibility, 100 best practices and 100 SEO. Protected-page screenshots, console checks and dashboard Lighthouse await a signed-in test session.
+  - Increased the shared dialog and sheet close targets from 36px to 40px. TypeScript and the production build passed. The local API (port 8000) and PostgreSQL (port 5433) were offline during the follow-up. The dashboard Lighthouse run and signed-in route checks are still open.
 - [ ] 18 — (Optional) Landing page
 
 ## Page map (filled in by task 0; later tasks read this instead of scanning the repo)

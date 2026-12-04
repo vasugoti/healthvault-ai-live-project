@@ -30,7 +30,7 @@
     "must": [],
     "avoid": []
   },
-  "decisions": [],
+  "decisions": ["Use DM Sans, powder blue surfaces behind white cards, cobalt navigation pills, and a compact top navigation for the authenticated dashboard."],
   "evidence": [],
   "generatedAt": "2026-12-03T10:21:36.585Z"
 }

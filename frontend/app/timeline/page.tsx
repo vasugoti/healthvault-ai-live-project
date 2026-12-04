@@ -174,7 +174,7 @@ export default function TimelinePage() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="hv-reading-column space-y-5">
         <PageHeader
           title="Health Timeline"
           description="A chronological record of everything that has happened in your health vault."

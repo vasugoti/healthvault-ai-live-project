@@ -135,7 +135,7 @@ export default function VerificationCenterPage() {
     <AppLayout>
       <Toaster position="bottom-right" />
 
-      <div className="mx-auto w-full max-w-[960px] space-y-6 px-4 py-6 lg:px-6">
+      <div className="space-y-5">
         <PageHeader
           eyebrow={
             <Link

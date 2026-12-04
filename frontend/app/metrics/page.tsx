@@ -137,7 +137,7 @@ export default function MetricsPage() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="space-y-5">
         <PageHeader
           title="Health Metrics"
           description={

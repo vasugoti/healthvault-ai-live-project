@@ -217,7 +217,7 @@ export default function AssistantPage() {
 
   return (
     <AppLayout>
-      <div className="flex h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-7rem)] overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-sm">
+      <div className="flex h-[calc(100dvh-8rem)] overflow-hidden rounded-[var(--radius-lg)] border border-solid border-border bg-surface shadow-sm">
         {/* Desktop Conversation Sidebar */}
         <aside className="hidden w-[260px] shrink-0 border-r border-border md:block">
           <ConversationSidebar

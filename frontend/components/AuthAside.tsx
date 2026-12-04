@@ -60,7 +60,7 @@ const TRUST_POINTS = [
   {
     icon: UserCheck,
     title: "You own your data",
-    description: "Review, verify, export, or delete your health records at any time.",
+    description: "Review, verify, or delete your health records at any time.",
   },
   {
     icon: Sparkles,
@@ -79,16 +79,16 @@ export default function AuthAside({
   return (
     <aside
       aria-label="HealthVault AI overview"
-      className="hidden lg:flex lg:w-[45%] lg:shrink-0 lg:flex-col lg:justify-between bg-[linear-gradient(165deg,var(--primary)_0%,var(--auth-gradient-mid)_52%,var(--auth-gradient-end)_100%)] p-10 xl:p-12 text-white"
+      className="hv-auth-aside hidden flex-col justify-between lg:flex"
     >
-      <BrandMark inverted />
+      <BrandMark />
 
       <div className="my-auto max-w-md space-y-8 py-8">
         <div className="space-y-3">
-          <h1 className="text-3xl font-semibold leading-9 tracking-[-0.01em] text-white">
+          <h1 className="text-3xl font-semibold leading-9 tracking-tight text-foreground">
             {title}
           </h1>
-          <p className="text-sm leading-6 text-white/75">{subtitle}</p>
+          <p className="text-sm leading-6 text-muted-foreground">{subtitle}</p>
         </div>
 
         <ul className="space-y-5 list-none p-0 m-0">
@@ -96,13 +96,13 @@ export default function AuthAside({
             <li key={pointTitle} className="flex items-start gap-3.5">
               <span
                 aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-white/10 ring-1 ring-white/15 text-white"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-surface text-primary"
               >
                 <Icon className="h-4 w-4" />
               </span>
               <div className="space-y-0.5">
-                <div className="text-sm font-medium text-white">{pointTitle}</div>
-                <p className="text-[13px] leading-5 text-white/70 m-0">
+                <div className="text-sm font-medium text-foreground">{pointTitle}</div>
+                <p className="text-[13px] leading-5 text-muted-foreground m-0">
                   {description}
                 </p>
               </div>
@@ -111,7 +111,7 @@ export default function AuthAside({
         </ul>
       </div>
 
-      <p className="border-t border-white/15 pt-5 text-xs leading-5 text-white/65 m-0">
+      <p className="border-t border-border pt-5 text-xs leading-5 text-muted-foreground m-0">
         HealthVault AI describes what your records show and is not medical advice.
       </p>
     </aside>

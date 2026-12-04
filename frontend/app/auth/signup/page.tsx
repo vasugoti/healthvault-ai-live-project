@@ -116,13 +116,13 @@ export default function SignupPage() {
   const score = passwordScore(password);
 
   return (
-    <div className="flex min-h-screen bg-surface text-foreground">
+    <div className="hv-auth-layout">
       <AuthAside
         title="Your health records, organized and understood."
         subtitle="Create your private vault in under a minute. Upload reports, verify extracted values, and watch your health history take shape."
       />
 
-      <main className="flex flex-1 items-center justify-center bg-surface px-6 py-10">
+      <main className="hv-auth-form">
         <div className="w-full max-w-[400px]">
           <div className="mb-8 lg:hidden">
             <BrandMark />
@@ -190,7 +190,7 @@ export default function SignupPage() {
               className="space-y-4"
             >
               <div className="mb-2 space-y-1.5">
-                <h1 className="text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground">
+                <h1 className="hv-page-title">
                   Create your account
                 </h1>
                 <p className="text-sm text-muted-foreground">
@@ -314,7 +314,7 @@ export default function SignupPage() {
               className="space-y-4"
             >
               <div className="mb-2 space-y-1.5">
-                <h1 className="text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground">
+                <h1 className="hv-page-title">
                   Health profile
                 </h1>
                 <p className="text-sm text-muted-foreground">

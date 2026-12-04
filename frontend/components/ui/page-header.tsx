@@ -41,11 +41,11 @@ function PageHeader({
         {eyebrow && (
           <div className="text-xs font-medium text-primary">{eyebrow}</div>
         )}
-        <h1 className="text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground">
+        <h1 className="hv-page-title">
           {title}
         </h1>
         {description && (
-          <p className="text-sm leading-5 text-muted-foreground">{description}</p>
+          <p className="m-0 text-sm leading-5 text-muted-foreground">{description}</p>
         )}
       </div>
       {actions && (
