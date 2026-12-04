@@ -1,18 +1,52 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
-import AppLayout from "@/components/AppLayout";
-import { metricsApi, documentsApi } from "@/lib/api";
+
+import { useCallback, useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle, AlertTriangle, Edit2, FileText, ExternalLink } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Edit2,
+  ExternalLink,
+  FileText,
+  Info,
+} from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
+import { metricsApi } from "@/lib/api";
+import AppLayout from "@/components/AppLayout";
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  buttonVariants,
+  Card,
+  CardContent,
+  EmptyState,
+  Input,
+  Label,
+  PageHeader,
+  Skeleton,
+  toast,
+  Toaster,
+} from "@/components/ui";
+import { cn } from "@/lib/utils";
 
 interface Metric {
-  id: string; metric_name: string; value: number; unit: string;
-  raw_value: string; raw_unit: string; measured_at: string | null;
-  confidence_score: number; verification_status: string;
-  source_page: number | null; source_location: string | null;
-  document_id: string; document_filename: string | null;
+  id: string;
+  metric_name: string;
+  value: number;
+  unit: string;
+  raw_value: string;
+  raw_unit: string;
+  measured_at: string | null;
+  confidence_score: number;
+  verification_status: string;
+  source_page: number | null;
+  source_location: string | null;
+  document_id: string;
+  document_filename: string | null;
 }
 
 export default function VerificationCenterPage() {
@@ -23,6 +57,7 @@ export default function VerificationCenterPage() {
 
   const [metrics, setMetrics] = useState<Metric[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
   const [editUnit, setEditUnit] = useState("");
@@ -34,14 +69,21 @@ export default function VerificationCenterPage() {
   }, [user, isLoading, router]);
 
   const loadUnverified = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
       const res = await metricsApi.unverified();
       const all = res.data.items || [];
-      // Filter to this document's metrics
-      const filtered = docId === "all" ? all : all.filter((m: Metric) => m.document_id === docId);
+      const filtered =
+        docId === "all"
+          ? all
+          : all.filter((m: Metric) => m.document_id === docId);
       setMetrics(filtered);
-    } catch { /* handled */ }
-    setLoading(false);
+    } catch {
+      setError("Unable to load values awaiting verification.");
+    } finally {
+      setLoading(false);
+    }
   }, [docId]);
 
   useEffect(() => {
@@ -53,8 +95,12 @@ export default function VerificationCenterPage() {
     try {
       await metricsApi.verify(metricId, { action: "confirm" });
       setMetrics((prev) => prev.filter((m) => m.id !== metricId));
-    } catch { alert("Failed to confirm metric"); }
-    setSaving(false);
+      toast.success("Value confirmed.");
+    } catch {
+      toast.error("Failed to confirm metric.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleEdit = async (metricId: string) => {
@@ -68,8 +114,12 @@ export default function VerificationCenterPage() {
       });
       setMetrics((prev) => prev.filter((m) => m.id !== metricId));
       setEditingId(null);
-    } catch { alert("Failed to edit metric"); }
-    setSaving(false);
+      toast.success("Value updated and verified.");
+    } catch {
+      toast.error("Failed to update metric.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const startEdit = (metric: Metric) => {
@@ -83,155 +133,206 @@ export default function VerificationCenterPage() {
 
   return (
     <AppLayout>
-      <div className="page" style={{ maxWidth: "900px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1.75rem" }}>
-          <Link href={`/records/${docId}`}>
-            <button className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> Back to report</button>
-          </Link>
-          <div>
-            <h1 className="text-h2" style={{ marginBottom: "0.2rem" }}>Data Verification Center</h1>
-            <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
-              Review and confirm every AI-extracted value before it becomes part of your health record.
-            </p>
-          </div>
-        </div>
+      <Toaster position="bottom-right" />
 
-        {/* Safety notice */}
-        <div style={{
-          padding: "0.875rem 1.125rem", background: "var(--color-info-bg)",
-          border: "1px solid var(--color-info-border)", borderRadius: "10px",
-          marginBottom: "1.75rem", fontSize: "0.8rem", color: "var(--color-info-text)", lineHeight: 1.6,
-        }}>
-          <strong>How verification works:</strong> Every value extracted by AI starts unverified. Compare each value against your original document before confirming. If a value looks wrong, edit it. Nothing on your dashboard or timeline is presented as fact until you confirm it.
-        </div>
+      <div className="space-y-5">
+        <PageHeader
+          eyebrow={
+            <Link
+              href={docId === "all" ? "/records" : `/records/${docId}`}
+              className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground no-underline"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{docId === "all" ? "Back to records" : "Back to report"}</span>
+            </Link>
+          }
+          title="Data verification center"
+          description="Review and confirm extracted values before they become part of your health record."
+        />
 
-        {loading ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="skeleton" style={{ height: "100px", borderRadius: "12px" }} />
-            ))}
+        <Alert variant="info">
+          <Info className="h-4 w-4" aria-hidden="true" />
+          <AlertDescription>
+            Every value extracted by AI starts unverified. Compare each value
+            against your original document before confirming or editing it.
+          </AlertDescription>
+        </Alert>
+
+        {error ? (
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            <AlertDescription className="flex w-full items-center justify-between gap-3">
+              <span>{error}</span>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={loadUnverified}
+              >
+                Retry
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : loading ? (
+          <div className="space-y-3">
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
           </div>
         ) : metrics.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-state-icon"><CheckCircle size={28} color="var(--color-verified-icon)" /></div>
-            <div className="empty-state-title">All values verified</div>
-            <p className="empty-state-desc">
-              Every extracted value from this report has been confirmed. Your health record is up to date.
-            </p>
-            <Link href="/dashboard">
-              <button className="btn btn-primary">Go to Dashboard</button>
-            </Link>
-          </div>
+          <EmptyState
+            size="lg"
+            icon={<CheckCircle2 className="h-6 w-6 text-success" />}
+            title="All values verified"
+            description="Every extracted value from this report has been confirmed."
+            action={
+              <Link
+                href="/dashboard"
+                className={cn(
+                  buttonVariants({ variant: "primary", size: "md" }),
+                  "no-underline"
+                )}
+              >
+                Go to dashboard
+              </Link>
+            }
+          />
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            <div style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "0.25rem" }}>
-              {metrics.length} value{metrics.length !== 1 ? "s" : ""} need your review
-            </div>
+          <div className="space-y-4">
+            <p className="m-0 text-sm text-muted-foreground tabular-nums">
+              {metrics.length} value{metrics.length === 1 ? "" : "s"} needing review
+            </p>
 
             {metrics.map((metric) => (
-              <div key={metric.id} className="card" style={{ padding: "1.25rem 1.5rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 500, marginBottom: "0.25rem", textTransform: "capitalize" }}>
+              <Card key={metric.id}>
+                <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-start">
+                  <div className="min-w-0 flex-1 space-y-2.5">
+                    <div className="text-xs font-medium text-muted-foreground capitalize">
                       {metric.metric_name}
                     </div>
 
                     {editingId === metric.id ? (
-                      <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.875rem" }}>
-                        <div>
-                          <label className="label">Value</label>
-                          <input
-                            className="input" type="number" step="any"
-                            value={editValue} onChange={(e) => setEditValue(e.target.value)}
-                            style={{ width: "120px" }}
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                        <div className="space-y-1 sm:col-span-3">
+                          <Label htmlFor={`val-${metric.id}`}>Value</Label>
+                          <Input
+                            id={`val-${metric.id}`}
+                            type="number"
+                            step="any"
+                            value={editValue}
+                            onChange={(e) => setEditValue(e.target.value)}
                           />
                         </div>
-                        <div>
-                          <label className="label">Unit</label>
-                          <input
-                            className="input" value={editUnit} onChange={(e) => setEditUnit(e.target.value)}
-                            style={{ width: "100px" }}
+                        <div className="space-y-1 sm:col-span-3">
+                          <Label htmlFor={`unit-${metric.id}`}>Unit</Label>
+                          <Input
+                            id={`unit-${metric.id}`}
+                            value={editUnit}
+                            onChange={(e) => setEditUnit(e.target.value)}
                           />
                         </div>
-                        <div style={{ flex: 1 }}>
-                          <label className="label">Notes (optional)</label>
-                          <input
-                            className="input" value={editNotes} onChange={(e) => setEditNotes(e.target.value)}
+                        <div className="space-y-1 sm:col-span-6">
+                          <Label htmlFor={`notes-${metric.id}`}>
+                            Notes (optional)
+                          </Label>
+                          <Input
+                            id={`notes-${metric.id}`}
+                            value={editNotes}
+                            onChange={(e) => setEditNotes(e.target.value)}
                             placeholder="Reason for edit..."
                           />
                         </div>
                       </div>
                     ) : (
-                      <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", marginBottom: "0.5rem" }}>
-                        <span className="data-value" style={{ fontSize: "1.625rem", fontWeight: 700 }}>{metric.value}</span>
-                        <span style={{ fontSize: "0.875rem", color: "var(--text-muted)" }}>{metric.unit}</span>
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="font-mono text-2xl font-semibold text-foreground tabular-nums">
+                          {metric.value}
+                        </span>
+                        <span className="text-sm text-muted-foreground">
+                          {metric.unit}
+                        </span>
                         {metric.raw_value !== String(metric.value) && (
-                          <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                          <span className="text-xs text-subtle-foreground tabular-nums">
                             (extracted: {metric.raw_value} {metric.raw_unit})
                           </span>
                         )}
                       </div>
                     )}
 
-                    {/* Provenance */}
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                      <span style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>Source:</span>
-                      <Link href={`/records/${metric.document_id}`} className="provenance-link" style={{ fontSize: "0.7rem" }}>
-                        <FileText size={10} />
-                        {metric.document_filename || "View report"}
-                        {metric.source_page && ` · Page ${metric.source_page}`}
-                        <ExternalLink size={9} />
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-subtle-foreground">
+                      <span>Source:</span>
+                      <Link
+                        href={`/records/${metric.document_id}`}
+                        className="inline-flex items-center gap-1 font-medium text-primary hover:underline no-underline"
+                      >
+                        <FileText className="h-3 w-3" aria-hidden="true" />
+                        <span>{metric.document_filename || "View report"}</span>
+                        {metric.source_page && (
+                          <span>· Page {metric.source_page}</span>
+                        )}
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </Link>
                     </div>
 
                     {metric.confidence_score < 0.7 && (
-                      <div style={{
-                        marginTop: "0.625rem", display: "flex", alignItems: "center", gap: "0.375rem",
-                        fontSize: "0.75rem", color: "var(--color-unverified-text)",
-                      }}>
-                        <AlertTriangle size={12} />
-                        Low confidence ({Math.round(metric.confidence_score * 100)}%) — please check against your document carefully
-                      </div>
+                      <Badge
+                        variant="warning"
+                        icon={<AlertTriangle className="h-3 w-3" />}
+                      >
+                        Low confidence ({Math.round(metric.confidence_score * 100)}
+                        %) — verify against original document
+                      </Badge>
                     )}
                   </div>
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", flexShrink: 0 }}>
+                  <div className="flex shrink-0 flex-row gap-2 sm:flex-col">
                     {editingId === metric.id ? (
                       <>
-                        <button
-                          className="btn btn-primary btn-sm"
-                          onClick={() => handleEdit(metric.id)}
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
                           disabled={saving}
+                          onClick={() => handleEdit(metric.id)}
                         >
-                          <CheckCircle size={12} /> Save edit
-                        </button>
-                        <button
-                          className="btn btn-ghost btn-sm"
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Save edit</span>
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => setEditingId(null)}
                         >
                           Cancel
-                        </button>
+                        </Button>
                       </>
                     ) : (
                       <>
-                        <button
-                          className="btn btn-primary btn-sm"
-                          onClick={() => handleConfirm(metric.id)}
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
                           disabled={saving}
+                          onClick={() => handleConfirm(metric.id)}
                         >
-                          <CheckCircle size={12} /> Confirm
-                        </button>
-                        <button
-                          className="btn btn-secondary btn-sm"
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Confirm</span>
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
                           onClick={() => startEdit(metric)}
                         >
-                          <Edit2 size={12} /> Edit
-                        </button>
+                          <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Edit</span>
+                        </Button>
                       </>
                     )}
                   </div>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
         )}

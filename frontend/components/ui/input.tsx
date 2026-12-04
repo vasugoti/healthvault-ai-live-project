@@ -13,24 +13,24 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="relative w-full">
         {startIcon && (
-          <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-[var(--text-muted)]">
+          <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-subtle-foreground">
             {startIcon}
           </div>
         )}
         <input
           type={type}
           className={cn(
-            "flex h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-sm text-[var(--text)] shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[rgba(33,104,213,0.18)] disabled:cursor-not-allowed disabled:bg-[var(--color-neutral-50)] disabled:opacity-60",
+            "flex h-9 w-full rounded-[var(--radius-md)] border border-border-strong bg-surface px-3 py-1 text-sm text-foreground shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-subtle-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:bg-surface-2 disabled:opacity-60",
             startIcon && "ps-9",
             endIcon && "pe-9",
-            isError && "border-[var(--danger)] focus-visible:ring-[rgba(217,87,87,0.18)]",
+            isError && "border-danger focus-visible:border-danger focus-visible:ring-danger/25",
             className
           )}
           ref={ref}
           {...props}
         />
         {endIcon && (
-          <div className="absolute inset-y-0 end-0 flex items-center pe-3 text-[var(--text-muted)]">
+          <div className="absolute inset-y-0 end-0 flex items-center pe-3 text-subtle-foreground">
             {endIcon}
           </div>
         )}
@@ -52,16 +52,16 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
         type="search"
         value={value}
         onChange={onChange}
-        startIcon={<Search size={15} />}
+        startIcon={<Search size={15} aria-hidden="true" />}
         endIcon={
           value && onClear ? (
             <button
               type="button"
               onClick={onClear}
-              className="rounded p-0.5 hover:bg-[var(--color-neutral-100)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+              className="rounded p-0.5 text-subtle-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer border-0 bg-transparent"
               aria-label="Clear search"
             >
-              <X size={14} />
+              <X size={14} aria-hidden="true" />
             </button>
           ) : undefined
         }
@@ -84,10 +84,10 @@ const PasswordInput = React.forwardRef<HTMLInputElement, Omit<InputProps, "type"
           <button
             type="button"
             onClick={() => setShow((s) => !s)}
-            className="rounded p-0.5 hover:bg-[var(--color-neutral-100)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+            className="inline-flex size-6 items-center justify-center rounded p-0 text-subtle-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer border-0 bg-transparent"
             aria-label={show ? "Hide password" : "Show password"}
           >
-            {show ? <EyeOff size={15} /> : <Eye size={15} />}
+            {show ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
           </button>
         }
         className={cn("pe-9", className)}

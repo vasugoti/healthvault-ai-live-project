@@ -1,19 +1,32 @@
 "use client";
-import { useState, useEffect } from "react";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AlertCircle, ArrowRight, Mail, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { ShieldCheck, Eye, EyeOff, AlertCircle, ArrowRight, Mail, Lock } from "lucide-react";
 import AuthAside, { BrandMark } from "@/components/AuthAside";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Checkbox,
+  Input,
+  Label,
+  PasswordInput,
+  Spinner,
+} from "@/components/ui";
 
 export default function LoginPage() {
   const { login, user } = useAuth();
   const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPass, setShowPass] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
 
   useEffect(() => {
     if (user) router.replace("/dashboard");
@@ -22,6 +35,20 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    const nextErrors: { email?: string; password?: string } = {};
+    if (!email.trim()) {
+      nextErrors.email = "Enter your email address.";
+    }
+    if (!password) {
+      nextErrors.password = "Enter your password.";
+    }
+    if (nextErrors.email || nextErrors.password) {
+      setFieldErrors(nextErrors);
+      return;
+    }
+
+    setFieldErrors({});
     setLoading(true);
     try {
       await login(email, password);
@@ -34,89 +61,128 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="auth-shell">
+    <div className="hv-auth-layout">
       <AuthAside
-        title={<>Your health data,<br />finally organized.</>}
+        title="Your health records, organized and understood."
         subtitle="Upload your lab reports and medical documents. HealthVault AI extracts, tracks, and explains your health data — grounded in your own records."
       />
 
-      <main className="auth-main">
-        <div className="auth-card">
-          <div className="auth-mobile-brand"><BrandMark /></div>
+      <main className="hv-auth-form">
+        <div className="w-full max-w-[400px]">
+          <div className="mb-8 lg:hidden">
+            <BrandMark />
+          </div>
 
-          <h2>Welcome back</h2>
-          <p className="sub">
-            Don&apos;t have an account?{" "}
-            <Link href="/auth/signup">Create one</Link>
-          </p>
+          <div className="mb-6 space-y-1.5">
+            <h1 className="hv-page-title">
+              Welcome back
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Sign in to access your records and health metrics.
+            </p>
+          </div>
 
           {error && (
-            <div className="alert alert-error" role="alert" style={{ marginBottom: "1.25rem", alignItems: "center" }}>
-              <AlertCircle size={15} />
-              {error}
-            </div>
+            <Alert variant="destructive" className="mb-5">
+              <AlertCircle className="h-4 w-4" aria-hidden="true" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
 
-          <form id="login-form" onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label className="label" htmlFor="email">Email address</label>
-              <div className="input-icon">
-                <Mail size={15} />
-                <input
-                  id="email"
-                  className="input"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  autoFocus
-                  autoComplete="email"
-                />
-              </div>
+          <form id="login-form" onSubmit={handleSubmit} noValidate className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email address</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
+                }}
+                startIcon={<Mail className="h-4 w-4" aria-hidden="true" />}
+                isError={Boolean(fieldErrors.email)}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "email-error" : undefined}
+                required
+                autoFocus
+                autoComplete="email"
+              />
+              {fieldErrors.email && (
+                <p id="email-error" className="text-xs text-danger m-0">
+                  {fieldErrors.email}
+                </p>
+              )}
             </div>
 
-            <div className="form-group">
-              <label className="label" htmlFor="password">Password</label>
-              <div className="input-icon" style={{ position: "relative" }}>
-                <Lock size={15} />
-                <input
-                  id="password"
-                  className="input"
-                  type={showPass ? "text" : "password"}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  autoComplete="current-password"
-                  style={{ paddingRight: "2.75rem" }}
-                />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowPass(!showPass)}
-                  aria-label={showPass ? "Hide password" : "Show password"}
-                >
-                  {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Password</Label>
+              <PasswordInput
+                id="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
+                }}
+                isError={Boolean(fieldErrors.password)}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? "password-error" : undefined}
+                required
+                autoComplete="current-password"
+              />
+              {fieldErrors.password && (
+                <p id="password-error" className="text-xs text-danger m-0">
+                  {fieldErrors.password}
+                </p>
+              )}
             </div>
 
-            <button
+            <div className="flex items-center justify-between pt-0.5">
+              <Checkbox
+                id="remember-me"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                label="Remember me"
+              />
+            </div>
+
+            <Button
               id="login-submit"
               type="submit"
-              className={`btn btn-primary btn-lg btn-block ${loading ? "is-loading" : ""}`}
+              variant="primary"
+              size="lg"
               disabled={loading}
-              style={{ marginTop: "0.5rem" }}
+              className="w-full"
             >
-              {loading ? "Signing in..." : (
-                <>Sign in <ArrowRight size={16} /></>
+              {loading ? (
+                <>
+                  <Spinner size="sm" className="text-primary-foreground" />
+                  <span>Signing in...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign in</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </>
               )}
-            </button>
+            </Button>
           </form>
 
-          <p style={{ marginTop: "1.75rem", fontSize: "0.75rem", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "0.375rem", justifyContent: "center" }}>
-            <ShieldCheck size={13} /> Your records are private to your account.
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/auth/signup"
+              className="font-medium text-primary hover:underline no-underline"
+            >
+              Create one
+            </Link>
+          </p>
+
+          <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-subtle-foreground">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Your records are private to your account.</span>
           </p>
         </div>
       </main>

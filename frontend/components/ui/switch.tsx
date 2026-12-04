@@ -26,16 +26,16 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
           />
           <div
             className={cn(
-              "h-5 w-9 cursor-pointer rounded-full border border-transparent bg-[var(--color-neutral-300)] transition-colors duration-200 ease-in-out peer-checked:bg-[var(--primary)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--primary)] peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+              "h-5 w-9 cursor-pointer rounded-full border border-transparent bg-border-strong transition-colors duration-150 peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
               className
             )}
           />
-          <div className="pointer-events-none absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ease-in-out peer-checked:translate-x-4" />
+          <div className="pointer-events-none absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-150 peer-checked:translate-x-4" />
         </div>
         {label && (
           <label
             htmlFor={inputId}
-            className="cursor-pointer select-none text-sm font-medium text-[var(--text)]"
+            className="cursor-pointer select-none text-sm font-medium text-foreground"
           >
             {label}
           </label>

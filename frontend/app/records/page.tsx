@@ -1,53 +1,76 @@
 "use client";
-import { useState, useCallback, useEffect, useRef } from "react";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
-import AppLayout from "@/components/AppLayout";
-import { documentsApi } from "@/lib/api";
-import Link from "next/link";
 import {
-  Upload, FileText, Trash2, Eye, CheckCircle, AlertTriangle,
-  Clock, Search, Filter, ChevronDown, X, CloudUpload
+  AlertTriangle,
+  FileText,
+  LayoutGrid,
+  List,
+  Upload,
 } from "lucide-react";
-import { format } from "date-fns";
+import { useAuth } from "@/lib/auth-context";
+import { documentsApi } from "@/lib/api";
+import AppLayout from "@/components/AppLayout";
+import {
+  PIPELINE_STAGES,
+  UploadDropzone,
+  type UploadState,
+} from "@/components/records/UploadDropzone";
+import {
+  RecordsGrid,
+  type RecordDocument,
+} from "@/components/records/RecordsGrid";
+import {
+  RecordsTable,
+  type SortColumn,
+  type SortDirection,
+} from "@/components/records/RecordsTable";
+import { RecordDetailSheet } from "@/components/records/RecordDetailSheet";
+import {
+  Alert,
+  AlertDescription,
+  BlurFade,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  PageHeader,
+  SearchInput,
+  Select,
+  Skeleton,
+  toast,
+  Toaster,
+} from "@/components/ui";
 
-const PIPELINE_STAGES = [
-  { key: "uploading",   label: "Uploading" },
-  { key: "reading",     label: "Reading" },
-  { key: "ocr",         label: "OCR" },
-  { key: "classifying", label: "Classifying" },
-  { key: "extracting",  label: "Extracting" },
-  { key: "normalizing", label: "Normalizing" },
-  { key: "validating",  label: "Validating" },
-  { key: "ready",       label: "Ready" },
-];
-
-interface UploadState {
-  file: File;
-  documentId: string | null;
-  currentStage: string;
-  completedStages: string[];
-  error: string | null;
-  done: boolean;
-}
-
-interface Document {
-  id: string; original_filename: string; document_type: string | null;
-  processing_status: string; report_date: string | null;
-  extracted_values_count: number; verified_values_count: number;
-  created_at: string; file_size_bytes: number | null;
-}
+const VIEW_STORAGE_KEY = "hv_records_view";
 
 export default function RecordsPage() {
   const { user, isLoading } = useAuth();
   const router = useRouter();
+
   const [uploads, setUploads] = useState<UploadState[]>([]);
-  const [documents, setDocuments] = useState<Document[]>([]);
+  const [documents, setDocuments] = useState<RecordDocument[]>([]);
   const [total, setTotal] = useState(0);
   const [docsLoading, setDocsLoading] = useState(true);
+  const [docsError, setDocsError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
+
   const [searchTerm, setSearchTerm] = useState("");
-  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [sortColumn, setSortColumn] = useState<SortColumn>("date");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  const [viewMode, setViewMode] = useState<"table" | "grid">("table");
+
+  const [selectedDoc, setSelectedDoc] = useState<RecordDocument | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<RecordDocument | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -55,46 +78,86 @@ export default function RecordsPage() {
     if (!isLoading && !user) router.replace("/auth/login");
   }, [user, isLoading, router]);
 
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(VIEW_STORAGE_KEY);
+      if (saved === "grid" || saved === "table") setViewMode(saved);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   // Global top-bar search → /records?q=… (read without useSearchParams to avoid a Suspense boundary)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("q");
     if (q) setSearchTerm(q);
-    const onSearch = (e: Event) => setSearchTerm((e as CustomEvent<string>).detail || "");
+    const onSearch = (e: Event) =>
+      setSearchTerm((e as CustomEvent<string>).detail || "");
     window.addEventListener("hv-search", onSearch);
     return () => window.removeEventListener("hv-search", onSearch);
   }, []);
 
   const loadDocuments = useCallback(async () => {
     setDocsLoading(true);
+    setDocsError(null);
     try {
-      const res = await documentsApi.list({ search: searchTerm || undefined });
+      const res = await documentsApi.list();
       setDocuments(res.data.items || []);
-      setTotal(res.data.total || 0);
-    } catch { /* handled */ }
-    setDocsLoading(false);
-  }, [searchTerm]);
+      setTotal(res.data.total ?? (res.data.items?.length || 0));
+    } catch {
+      setDocsError("Unable to load your health records.");
+    } finally {
+      setDocsLoading(false);
+    }
+  }, []);
 
-  useEffect(() => { if (user) loadDocuments(); }, [user, loadDocuments]);
+  useEffect(() => {
+    if (user) loadDocuments();
+  }, [user, loadDocuments]);
 
-  const handleFiles = (files: File[]) => {
-    const allowed = ["application/pdf", "image/jpeg", "image/jpg", "image/png", "image/webp"];
-    for (const file of files) {
-      if (!allowed.includes(file.type)) {
-        alert(`Unsupported file type: ${file.name}. Use PDF, JPG, PNG, or WebP.`);
-        continue;
+  const setPersistedView = (mode: "table" | "grid") => {
+    setViewMode(mode);
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const pollStatus = async (file: File, docId: string) => {
+    for (let i = 0; i < 60; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      try {
+        const res = await documentsApi.get(docId);
+        const status = res.data.processing_status;
+        setUploads((prev) =>
+          prev.map((u) =>
+            u.file === file
+              ? { ...u, currentStage: status, done: status === "ready" }
+              : u
+          )
+        );
+        if (status === "ready" || status === "failed") {
+          if (status === "ready") {
+            toast.success(`${file.name} is ready for review.`);
+          }
+          loadDocuments();
+          break;
+        }
+      } catch {
+        break;
       }
-      if (file.size > 50 * 1024 * 1024) {
-        alert(`File too large: ${file.name}. Maximum size is 50MB.`);
-        continue;
-      }
-      uploadFile(file);
     }
   };
 
   const uploadFile = async (file: File) => {
     const uploadState: UploadState = {
-      file, documentId: null, currentStage: "uploading",
-      completedStages: [], error: null, done: false,
+      file,
+      documentId: null,
+      currentStage: "uploading",
+      completedStages: [],
+      error: null,
+      done: false,
     };
     setUploads((prev) => [uploadState, ...prev]);
 
@@ -108,8 +171,6 @@ export default function RecordsPage() {
         )
       );
 
-      // Open SSE stream for real-time pipeline progress
-      const token = localStorage.getItem("hv_access_token");
       const eventSource = new EventSource(
         `${API_BASE}/api/v1/processing/${docId}/stream`
       );
@@ -122,306 +183,411 @@ export default function RecordsPage() {
           prev.map((u) => {
             if (u.file !== file) return u;
             const stageIndex = PIPELINE_STAGES.findIndex((s) => s.key === stage);
-            const completed = PIPELINE_STAGES.slice(0, stageIndex).map((s) => s.key);
+            const completed = PIPELINE_STAGES.slice(0, stageIndex).map(
+              (s) => s.key
+            );
             return {
               ...u,
               currentStage: stage,
               completedStages: completed,
               done: stage === "ready",
-              error: stage === "failed" ? (data.message || "Processing failed") : null,
+              error:
+                stage === "failed"
+                  ? data.message || "Processing failed"
+                  : null,
             };
           })
         );
 
         if (stage === "ready" || stage === "failed") {
           eventSource.close();
+          if (stage === "ready") {
+            toast.success(`${file.name} uploaded and processed.`);
+          } else {
+            toast.error(`${file.name} processing failed.`);
+          }
           loadDocuments();
         }
       };
 
       eventSource.onerror = () => {
         eventSource.close();
-        // Fall back to polling
         pollStatus(file, docId);
       };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Upload failed";
       setUploads((prev) =>
-        prev.map((u) => (u.file === file ? { ...u, error: message, currentStage: "failed" } : u))
+        prev.map((u) =>
+          u.file === file ? { ...u, error: message, currentStage: "failed" } : u
+        )
       );
+      toast.error(message);
     }
   };
 
-  const pollStatus = async (file: File, docId: string) => {
-    for (let i = 0; i < 60; i++) {
-      await new Promise((r) => setTimeout(r, 3000));
-      try {
-        const res = await documentsApi.get(docId);
-        const status = res.data.processing_status;
-        setUploads((prev) =>
-          prev.map((u) => (u.file === file ? { ...u, currentStage: status, done: status === "ready" } : u))
+  const handleFiles = (files: File[]) => {
+    const allowed = [
+      "application/pdf",
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+    ];
+    for (const file of files) {
+      if (!allowed.includes(file.type)) {
+        toast.error(
+          `Unsupported file type: ${file.name}. Use PDF, JPG, PNG, or WebP.`
         );
-        if (status === "ready" || status === "failed") {
-          loadDocuments();
-          break;
-        }
-      } catch { break; }
+        continue;
+      }
+      if (file.size > 50 * 1024 * 1024) {
+        toast.error(`File too large: ${file.name}. Maximum size is 50 MB.`);
+        continue;
+      }
+      uploadFile(file);
     }
   };
 
-  const handleDelete = async (docId: string) => {
-    try {
-      await documentsApi.delete(docId);
-      setDocuments((prev) => prev.filter((d) => d.id !== docId));
-      setDeleteConfirm(null);
-    } catch { alert("Failed to delete document"); }
+  const handleSelectDoc = (doc: RecordDocument) => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      router.push(`/records/${doc.id}`);
+      return;
+    }
+    setSelectedDoc(doc);
+    setSheetOpen(true);
   };
+
+  const handleDownloadDoc = async (doc: RecordDocument) => {
+    try {
+      const res = await documentsApi.getUrl(doc.id);
+      const url = res.data?.url;
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } else {
+        toast.error("Download link is unavailable.");
+      }
+    } catch {
+      toast.error("Unable to fetch download link.");
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await documentsApi.delete(deleteTarget.id);
+      setDocuments((prev) => prev.filter((d) => d.id !== deleteTarget.id));
+      setTotal((prev) => Math.max(0, prev - 1));
+      if (selectedDoc?.id === deleteTarget.id) {
+        setSheetOpen(false);
+        setSelectedDoc(null);
+      }
+      toast.success(`Deleted ${deleteTarget.original_filename}.`);
+      setDeleteTarget(null);
+    } catch {
+      toast.error("Failed to delete document.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleToggleSort = (col: SortColumn) => {
+    if (sortColumn === col) {
+      setSortDirection((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortColumn(col);
+      setSortDirection(col === "date" ? "desc" : "asc");
+    }
+  };
+
+  const availableTypes = useMemo(() => {
+    const types = new Set<string>();
+    for (const d of documents) {
+      if (d.document_type) types.add(d.document_type);
+    }
+    return Array.from(types).sort();
+  }, [documents]);
+
+  const filteredAndSorted = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    const filtered = documents.filter((d) => {
+      if (typeFilter !== "all" && d.document_type !== typeFilter) return false;
+      if (!q) return true;
+      const inName = d.original_filename.toLowerCase().includes(q);
+      const inType = (d.document_type || "").toLowerCase().includes(q);
+      return inName || inType;
+    });
+
+    return [...filtered].sort((a, b) => {
+      const dir = sortDirection === "asc" ? 1 : -1;
+      if (sortColumn === "name") {
+        return a.original_filename.localeCompare(b.original_filename) * dir;
+      }
+      if (sortColumn === "type") {
+        return (a.document_type || "").localeCompare(b.document_type || "") * dir;
+      }
+      if (sortColumn === "status") {
+        return a.processing_status.localeCompare(b.processing_status) * dir;
+      }
+      const dateA = new Date(a.report_date || a.created_at).getTime();
+      const dateB = new Date(b.report_date || b.created_at).getTime();
+      return (dateA - dateB) * dir;
+    });
+  }, [documents, searchTerm, typeFilter, sortColumn, sortDirection]);
 
   if (isLoading || !user) return null;
 
+  const sortSelectValue = `${sortColumn}:${sortDirection}`;
+
   return (
     <AppLayout>
-      <div className="page" style={{ maxWidth: "1100px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "2rem" }}>
-          <div>
-            <h1 className="text-h1" style={{ marginBottom: "0.25rem" }}>Health Records</h1>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}>
-              {total} report{total !== 1 ? "s" : ""} uploaded
-            </p>
-          </div>
-        </div>
+      <Toaster position="bottom-right" />
 
-        {/* Drop zone */}
-        <div
-          className={`drop-zone ${dragOver ? "drag-over" : ""}`}
-          style={{ marginBottom: "1.75rem" }}
-          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => { e.preventDefault(); setDragOver(false); handleFiles(Array.from(e.dataTransfer.files)); }}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" }}>
-            <div style={{
-              width: "52px", height: "52px", borderRadius: "12px",
-              background: dragOver ? "var(--color-brand-100)" : "var(--color-neutral-100)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              transition: "background 0.2s",
-            }}>
-              <CloudUpload size={24} color={dragOver ? "var(--color-brand-600)" : "var(--text-muted)"} />
-            </div>
-            <div>
-              <div style={{ fontSize: "0.9rem", fontWeight: 600, color: "var(--text-primary)", marginBottom: "0.25rem" }}>
-                Drop your report here, or click to browse
-              </div>
-              <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                PDF, JPEG, PNG or WebP · Maximum 50MB
-              </div>
-            </div>
-          </div>
-          <input
-            ref={fileInputRef} type="file" style={{ display: "none" }} multiple
-            accept=".pdf,.jpg,.jpeg,.png,.webp"
-            onChange={(e) => { if (e.target.files) handleFiles(Array.from(e.target.files)); }}
+      <div className="space-y-5">
+        <BlurFade duration={0.2} delay={0} yOffset={6} blur="4px" inView={false}>
+          <PageHeader
+            title="Health records"
+            description={`${total} report${total === 1 ? "" : "s"} uploaded`}
+            actions={
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                <span>Upload record</span>
+              </Button>
+            }
           />
-        </div>
+        </BlurFade>
 
-        {/* Active uploads */}
-        {uploads.length > 0 && (
-          <div style={{ marginBottom: "1.75rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            {uploads.map((u, i) => (
-              <div key={i} className="card" style={{ padding: "1rem 1.25rem" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.75rem" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}>
-                    <FileText size={15} color="var(--color-brand-500)" />
-                    <span style={{ fontSize: "0.875rem", fontWeight: 500 }}>{u.file.name}</span>
-                  </div>
-                  {u.done && <span className="badge badge-verified"><CheckCircle size={10} />Complete</span>}
-                  {u.error && <span className="badge badge-error"><AlertTriangle size={10} />Failed</span>}
-                </div>
-
-                {u.error ? (
-                  <div style={{ fontSize: "0.8rem", color: "var(--color-error-text)", padding: "0.5rem 0.75rem", background: "var(--color-error-bg)", borderRadius: "6px" }}>
-                    {u.error}
-                  </div>
-                ) : (
-                  <div className="pipeline-stages">
-                    {PIPELINE_STAGES.map((stage, si) => (
-                      <div key={stage.key} style={{ display: "flex", alignItems: "center" }}>
-                        <div className={`pipeline-stage ${
-                          u.completedStages.includes(stage.key) ? "completed" :
-                          u.currentStage === stage.key ? "active" : "pending"
-                        }`}>
-                          {u.completedStages.includes(stage.key) && <CheckCircle size={12} />}
-                          {u.currentStage === stage.key && !u.done && (
-                            <div style={{
-                              width: "6px", height: "6px", borderRadius: "50%",
-                              background: "var(--color-brand-500)",
-                              flexShrink: 0,
-                            }} />
-                          )}
-                          {stage.label}
-                        </div>
-                        {si < PIPELINE_STAGES.length - 1 && <div className="pipeline-connector" />}
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {u.done && u.documentId && (
-                  <div style={{ marginTop: "0.75rem", display: "flex", gap: "0.5rem" }}>
-                    <Link href={`/records/${u.documentId}/verify`}>
-                      <button className="btn btn-primary btn-sm">Review extracted values →</button>
-                    </Link>
-                    <Link href={`/records/${u.documentId}`}>
-                      <button className="btn btn-secondary btn-sm">View report</button>
-                    </Link>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Search */}
-        <div style={{ position: "relative", marginBottom: "1.25rem" }}>
-          <Search size={15} style={{ position: "absolute", left: "0.875rem", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
-          <input
-            className="input" placeholder="Search by filename..."
-            value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ paddingLeft: "2.5rem" }}
+        <BlurFade duration={0.2} delay={0.04} yOffset={6} blur="4px" inView={false}>
+          <div id="upload-report">
+          <UploadDropzone
+            dragOver={dragOver}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOver(false);
+              handleFiles(Array.from(e.dataTransfer.files));
+            }}
+            onSelectFiles={handleFiles}
+            fileInputRef={fileInputRef}
+            uploads={uploads}
           />
+          </div>
+        </BlurFade>
+
+        {/* Toolbar */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="w-full sm:max-w-xs">
+              <SearchInput
+                placeholder="Search records..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onClear={() => setSearchTerm("")}
+                aria-label="Search records"
+              />
+            </div>
+
+            <div className="w-full sm:w-44">
+              <Select
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value)}
+                aria-label="Filter by document type"
+              >
+                <option value="all">All types</option>
+                {availableTypes.map((t) => (
+                  <option key={t} value={t}>
+                    {t.replace(/_/g, " ")}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
+            <div className="w-full sm:w-44">
+              <Select
+                value={sortSelectValue}
+                onChange={(e) => {
+                  const [col, dir] = e.target.value.split(":") as [
+                    SortColumn,
+                    SortDirection,
+                  ];
+                  setSortColumn(col);
+                  setSortDirection(dir);
+                }}
+                aria-label="Sort records"
+              >
+                <option value="date:desc">Newest first</option>
+                <option value="date:asc">Oldest first</option>
+                <option value="name:asc">Name (A–Z)</option>
+                <option value="status:asc">Status</option>
+              </Select>
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-label="View mode"
+            className="inline-flex shrink-0 items-center gap-1 self-start rounded-[var(--radius-md)] border border-border bg-surface-2 p-1 sm:self-auto"
+          >
+            <Button
+              type="button"
+              variant={viewMode === "table" ? "secondary" : "ghost"}
+              size="sm"
+              aria-pressed={viewMode === "table"}
+              onClick={() => setPersistedView("table")}
+              className="gap-1.5"
+            >
+              <List className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Table</span>
+            </Button>
+            <Button
+              type="button"
+              variant={viewMode === "grid" ? "secondary" : "ghost"}
+              size="sm"
+              aria-pressed={viewMode === "grid"}
+              onClick={() => setPersistedView("grid")}
+              className="gap-1.5"
+            >
+              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Grid</span>
+            </Button>
+          </div>
         </div>
 
-        {/* Documents list */}
-        {docsLoading ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="skeleton" style={{ height: "72px", borderRadius: "12px" }} />
-            ))}
+        {/* List / Grid / States */}
+        {docsError ? (
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            <AlertDescription className="flex w-full items-center justify-between gap-3">
+              <span>{docsError}</span>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={loadDocuments}
+              >
+                Retry
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : docsLoading ? (
+          <div className="space-y-3">
+            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-14 w-full" />
           </div>
         ) : documents.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-state-icon"><FileText size={26} /></div>
-            <div className="empty-state-title">No reports yet</div>
-            <p className="empty-state-desc">
-              {searchTerm ? `No reports match "${searchTerm}"` : "Upload your first lab report or medical document above."}
-            </p>
-          </div>
+          <EmptyState
+            size="lg"
+            icon={<FileText className="h-6 w-6" />}
+            title="No records yet"
+            description="No records yet. Upload a lab report, prescription or scan to get started."
+            action={
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                <span>Upload record</span>
+              </Button>
+            }
+          />
+        ) : filteredAndSorted.length === 0 ? (
+          <EmptyState
+            size="md"
+            icon={<FileText className="h-5 w-5" />}
+            title="No matching records"
+            description="Try adjusting your search query or document type filter."
+            action={
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setSearchTerm("");
+                  setTypeFilter("all");
+                }}
+              >
+                Clear filters
+              </Button>
+            }
+          />
+        ) : viewMode === "grid" ? (
+          <RecordsGrid
+            documents={filteredAndSorted}
+            onSelect={handleSelectDoc}
+            onDownload={handleDownloadDoc}
+            onDelete={setDeleteTarget}
+          />
         ) : (
-          <div className="table-container">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Document</th>
-                  <th>Type</th>
-                  <th>Report Date</th>
-                  <th>Status</th>
-                  <th>Verification</th>
-                  <th style={{ textAlign: "right" }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {documents.map((doc) => (
-                  <tr key={doc.id}>
-                    <td>
-                      <div style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}>
-                        <div style={{
-                          width: "32px", height: "32px", borderRadius: "8px",
-                          background: "var(--color-brand-50)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                        }}>
-                          <FileText size={14} color="var(--color-brand-600)" />
-                        </div>
-                        <div>
-                          <div style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--text-primary)", maxWidth: "220px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                            {doc.original_filename}
-                          </div>
-                          {doc.file_size_bytes && (
-                            <div style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>
-                              {(doc.file_size_bytes / 1024 / 1024).toFixed(1)} MB
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td>
-                      {doc.document_type ? (
-                        <span className="badge badge-neutral" style={{ textTransform: "capitalize" }}>
-                          {doc.document_type}
-                        </span>
-                      ) : "—"}
-                    </td>
-                    <td style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-                      {doc.report_date ? format(new Date(doc.report_date), "MMM d, yyyy") : "—"}
-                    </td>
-                    <td><DocStatusBadge status={doc.processing_status} /></td>
-                    <td>
-                      {doc.processing_status === "ready" ? (
-                        <div style={{ fontSize: "0.8rem" }}>
-                          <span style={{ fontWeight: 600 }}>{doc.verified_values_count}</span>
-                          <span style={{ color: "var(--text-muted)" }}>/{doc.extracted_values_count} verified</span>
-                          {doc.verified_values_count < doc.extracted_values_count && (
-                            <Link href={`/records/${doc.id}/verify`} style={{ marginLeft: "0.5rem", color: "var(--color-brand-600)", fontWeight: 500 }}>
-                              Review
-                            </Link>
-                          )}
-                        </div>
-                      ) : "—"}
-                    </td>
-                    <td>
-                      <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.375rem" }}>
-                        <Link href={`/records/${doc.id}`}>
-                          <button className="btn btn-ghost btn-sm" title="View"><Eye size={14} /></button>
-                        </Link>
-                        <button
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => setDeleteConfirm(doc.id)}
-                          style={{ color: "var(--color-error-icon)" }}
-                          title="Delete"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RecordsTable
+            documents={filteredAndSorted}
+            sortColumn={sortColumn}
+            sortDirection={sortDirection}
+            onToggleSort={handleToggleSort}
+            onSelect={handleSelectDoc}
+            onDownload={handleDownloadDoc}
+            onDelete={setDeleteTarget}
+          />
         )}
       </div>
 
-      {/* Delete confirmation dialog */}
-      {deleteConfirm && (
-        <div className="modal-overlay" role="dialog" aria-modal="true" style={{
-          position: "fixed", inset: 0, background: "rgba(18, 48, 74, 0.45)",
-          display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100,
-          backdropFilter: "blur(4px)",
-        }}>
-          <div className="modal-panel" style={{
-            background: "white", borderRadius: "16px", padding: "2rem",
-            maxWidth: "400px", width: "90%", boxShadow: "var(--shadow-xl)",
-          }}>
-            <h3 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "0.625rem" }}>Delete report?</h3>
-            <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "1.5rem", lineHeight: 1.6 }}>
-              This will permanently delete the document and all extracted metrics. This action cannot be undone.
-            </p>
-            <div style={{ display: "flex", gap: "0.75rem" }}>
-              <button className="btn btn-secondary" onClick={() => setDeleteConfirm(null)} style={{ flex: 1 }}>Cancel</button>
-              <button className="btn btn-danger" onClick={() => handleDelete(deleteConfirm)} style={{ flex: 1 }}>Delete</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Desktop Detail Sheet */}
+      <RecordDetailSheet
+        document={selectedDoc}
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        onDelete={(doc) => setDeleteTarget(doc)}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setDeleteTarget(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete report?</DialogTitle>
+            <DialogDescription>
+              This will permanently delete{" "}
+              <span className="font-medium text-foreground">
+                {deleteTarget?.original_filename}
+              </span>{" "}
+              and all extracted metrics. This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={deleting}
+              onClick={() => setDeleteTarget(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              isLoading={deleting}
+              onClick={handleDeleteConfirm}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
-}
-
-function DocStatusBadge({ status }: { status: string }) {
-  const configs: Record<string, { className: string; icon: React.ReactNode; label: string }> = {
-    ready:   { className: "badge-verified",   icon: <CheckCircle size={10} />,   label: "Ready" },
-    failed:  { className: "badge-error",      icon: <AlertTriangle size={10} />, label: "Failed" },
-    pending: { className: "badge-neutral",    icon: <Clock size={10} />,         label: "Pending" },
-  };
-  const config = configs[status] || { className: "badge-neutral", icon: <Clock size={10} />, label: status };
-  return <span className={`badge ${config.className}`}>{config.icon}{config.label}</span>;
 }

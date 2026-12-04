@@ -3,24 +3,28 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide transition-colors focus:outline-none",
+  "inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 py-0.5 text-xs font-medium tracking-normal transition-colors focus:outline-none",
   {
     variants: {
       variant: {
         default:
-          "bg-[var(--secondary)] text-[var(--primary)] border border-[var(--color-brand-100)]",
+          "bg-primary-soft text-primary border border-primary/20",
         primary:
-          "bg-[var(--primary)] text-white shadow-xs",
-        success:
-          "bg-[var(--color-verified-bg)] text-[var(--color-verified-text)] border border-[var(--color-verified-border)]",
-        warning:
-          "bg-[var(--color-unverified-bg)] text-[var(--color-unverified-text)] border border-[var(--color-unverified-border)]",
-        destructive:
-          "bg-[var(--color-error-bg)] text-[var(--color-error-text)] border border-[var(--color-error-border)]",
-        outline:
-          "border border-[var(--border)] text-[var(--text-2)] bg-[var(--surface)]",
+          "bg-primary text-primary-foreground shadow-sm",
         neutral:
-          "bg-[var(--color-neutral-100)] text-[var(--color-neutral-700)] border border-[var(--color-neutral-200)]",
+          "bg-surface-2 text-foreground border border-border",
+        success:
+          "bg-success-soft text-success border border-success/25",
+        warning:
+          "bg-warning-soft text-warning border border-warning/30",
+        danger:
+          "bg-danger-soft text-danger border border-danger/25",
+        destructive:
+          "bg-danger-soft text-danger border border-danger/25",
+        info:
+          "bg-info-soft text-info border border-info/25",
+        outline:
+          "border border-border text-muted-foreground bg-surface",
       },
     },
     defaultVariants: {
@@ -33,22 +37,32 @@ export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof badgeVariants> {
   withDot?: boolean;
+  icon?: React.ReactNode;
 }
 
-function Badge({ className, variant, withDot, children, ...props }: BadgeProps) {
+function Badge({ className, variant, withDot, icon, children, ...props }: BadgeProps) {
   return (
     <div className={cn(badgeVariants({ variant }), className)} {...props}>
       {withDot && (
         <span
+          aria-hidden="true"
           className={cn(
-            "h-1.5 w-1.5 rounded-full",
-            variant === "success" && "bg-[var(--success)]",
-            variant === "warning" && "bg-[var(--warning)]",
-            variant === "destructive" && "bg-[var(--danger)]",
-            variant === "primary" && "bg-white",
-            (!variant || variant === "default") && "bg-[var(--primary)]"
+            "h-1.5 w-1.5 shrink-0 rounded-full",
+            variant === "success" && "bg-success",
+            variant === "warning" && "bg-warning",
+            (variant === "danger" || variant === "destructive") && "bg-danger",
+            variant === "info" && "bg-info",
+            variant === "neutral" && "bg-muted-foreground",
+            variant === "outline" && "bg-muted-foreground",
+            variant === "primary" && "bg-primary-foreground",
+            (!variant || variant === "default") && "bg-primary"
           )}
         />
+      )}
+      {icon && (
+        <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+          {icon}
+        </span>
       )}
       {children}
     </div>

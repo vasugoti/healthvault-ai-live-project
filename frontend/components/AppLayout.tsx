@@ -1,261 +1,62 @@
 "use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { ChevronDown, Menu, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import {
-  LayoutDashboard, FileText, Activity, Pill, Clock, MessageSquare,
-  Settings, Search, LogOut, ShieldCheck, Bell, HelpCircle, Menu, X, ChevronDown,
-  Sparkles,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, Sheet, SheetContent, SheetTitle } from "@/components/ui";
+import { cn } from "@/lib/utils";
 
-const NAV_ITEMS = [
-  { href: "/dashboard",   label: "Dashboard",      icon: LayoutDashboard },
-  { href: "/records",     label: "Health Records", icon: FileText },
-  { href: "/metrics",     label: "Health Metrics", icon: Activity },
-  { href: "/medications", label: "Medications",    icon: Pill },
-  { href: "/reminders",   label: "Reminders",      icon: Bell },
-  { href: "/timeline",    label: "Timeline",       icon: Clock },
-  { href: "/assistant",   label: "AI Assistant",   icon: MessageSquare },
-];
-
-const BOTTOM_NAV = [
-  { href: "/help",     label: "Help & Support", icon: HelpCircle },
-  { href: "/settings", label: "Settings",       icon: Settings },
-];
-
-const ALL_NAV = [...NAV_ITEMS, ...BOTTOM_NAV];
-
-function isActive(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(href + "/");
-}
+const primary = [["Dashboard", "/dashboard"], ["Records", "/records"], ["Health metrics", "/metrics"], ["Timeline", "/timeline"], ["AI Assistant", "/assistant"]];
+const care = [["Medications", "/medications"], ["Reminders", "/reminders"]];
+const account = [["Search", "/search"], ["Settings", "/settings"], ["Help & Support", "/help"]];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuth();
-  const [navOpen, setNavOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const menuRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-
-  const current = ALL_NAV.find((n) => isActive(pathname, n.href));
-  const initials = (user?.full_name || "U")
-    .split(" ").filter(Boolean).slice(0, 2).map((p: string) => p[0]?.toUpperCase()).join("") || "U";
-
-  useEffect(() => { setNavOpen(false); setMenuOpen(false); }, [pathname]);
-
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setMenuOpen(false); setNavOpen(false); }
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
-        e.preventDefault();
-        searchRef.current?.focus();
-      }
-    };
-    document.addEventListener("mousedown", onClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = navOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [navOpen]);
-
-  const handleLogout = () => {
-    logout();
-    router.push("/auth/login");
-  };
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = query.trim();
-    router.push(q ? `/records?q=${encodeURIComponent(q)}` : "/records");
-    window.dispatchEvent(new CustomEvent("hv-search", { detail: q }));
-  };
-
+  const [open, setOpen] = useState(false);
+  const active = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const navClass = (current: boolean) => cn("hv-nav-link", current && "hv-nav-current");
+  const link = ([label, href]: string[]) => (
+    <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className={navClass(active(href))} onClick={() => setOpen(false)}>{label}</Link>
+  );
+  const menuItems = (items: string[][]) => items.map(([label, href]) => <DropdownMenuItem key={href} onClick={() => router.push(href)}>{label}</DropdownMenuItem>);
+  const initials = user?.full_name?.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() || "U";
   return (
-    <div className="app-shell">
-      {navOpen && <div className="sidebar-backdrop" onClick={() => setNavOpen(false)} aria-hidden />}
-
-      {/* ── Sidebar ── */}
-      <aside className={`sidebar ${navOpen ? "open" : ""}`} aria-label="Main navigation">
-
-        {/* Brand */}
-        <div className="sidebar-logo">
-          <Link href="/dashboard" className="brand">
-            <div className="brand-mark">
-              <ShieldCheck size={19} color="white" strokeWidth={2.3} />
-            </div>
-            <div>
-              <div className="brand-name">HealthVault <span style={{ color: "var(--primary)" }}>AI</span></div>
-              <div className="brand-tag">Personal Health Intelligence</div>
-            </div>
-          </Link>
-          <button className="icon-btn menu-toggle" onClick={() => setNavOpen(false)} aria-label="Close menu">
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Main Nav */}
-        <nav className="nav-section" style={{ flex: 1 }}>
-          <div className="nav-section-label">Workspace</div>
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`nav-item ${isActive(pathname, href) ? "active" : ""}`}
-              aria-current={isActive(pathname, href) ? "page" : undefined}
-            >
-              <Icon size={17} className="nav-icon" />
-              <span>{label}</span>
-              {href === "/assistant" && (
-                <Sparkles size={12} style={{ marginLeft: "auto", color: "var(--primary)", opacity: 0.7 }} />
-              )}
-            </Link>
-          ))}
-
-          <div className="nav-section-label" style={{ marginTop: "1.5rem" }}>Account</div>
-          {BOTTOM_NAV.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`nav-item ${isActive(pathname, href) ? "active" : ""}`}
-              aria-current={isActive(pathname, href) ? "page" : undefined}
-            >
-              <Icon size={17} className="nav-icon" />
-              <span>{label}</span>
-            </Link>
-          ))}
+    <>
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-surface">Skip to content</a>
+      <header className="hv-nav">
+        <Link href="/dashboard" className="hv-brand"><span><ShieldCheck size={23} aria-hidden="true" /></span>HealthVault AI</Link>
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+          {primary.map(link)}
+          <DropdownMenu>
+            <DropdownMenuTrigger className={navClass(care.some(([, href]) => active(href)))}>Care <ChevronDown size={14} /></DropdownMenuTrigger>
+            <DropdownMenuContent>{menuItems(care)}</DropdownMenuContent>
+          </DropdownMenu>
         </nav>
-
-        {/* User chip */}
-        <div className="sidebar-footer">
-          <div className="user-chip">
-            <div className="avatar">{initials}</div>
-            <div style={{ overflow: "hidden", flex: 1, minWidth: 0 }}>
-              <div style={{
-                fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-primary)",
-                whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-              }}>
-                {user?.full_name}
-              </div>
-              <div style={{
-                fontSize: "0.6875rem", color: "var(--text-muted)",
-                whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-              }}>
-                {user?.email}
-              </div>
-            </div>
-            <button
-              className="icon-btn"
-              onClick={handleLogout}
-              title="Sign out"
-              aria-label="Sign out"
-              style={{ width: 32, height: 32, flexShrink: 0 }}
-            >
-              <LogOut size={15} />
-            </button>
-          </div>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <DropdownMenu>
+            <DropdownMenuTrigger aria-label="Account menu" className="hv-account">{initials}</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuLabel>{user?.full_name || "Account"}</DropdownMenuLabel>
+              {menuItems(account)}<DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={() => { logout(); router.push("/auth/login"); }}>Sign out</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <button type="button" className="hv-menu lg:hidden" aria-label="Open navigation" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={20} /></button>
         </div>
-      </aside>
-
-      {/* ── Main column ── */}
-      <div className="main-col">
-        <header className="topbar">
-          <button className="icon-btn menu-toggle" onClick={() => setNavOpen(true)} aria-label="Open menu">
-            <Menu size={20} />
-          </button>
-
-          {/* Breadcrumb */}
-          <div style={{ display: "flex", alignItems: "center", gap: "0.375rem", minWidth: 0 }}>
-            <span className="topbar-crumb" style={{ color: "var(--primary)", fontWeight: 600, fontSize: "0.8rem" }}>
-              HealthVault AI
-            </span>
-            <span className="topbar-crumb" style={{ color: "var(--color-neutral-300)" }}>·</span>
-            <span className="topbar-title">{current?.label || "HealthVault"}</span>
-          </div>
-
-          <div className="topbar-spacer" />
-
-          {/* Search */}
-          <form className="topbar-search" onSubmit={handleSearch} role="search">
-            <Search size={15} />
-            <input
-              ref={searchRef}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search health records…"
-              aria-label="Search health records"
-            />
-            <span className="kbd">/</span>
-          </form>
-
-          {/* Reminders bell */}
-          <Link href="/reminders" className="icon-btn" aria-label="Reminders" title="Reminders">
-            <Bell size={18} />
-          </Link>
-
-          {/* User avatar menu */}
-          <div ref={menuRef} style={{ position: "relative" }}>
-            <button
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              style={{
-                display: "flex", alignItems: "center", gap: "0.375rem",
-                padding: "0.25rem 0.5rem 0.25rem 0.25rem", borderRadius: "999px",
-                border: "1px solid var(--border-color)", background: "#FFFFFF", cursor: "pointer",
-                transition: "box-shadow 180ms, border-color 180ms",
-                boxShadow: menuOpen ? "0 0 0 3px rgba(33,104,213,0.14)" : "var(--shadow-xs)",
-              }}
-            >
-              <div className="avatar" style={{ width: 30, height: 30, fontSize: "0.72rem" }}>{initials}</div>
-              <ChevronDown
-                size={14}
-                color="var(--text-muted)"
-                style={{ transition: "transform 0.2s", transform: menuOpen ? "rotate(180deg)" : "none" }}
-              />
-            </button>
-
-            {menuOpen && (
-              <div className="dropdown" role="menu">
-                <div className="dropdown-header">
-                  <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)" }}>
-                    {user?.full_name}
-                  </div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {user?.email}
-                  </div>
-                </div>
-                <Link href="/settings" className="dropdown-item" role="menuitem">
-                  <Settings size={15} /> Settings
-                </Link>
-                <Link href="/help" className="dropdown-item" role="menuitem">
-                  <HelpCircle size={15} /> Help & Support
-                </Link>
-                <div style={{ height: 1, background: "var(--color-neutral-100)", margin: "0.25rem 0" }} />
-                <button className="dropdown-item danger" role="menuitem" onClick={handleLogout}>
-                  <LogOut size={15} /> Sign out
-                </button>
-              </div>
-            )}
-          </div>
-        </header>
-
-        <main style={{ flex: 1, minWidth: 0 }}>
-          {children}
-        </main>
-      </div>
-    </div>
+      </header>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="right" className="overflow-auto p-5">
+          <SheetTitle>Navigation</SheetTitle>
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">{[...primary, ...care, ...account].map(link)}</nav>
+        </SheetContent>
+      </Sheet>
+      <main id="content" className={pathname === "/dashboard" ? undefined : "hv-workspace"}>{children}</main>
+    </>
   );
 }

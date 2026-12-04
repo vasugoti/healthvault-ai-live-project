@@ -16,7 +16,7 @@ export function Spinner({ size = "default", className, ...props }: SpinnerProps)
   return (
     <div
       role="status"
-      className={cn("inline-flex items-center justify-center text-[var(--primary)]", className)}
+      className={cn("inline-flex items-center justify-center text-primary", className)}
       {...props}
     >
       <Loader2
